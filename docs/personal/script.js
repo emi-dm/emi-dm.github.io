@@ -192,7 +192,7 @@ function initializeApp() {
             hero: {
                 label: 'PhD Student at INTIA',
                 tagline:
-                    'Making LLM-generated code measurable, testable, and trustworthy through specifications.',
+                    'Coaxing LLMs into surfacing what they already know about security (with CWE) — and putting coding agents through their paces.',
                 affiliation: `PhD Student at <a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a>, University of Extremadura`,
                 affiliationShort: `<a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a> · University of Extremadura`,
                 publications: 'View Publications',
@@ -202,30 +202,30 @@ function initializeApp() {
                 metaFocus: 'Current focus',
                 metaProfiles: 'Profiles',
                 typing: [
-                    'LLM code quality',
+                    'Latent knowledge of LLMs & CWEs',
+                    'Agent & SLM benchmarking',
                     'Specification-Driven Development',
-                    'AI-assisted software engineering',
                 ],
                 contactQuestion: 'Researching with AI?',
-                contactAction: "Let's talk →",
+                contactAction: "Let's talk",
             },
             about: {
                 title: 'About',
                 p1:
-                    `I'm a PhD student at <a href="${linkIntia}" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (University of Extremadura), focused on making AI-assisted software development more reliable and useful in practice.`,
+                    `I'm a PhD student at <a href="${linkIntia}" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (University of Extremadura), spending my days asking language models an awkward question: if they've already read half the internet, why do they still ship security bugs?`,
                 p2:
-                    'My research focuses on <strong>quality assurance for code produced by large language models</strong>. I use <strong>specification-driven development (SDD)</strong> to turn formal specifications into <strong>tests, checks, and evaluation artifacts</strong> that help surface mistakes earlier and make generated code easier to trust.',
+                    'My main research line is <strong>exploiting the latent knowledge of LLMs alongside security taxonomies like CWE</strong>. Instead of lecturing models with giant rulebooks, I study which level of abstraction actually unlocks what they already know about weaknesses—backed by <strong>Specification-Driven Development (SDD)</strong> so we can verify the code instead of taking their word for it.',
                 p3:
-                    'The broader goal is <strong>transparent, reproducible</strong> AI-assisted development: models can help us move faster, but we still need <strong>systematic ways to measure and improve correctness</strong> without losing confidence in the result.',
+                    "When I'm not wrangling CWE trees or prompts, I build open-source tools for <strong>benchmarking coding agents and small language models (SLMs)</strong> like <code>slm-bench</code>, <code>gbench TUI</code>, and <code>cwe-explorer</code>. Think of it as building terminal gyms to see if agents actually code well—or just sound very confident about it.",
                 skills: 'Expertise',
                 stack: 'Languages & tools',
             },
             focus: {
                 title: 'Focus areas',
-                f1: 'LLM-generated code quality',
-                f2: 'Specification-driven development (SDD)',
-                f3: 'Multi-agent & tool-using systems',
-                f4: 'RAG & retrieval for engineering workflows',
+                f1: 'Exploiting latent knowledge of LLMs & CWEs',
+                f2: 'Agent & LLM benchmarking',
+                f3: 'Specification-driven development (SDD)',
+                f4: 'LLM-generated code quality & security',
             },
             education: {
                 title: 'Education',
@@ -242,9 +242,36 @@ function initializeApp() {
                 spec: 'Research on specification-driven validation for AI-generated software artifacts.',
             },
             repositories: {
-                title: 'Repositories',
+                title: 'Open Source & Tools',
+                subtitle: 'Libraries, benchmarking suites, and MCP servers built for AI & software engineering research.',
+                cwe: 'Zero-dependency Python library & CLI to navigate the MITRE CWE hierarchy (View 1000) via terminal trees, ancestor/descendant queries, and interactive web graphs.',
+                slmbench: 'Benchmarking suite with TUI and CLI for evaluating Small Language Models (1B–14B) on coding, tool calling, long context, and agentic tasks via lighteval.',
+                gbench: "Fork of Google DeepMind's gbench benchmark harness adding an interactive Terminal User Interface to configure, launch, and monitor LLM evaluations.",
+                deepmindFork: 'DeepMind Fork',
+                copy: 'Copy',
+                copied: 'Copied',
                 pubmed: 'MCP server for PubMed search and literature retrieval.',
-                research: 'MCP server for research assistance and academic workflows.',
+            },
+            arena: {
+                sectionTitle: 'Arcade Lab',
+                sectionSubtitle: 'Switch between Agent Invaders (squash CWE bugs) and Retro Spec Tetris (unlock hidden Easter eggs by score).',
+                title: 'Agent Invaders',
+                score: 'Score',
+                best: 'Best',
+                wave: 'Wave',
+                integrity: 'Shields',
+                fire: 'FIRE',
+                instructions: 'Pilot the AI Agent: move with ← → / A D (or drag) and fire SPEC patches with Space / click to squash the bugs.',
+                start: 'Start Wave 1',
+            },
+            tetris: {
+                title: 'Retro Spec Tetris',
+                lines: 'Lines',
+                instructions: 'Stack clean specs! Move ← →, rotate ↑, soft drop ↓, hard drop Space. Hit score milestones to unlock hidden Easter eggs.',
+                start: 'Play Tetris',
+                legendMove: 'Move',
+                legendRotate: 'Rotate',
+                legendDrop: 'Drop',
             },
             publications: { title: 'Publications' },
         },
@@ -262,7 +289,7 @@ function initializeApp() {
             hero: {
                 label: 'Doctorando en INTIA',
                 tagline:
-                    'Hacer medible, comprobable y fiable el código generado por LLM mediante especificaciones.',
+                    'Convenciendo a los LLMs de sacar a relucir lo que ya saben de seguridad (con CWE) — y poniéndolos a prueba en benchmarks de agentes.',
                 affiliation: `Doctorando en <a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a>, Universidad de Extremadura`,
                 affiliationShort: `<a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a> · Universidad de Extremadura`,
                 publications: 'Ver publicaciones',
@@ -272,30 +299,30 @@ function initializeApp() {
                 metaFocus: 'Foco actual',
                 metaProfiles: 'Perfiles',
                 typing: [
-                    'Calidad del código LLM',
+                    'Conocimiento latente de LLMs y CWEs',
+                    'Benchmarking de agentes y SLMs',
                     'Desarrollo dirigido por especificaciones',
-                    'Ingeniería de software asistida por IA',
                 ],
                 contactQuestion: '¿Investigas con IA?',
-                contactAction: 'Contáctame →',
+                contactAction: 'Contáctame',
             },
             about: {
                 title: 'Sobre mí',
                 p1:
-                    `Soy doctorando en <a href="${linkIntia}" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (Universidad de Extremadura), centrado en hacer que el desarrollo de software asistido por IA sea más fiable y útil en la práctica.`,
+                    `Soy doctorando en <a href="${linkIntia}" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (Universidad de Extremadura) y dedico mis días a hacerle preguntas incómodas a los modelos de lenguaje: si ya han leído medio Internet, ¿por qué siguen escribiendo código con bugs de seguridad?`,
                 p2:
-                    'Mi trabajo se centra en el <strong>aseguramiento de la calidad del código generado por modelos de lenguaje</strong>. Utilizo el <strong>desarrollo dirigido por especificaciones (SDD)</strong> para convertir las especificaciones formales en <strong>pruebas, comprobaciones y artefactos de evaluación</strong> que ayuden a detectar errores antes y a confiar más en el código generado.',
+                    'Mi línea principal de investigación es la <strong>explotación del conocimiento latente de los LLMs junto con taxonomías de seguridad como CWE</strong>. En lugar de darles sermones eternos, estudio qué nivel exacto de abstracción despierta lo que ya saben sobre vulnerabilidades para que generen código más seguro — apoyándome también en el <strong>desarrollo dirigido por especificaciones (SDD)</strong> para que no haya que fiarse de su palabra.',
                 p3:
-                    'El objetivo general es un desarrollo asistido por IA <strong>transparente y reproducible</strong>: los modelos pueden ayudarnos a avanzar más rápido, pero seguimos necesitando <strong>formas sistemáticas de medir y mejorar la corrección</strong> sin perder confianza en el resultado.',
+                    'Cuando no estoy peleándome con prompts o árboles CWE, construyo herramientas open source de <strong>benchmarking de agentes y modelos pequeños (SLMs)</strong> como <code>slm-bench</code>, <code>gbench TUI</code> y <code>cwe-explorer</code>. Básicamente, monto gimnasios en terminal para medir si los agentes realmente programan bien… o solo fingen con mucha seguridad.',
                 skills: 'Experiencia',
                 stack: 'Lenguajes y herramientas',
             },
             focus: {
                 title: 'Áreas de foco',
-                f1: 'Calidad del código generado por LLM',
-                f2: 'Desarrollo dirigido por especificaciones (SDD)',
-                f3: 'Sistemas multi-agente y uso de herramientas',
-                f4: 'RAG y recuperación para flujos de ingeniería',
+                f1: 'Explotación del conocimiento latente de LLMs y CWEs',
+                f2: 'Benchmarking de agentes y modelos de lenguaje',
+                f3: 'Desarrollo dirigido por especificaciones (SDD)',
+                f4: 'Calidad y seguridad del código generado por LLM',
             },
             education: {
                 title: 'Educación',
@@ -312,9 +339,36 @@ function initializeApp() {
                 spec: 'Investigación sobre validación dirigida por especificaciones para artefactos generados por IA.',
             },
             repositories: {
-                title: 'Repositorios',
+                title: 'Open Source y Herramientas',
+                subtitle: 'Librerías, suites de benchmarking y servidores MCP creados para investigación en IA e ingeniería del software.',
+                cwe: 'Librería Python y CLI sin dependencias para explorar la jerarquía MITRE CWE (View 1000) con árboles en terminal, consultas de ancestros/descendientes y grafos web interactivos.',
+                slmbench: 'Suite de benchmarking con TUI y CLI para evaluar Small Language Models (1B–14B) en código, tool calling, contexto largo y tareas agénticas con lighteval.',
+                gbench: 'Fork del harness de benchmarking gbench de Google DeepMind que añade una interfaz de terminal (TUI) interactiva para configurar, lanzar y monitorizar evaluaciones de LLM.',
+                deepmindFork: 'Fork de DeepMind',
+                copy: 'Copiar',
+                copied: 'Copiado',
                 pubmed: 'Servidor MCP para búsqueda en PubMed y recuperación bibliográfica.',
-                research: 'Servidor MCP para asistencia a la investigación y flujos académicos.',
+            },
+            arena: {
+                sectionTitle: 'Arcade Lab',
+                sectionSubtitle: 'Cambia entre Agent Invaders (aplasta bugs CWE) y Tetris Retro Spec (desbloquea Easter eggs secretos por puntuación).',
+                title: 'Agent Invaders',
+                score: 'Puntos',
+                best: 'Récord',
+                wave: 'Oleada',
+                integrity: 'Vidas',
+                fire: 'FUEGO',
+                instructions: 'Pilota al Agente IA: muévete con ← → / A D (o arrastra) y dispara parches SPEC con Espacio o clic para eliminar los CWEs.',
+                start: 'Iniciar Oleada 1',
+            },
+            tetris: {
+                title: 'Tetris Retro Spec',
+                lines: 'Líneas',
+                instructions: '¡Apila especificaciones! Mueve ← →, gira ↑, baja ↓, caída rápida Espacio. Alcanza hitos de puntos para desbloquear Easter eggs.',
+                start: 'Jugar Tetris',
+                legendMove: 'Mover',
+                legendRotate: 'Girar',
+                legendDrop: 'Caída',
             },
             publications: { title: 'Publicaciones' },
         },
@@ -520,51 +574,114 @@ function initializeApp() {
         typingElement.textContent = textOptions[0];
     }
 
-    const mathBg = document.getElementById('math-bg');
+    // Scroll-driven Tools Showcase Animation
+    const toolsSection = document.getElementById('repositories');
+    const toolCards = Array.from(document.querySelectorAll('[data-tool-card]'));
+    const toolsProgressFill = document.getElementById('tools-progress-fill');
 
-    if (mathBg && !prefersReducedMotion) {
-        const symbols = ['∫', '∑', '∂', '∇', 'α', 'β', 'θ', 'λ', 'π', 'σ', '≈', '≤', '≥', '∞'];
+    if (toolsSection && toolCards.length) {
+        if (prefersReducedMotion) {
+            toolCards.forEach((card) => {
+                card.style.setProperty('--p', '1');
+                card.classList.add('is-revealed');
+            });
+            if (toolsProgressFill) toolsProgressFill.style.setProperty('--tools-progress', '1');
+        } else {
+            let toolsTicking = false;
 
-        function createMathSymbol() {
-            const symbol = document.createElement('div');
-            symbol.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-            symbol.style.position = 'absolute';
-            symbol.style.left = `${Math.random() * 100}%`;
-            symbol.style.top = `${Math.random() * 100}%`;
-            symbol.style.fontSize = `${Math.random() * 20 + 15}px`;
-            symbol.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
-            symbol.style.opacity = '0.08';
-            symbol.style.fontFamily = 'var(--font-mono)';
-            symbol.style.pointerEvents = 'none';
+            const updateToolsOnScroll = () => {
+                toolsTicking = false;
+                const vh = window.innerHeight || 800;
+                const secRect = toolsSection.getBoundingClientRect();
 
-            mathBg.appendChild(symbol);
+                // Section progress bar (0 when section enters bottom, 1 when comfortably in view)
+                if (toolsProgressFill) {
+                    const secStart = vh * 0.92;
+                    const secEnd = vh * 0.28;
+                    const secProg = Math.min(1, Math.max(0, (secStart - secRect.top) / (secStart - secEnd)));
+                    toolsProgressFill.style.setProperty('--tools-progress', secProg.toFixed(4));
+                }
 
-            setTimeout(() => symbol.remove(), 10000);
+                // Per-card scroll-scrubbed 3D unfold with horizontal stagger
+                toolCards.forEach((card, index) => {
+                    const rect = card.getBoundingClientRect();
+                    const staggerPx = (index % 2) * 56;
+                    const startY = vh * 0.96 - staggerPx * 0.35;
+                    const endY = vh * 0.56 - staggerPx * 0.35;
+                    const raw = (startY - rect.top) / Math.max(120, startY - endY);
+                    const clamped = Math.min(1, Math.max(0, raw));
+                    // Smooth cubic ease-out for organic settling
+                    const eased = 1 - Math.pow(1 - clamped, 3);
+                    card.style.setProperty('--p', eased.toFixed(4));
+                    if (clamped >= 0.94 && !card.classList.contains('is-revealed')) {
+                        card.classList.add('is-revealed');
+                    }
+                });
+            };
+
+            const onToolsScroll = () => {
+                if (!toolsTicking) {
+                    toolsTicking = true;
+                    requestAnimationFrame(updateToolsOnScroll);
+                }
+            };
+
+            window.addEventListener('scroll', onToolsScroll, { passive: true });
+            window.addEventListener('resize', onToolsScroll, { passive: true });
+            updateToolsOnScroll();
         }
 
-        for (let i = 0; i < 6; i++) {
-            setTimeout(createMathSymbol, i * 600);
-        }
-
-        setInterval(createMathSymbol, 6000);
+        // Subtle cursor-tracking spotlight on each tool card
+        toolCards.forEach((card) => {
+            card.addEventListener('pointermove', (event) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+                card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+            });
+        });
     }
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
+    // Arcade game switcher (single visible game at a time)
+    const arcadeTabs = document.querySelectorAll('[data-arcade-tab]');
+    const arcadePanels = document.querySelectorAll('[data-arcade-panel]');
+    if (arcadeTabs.length && arcadePanels.length) {
+        arcadeTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-arcade-tab');
+                arcadeTabs.forEach((t) => {
+                    const active = t === tab;
+                    t.classList.toggle('is-active', active);
+                    t.setAttribute('aria-selected', String(active));
+                });
+                arcadePanels.forEach((panel) => {
+                    panel.hidden = panel.getAttribute('data-arcade-panel') !== target;
+                });
+                requestAnimationFrame(() => {
+                    window.dispatchEvent(new CustomEvent('arcade:focus', { detail: target }));
+                });
             });
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -5% 0px' },
-    );
+        });
+    }
 
-    document
-        .querySelectorAll(
-            '.fade-in, .section-title, .text-block, .info-card, .project-card, .repo-card, .publication-item, .reveal-on-scroll, .timeline-item-compact',
-        )
-        .forEach((el) => observer.observe(el));
+    document.querySelectorAll('.repo-copy-btn[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const text = btn.getAttribute('data-copy');
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                const copiedLabel = translations[currentLang]?.repositories?.copied || 'Copied';
+                const copyLabel = translations[currentLang]?.repositories?.copy || 'Copy';
+                btn.textContent = copiedLabel;
+                setTimeout(() => {
+                    btn.textContent = copyLabel;
+                }, 1600);
+            } catch (_) {
+                // Clipboard unavailable in insecure context
+            }
+        });
+    });
 
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         anchor.addEventListener('click', function (e) {
