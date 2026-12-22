@@ -425,6 +425,7 @@
         buildWave(1);
 
         if (overlay) overlay.hidden = true;
+        canvas.focus({ preventScroll: true });
         updateHud();
         state.lastTime = performance.now();
         requestAnimationFrame(loop);
@@ -438,11 +439,12 @@
         if (startBtn) startBtn.textContent = t.restart;
         if (overlay) overlay.hidden = false;
         updateHud();
+        window.dispatchEvent(new CustomEvent('arcade:over', { detail: { game: 'invaders', score: state.score } }));
     }
 
     function addScore(pts) {
-        state.score += pts;
-        if (state.score > state.best) {
+        state.score += window.Arcade.points(pts);
+        if (state.score > state.best && !window.Arcade.assisted) {
             state.best = state.score;
             localStorage.setItem('agent_invaders_best', String(state.best));
         }
@@ -451,9 +453,14 @@
 
     function damagePlayer() {
         if (state.player.invuln > 0) return;
+        if (window.Arcade.absorb()) {
+            state.player.invuln = 1.25;
+            return;
+        }
         state.lives = Math.max(0, state.lives - 1);
         state.player.invuln = 1.25;
         state.shake = 0.3;
+        window.Arcade.moment('hurt');
         spawnParticles(state.player.x, state.player.y, '#ef4444', 18);
         updateHud();
         if (state.lives <= 0) endGame();
@@ -505,6 +512,7 @@
         const aliveInvaders = state.invaders.filter((inv) => inv.alive);
         if (aliveInvaders.length === 0) {
             state.wave++;
+            window.Arcade.moment('line');
             state.bullets = [];
             state.enemyBullets = [];
             buildWave(state.wave);
@@ -593,6 +601,8 @@
                 spawnParticles(state.ufo.x, state.ufo.y, '#facc15', 20);
                 addPopup(state.ufo.x, state.ufo.y + 18, COPY[getLang()].ufoHit, '#facc15');
                 addScore(100);
+                window.Arcade.moment('power');
+                window.Arcade.egg('zeroday');
                 state.ufo = null;
                 state.bullets.splice(i, 1);
                 continue;
@@ -601,6 +611,7 @@
             for (const inv of aliveInvaders) {
                 if (Math.abs(b.x - inv.x) < inv.w * 0.54 && Math.abs(b.y - inv.y) < inv.h * 0.68) {
                     inv.alive = false;
+                    window.Arcade.moment('hit');
                     spawnParticles(inv.x, inv.y, inv.burst, 14);
                     addPopup(inv.x, inv.y - 12, `${inv.cwe} +${inv.points}`, inv.labelColor);
                     addScore(inv.points);
@@ -869,14 +880,34 @@
         ctx.restore();
     }
 
+    // Clanky dodges the sparks that fall near him and otherwise lines up with the closest bug
+    function autopilot() {
+        const p = state.player;
+        const spark = state.enemyBullets.find((b) => Math.abs(b.x - p.x) < 30 && b.y > p.y - 150 && b.y < p.y + 10);
+        const bugs = state.invaders.filter((inv) => inv.alive);
+        const near = bugs.reduce((best, inv) => (!best || Math.abs(inv.x - p.x) - inv.y * 0.4 < Math.abs(best.x - p.x) - best.y * 0.4 ? inv : best), null);
+        let step = near ? near.x + state.invDir * 14 - p.x : 0;
+        if (spark) step = p.x < 60 ? 1 : p.x > state.width - 60 ? -1 : p.x - spark.x || 1;
+        else if (Math.abs(step) < 10) step = 0;
+        keys.left = step < 0;
+        keys.right = step > 0;
+        if (near && Math.abs(near.x - p.x) < 34) firePlayerBullet();
+    }
+    window.addEventListener('arcade:pilot', () => {
+        keys.left = false;
+        keys.right = false;
+        keys.fire = false;
+    });
+
     function loop(now) {
         if (!state.running) {
             drawFrame();
             return;
         }
-        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        const dt = Math.max(0, Math.min(0.05, (now - state.lastTime) / 1000));
         state.lastTime = now;
-        update(dt);
+        if (window.Arcade.pilot === 'invaders') autopilot();
+        update(dt * window.Arcade.speed());
         drawFrame();
         if (state.running) requestAnimationFrame(loop);
     }
@@ -884,7 +915,8 @@
     // Keyboard controls
     window.addEventListener('keydown', (e) => {
         if (!state.running) return;
-        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        // Leave Space and arrows to the focused control, or the page cannot be used mid-game
+        if (e.target instanceof Element && e.target.closest('a, button, input, textarea, [tabindex="0"]')) return;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
             keys.left = true;
         } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {

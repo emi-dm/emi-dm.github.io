@@ -8,48 +8,68 @@ function initializeApp() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const htmlElement = document.documentElement;
     const themeToggle = document.getElementById('theme-toggle');
-    const savedTheme =
-        localStorage.getItem('theme') ||
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    let currentLang = readSetting('language') || 'en';
 
-    function setTheme(theme) {
-        htmlElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
-        if (themeToggle) {
-            const nextTheme = theme === 'dark' ? 'light' : 'dark';
-            themeToggle.setAttribute('aria-label', `Switch to ${nextTheme} theme`);
-            themeToggle.setAttribute('title', `Switch to ${nextTheme} theme`);
-            const icon = themeToggle.querySelector('.theme-icon');
-            if (icon) icon.textContent = theme === 'dark' ? '☀' : '◐';
+    function readSetting(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (_) {
+            return null;
         }
     }
 
-    setTheme(savedTheme);
+    function saveSetting(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (_) {
+            // Storage is blocked: the setting lasts until the page is closed
+        }
+    }
 
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            const currentTheme = htmlElement.getAttribute('data-theme');
-            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
-        });
+    function setTheme(theme) {
+        htmlElement.setAttribute('data-theme', theme);
+        if (!themeToggle) return;
+        const labels = translations[currentLang].a11y;
+        const label = theme === 'dark' ? labels.toLight : labels.toDark;
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
     }
 
     const navToggle = document.getElementById('nav-toggle');
     const navMenu = document.getElementById('nav-menu');
 
+    function isNavOpen() {
+        return Boolean(navMenu && navMenu.classList.contains('active'));
+    }
+
     function setNavOpen(open) {
         if (!navToggle || !navMenu) return;
-        navToggle.classList.toggle('active', open);
         navMenu.classList.toggle('active', open);
-        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navToggle.setAttribute('aria-expanded', String(open));
     }
 
     if (navToggle && navMenu) {
-        navToggle.addEventListener('click', () => {
-            setNavOpen(!navMenu.classList.contains('active'));
+        const header = navToggle.closest('.site-header');
+
+        navToggle.addEventListener('click', () => setNavOpen(!isNavOpen()));
+
+        navMenu.addEventListener('click', (event) => {
+            if (event.target.closest('.nav-link')) setNavOpen(false);
         });
 
-        document.querySelectorAll('.nav-link').forEach((link) => {
-            link.addEventListener('click', () => setNavOpen(false));
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !isNavOpen()) return;
+            setNavOpen(false);
+            navToggle.focus();
+        });
+
+        // Close when focus or a click leaves the header, so the menu never covers the page
+        header.addEventListener('focusout', (event) => {
+            if (event.relatedTarget && !header.contains(event.relatedTarget)) setNavOpen(false);
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (!header.contains(event.target)) setNavOpen(false);
         });
     }
 
@@ -135,7 +155,6 @@ function initializeApp() {
     if (headerEl) {
         let scrollTicking = false;
         const onScrollFrame = () => {
-            headerEl.classList.toggle('is-scrolled', window.scrollY > 10);
             syncSectionNavHighlight();
             scrollTicking = false;
         };
@@ -169,7 +188,7 @@ function initializeApp() {
     document.querySelectorAll('.nav-link[href]').forEach((link) => {
         let pathHref = (link.getAttribute('href') || '').split('#')[0];
         pathHref = pathHref.replace(/\/$/, '') || '/';
-        if (pathHref === '/blog' && (pathNorm === '/blog' || pathNorm.startsWith('/blog/'))) {
+        if (pathHref !== '/' && (pathNorm === pathHref || pathNorm.startsWith(`${pathHref}/`))) {
             link.setAttribute('aria-current', 'page');
         }
     });
@@ -187,7 +206,18 @@ function initializeApp() {
                 publications: 'Publications',
                 repositories: 'Repositories',
                 blog: 'Blog',
+                arcade: 'Arcade',
                 onThisPage: 'On this page',
+                tagline: 'AI and software research',
+            },
+            a11y: {
+                skip: 'Skip to main content',
+                menu: 'Menu',
+                mainNav: 'Main',
+                toDark: 'Switch to dark theme',
+                toLight: 'Switch to light theme',
+                codeSample: 'Code sample',
+                table: 'Table',
             },
             hero: {
                 label: 'PhD Student at INTIA',
@@ -201,11 +231,8 @@ function initializeApp() {
                 metaAffiliation: 'Affiliation',
                 metaFocus: 'Current focus',
                 metaProfiles: 'Profiles',
-                typing: [
-                    'Latent knowledge of LLMs & CWEs',
-                    'Agent & SLM benchmarking',
-                    'Specification-Driven Development',
-                ],
+                focus: 'Latent knowledge of LLMs & CWEs',
+                portrait: 'Illustrated portrait of Emilio Delgado',
                 contactQuestion: 'Researching with AI?',
                 contactAction: "Let's talk",
             },
@@ -252,9 +279,8 @@ function initializeApp() {
                 copied: 'Copied',
                 pubmed: 'MCP server for PubMed search and literature retrieval.',
             },
+            mascot: { label: 'Mini Emi: ask for another reading suggestion', talk: 'Mini Emi: talk to him' },
             arena: {
-                sectionTitle: 'Arcade Lab',
-                sectionSubtitle: 'Switch between Agent Invaders (squash CWE bugs) and Retro Spec Tetris (unlock hidden Easter eggs by score).',
                 title: 'Agent Invaders',
                 score: 'Score',
                 best: 'Best',
@@ -263,9 +289,16 @@ function initializeApp() {
                 fire: 'FIRE',
                 instructions: 'Pilot the AI Agent: move with ← → / A D (or drag) and fire SPEC patches with Space / click to squash the bugs.',
                 start: 'Start Wave 1',
+                controls: 'Game controls',
+                left: 'Move left',
+                right: 'Move right',
+                up: 'Move up',
+                down: 'Move down',
+                rotate: 'Rotate',
+                drop: 'Hard drop',
             },
             tetris: {
-                title: 'Retro Spec Tetris',
+                title: 'Spec Tetris',
                 lines: 'Lines',
                 instructions: 'Stack clean specs! Move ← →, rotate ↑, soft drop ↓, hard drop Space. Hit score milestones to unlock hidden Easter eggs.',
                 start: 'Play Tetris',
@@ -284,7 +317,18 @@ function initializeApp() {
                 publications: 'Publicaciones',
                 repositories: 'Repositorios',
                 blog: 'Blog',
+                arcade: 'Arcade',
                 onThisPage: 'En esta página',
+                tagline: 'IA e investigación en software',
+            },
+            a11y: {
+                skip: 'Saltar al contenido principal',
+                menu: 'Menú',
+                mainNav: 'Principal',
+                toDark: 'Cambiar a tema oscuro',
+                toLight: 'Cambiar a tema claro',
+                codeSample: 'Ejemplo de código',
+                table: 'Tabla',
             },
             hero: {
                 label: 'Doctorando en INTIA',
@@ -298,11 +342,8 @@ function initializeApp() {
                 metaAffiliation: 'Afiliación',
                 metaFocus: 'Foco actual',
                 metaProfiles: 'Perfiles',
-                typing: [
-                    'Conocimiento latente de LLMs y CWEs',
-                    'Benchmarking de agentes y SLMs',
-                    'Desarrollo dirigido por especificaciones',
-                ],
+                focus: 'Conocimiento latente de LLMs y CWEs',
+                portrait: 'Retrato ilustrado de Emilio Delgado',
                 contactQuestion: '¿Investigas con IA?',
                 contactAction: 'Contáctame',
             },
@@ -349,9 +390,8 @@ function initializeApp() {
                 copied: 'Copiado',
                 pubmed: 'Servidor MCP para búsqueda en PubMed y recuperación bibliográfica.',
             },
+            mascot: { label: 'Mini Emi: pídele otra recomendación de lectura', talk: 'Mini Emi: habla con él' },
             arena: {
-                sectionTitle: 'Arcade Lab',
-                sectionSubtitle: 'Cambia entre Agent Invaders (aplasta bugs CWE) y Tetris Retro Spec (desbloquea Easter eggs secretos por puntuación).',
                 title: 'Agent Invaders',
                 score: 'Puntos',
                 best: 'Récord',
@@ -360,9 +400,16 @@ function initializeApp() {
                 fire: 'FUEGO',
                 instructions: 'Pilota al Agente IA: muévete con ← → / A D (o arrastra) y dispara parches SPEC con Espacio o clic para eliminar los CWEs.',
                 start: 'Iniciar Oleada 1',
+                controls: 'Controles del juego',
+                left: 'Mover a la izquierda',
+                right: 'Mover a la derecha',
+                up: 'Mover hacia arriba',
+                down: 'Mover hacia abajo',
+                rotate: 'Girar',
+                drop: 'Caída rápida',
             },
             tetris: {
-                title: 'Tetris Retro Spec',
+                title: 'Spec Tetris',
                 lines: 'Líneas',
                 instructions: '¡Apila especificaciones! Mueve ← →, gira ↑, baja ↓, caída rápida Espacio. Alcanza hitos de puntos para desbloquear Easter eggs.',
                 start: 'Jugar Tetris',
@@ -374,15 +421,8 @@ function initializeApp() {
         },
     };
 
-    let currentLang = localStorage.getItem('language') || 'en';
     const langToggle = document.getElementById('lang-toggle');
-
     const typingElement = document.querySelector('.typing-effect');
-    let textOptions = [];
-    let textIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
-    let typeSpeed = 100;
     let typeTimeoutId = null;
 
     function getByPath(obj, path) {
@@ -395,9 +435,9 @@ function initializeApp() {
         const articlePage = document.querySelector('article.post-page__inner');
         if (!articlePage) return;
 
+        if (postTocObserver) postTocObserver.disconnect();
         articlePage.querySelector(':scope > .post-toc')?.remove();
         articlePage.classList.remove('has-toc');
-        if (postTocObserver) postTocObserver.disconnect();
 
         const activeSection = articlePage.querySelector(`[data-lang="${lang}"]:not([hidden])`);
         const headings = activeSection
@@ -405,14 +445,16 @@ function initializeApp() {
             : [];
         if (headings.length < 2) return;
 
-        const aside = document.createElement('aside');
-        aside.className = 'post-toc';
-        aside.setAttribute('aria-label', translations[lang].nav.onThisPage);
+        const toc = document.createElement('nav');
+        toc.className = 'post-toc';
+        toc.setAttribute('aria-label', translations[lang].nav.onThisPage);
 
-        const title = document.createElement('span');
-        title.className = 'post-toc__title';
+        // Collapsible: open beside the text, closed when it sits above it
+        const details = document.createElement('details');
+        details.open = window.matchMedia('(min-width: 921px)').matches;
+        const title = document.createElement('summary');
         title.textContent = translations[lang].nav.onThisPage;
-        aside.appendChild(title);
+        details.appendChild(title);
 
         const list = document.createElement('ol');
         headings.forEach((heading, index) => {
@@ -435,34 +477,24 @@ function initializeApp() {
             item.appendChild(link);
             list.appendChild(item);
         });
-        aside.appendChild(list);
-        articlePage.insertBefore(aside, activeSection);
+        details.appendChild(list);
+        toc.appendChild(details);
+        articlePage.insertBefore(toc, activeSection);
         articlePage.classList.add('has-toc');
 
-        if (!articlePage.dataset.tocBound) {
-            articlePage.addEventListener('click', (event) => {
-                const link = event.target.closest('.post-toc a[href^="#"]');
-                if (!link) return;
-                const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-                if (!target) return;
-                event.preventDefault();
-                target.scrollIntoView({
-                    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                    block: 'start',
-                });
-                history.replaceState(null, '', link.hash);
-            });
-            articlePage.dataset.tocBound = 'true';
-        }
+        // Heading ids are generated here, so a deep link has to be resolved after they exist
+        const linked = window.location.hash && document.getElementById(window.location.hash.slice(1));
+        if (linked && headings.includes(linked)) linked.scrollIntoView({ block: 'start', behavior: 'auto' });
 
-        const tocLinks = Array.from(aside.querySelectorAll('a'));
+        const tocLinks = Array.from(toc.querySelectorAll('a'));
         postTocObserver = new IntersectionObserver(
             (entries) => {
                 const visible = entries.filter((entry) => entry.isIntersecting);
                 if (!visible.length) return;
                 const activeId = visible[visible.length - 1].target.id;
                 tocLinks.forEach((link) => {
-                    link.classList.toggle('active', link.hash === `#${activeId}`);
+                    if (link.hash === `#${activeId}`) link.setAttribute('aria-current', 'location');
+                    else link.removeAttribute('aria-current');
                 });
             },
             { rootMargin: '-18% 0px -68% 0px', threshold: 0 },
@@ -470,11 +502,85 @@ function initializeApp() {
         headings.forEach((heading) => postTocObserver.observe(heading));
     }
 
+    function copyText(btn, text) {
+        const labels = () => translations[currentLang].repositories;
+        navigator.clipboard?.writeText(text).then(() => {
+            btn.textContent = labels().copied;
+            announce(labels().copied);
+            setTimeout(() => {
+                btn.textContent = labels().copy;
+            }, 1600);
+        }, () => {});
+    }
+
+    const status = document.createElement('div');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    document.body.appendChild(status);
+
+    function announce(message) {
+        status.textContent = '';
+        requestAnimationFrame(() => {
+            status.textContent = message;
+        });
+    }
+
+    // Wide code and tables scroll inside their own box, reachable with the keyboard
+    function enhanceProse() {
+        document.querySelectorAll('.post-prose pre').forEach((pre) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'code-block';
+            pre.replaceWith(wrapper);
+            pre.dataset.scrollLabel = 'codeSample';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'code-copy';
+            btn.dataset.i18n = 'repositories.copy';
+            btn.addEventListener('click', () => copyText(btn, pre.textContent.trimEnd()));
+            wrapper.append(btn, pre);
+        });
+        document.querySelectorAll('.post-prose table').forEach((table) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'table-scroll';
+            wrapper.dataset.scrollLabel = 'table';
+            table.replaceWith(wrapper);
+            wrapper.appendChild(table);
+        });
+    }
+
+    // Only boxes that really overflow become tab stops
+    function updateScrollRegions() {
+        document.querySelectorAll('[data-scroll-label]').forEach((box) => {
+            if (box.scrollWidth > box.clientWidth + 1) {
+                box.tabIndex = 0;
+                box.setAttribute('role', 'group');
+                box.setAttribute('aria-label', translations[currentLang].a11y[box.dataset.scrollLabel]);
+            } else {
+                box.removeAttribute('tabindex');
+                box.removeAttribute('role');
+                box.removeAttribute('aria-label');
+            }
+        });
+    }
+
     function updateLanguage(lang) {
         currentLang = lang;
-        localStorage.setItem('language', lang);
-        if (langToggle) langToggle.textContent = lang === 'en' ? 'EN' : 'ES';
         htmlElement.setAttribute('lang', lang);
+        if (langToggle) {
+            // The button names the language it switches to, in that language
+            const label = lang === 'en' ? 'ES, cambiar a español' : 'EN, switch to English';
+            langToggle.textContent = lang === 'en' ? 'ES' : 'EN';
+            langToggle.setAttribute('lang', lang === 'en' ? 'es' : 'en');
+            langToggle.setAttribute('aria-label', label);
+            langToggle.setAttribute('title', label);
+        }
+
+        [['data-i18n-aria', 'aria-label'], ['data-i18n-alt', 'alt']].forEach(([source, target]) => {
+            document.querySelectorAll(`[${source}]`).forEach((el) => {
+                const value = getByPath(translations[lang], el.getAttribute(source));
+                if (value) el.setAttribute(target, value);
+            });
+        });
 
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
@@ -493,10 +599,10 @@ function initializeApp() {
             const supportedLangs = rawLang.split(/\s+/).filter(Boolean);
             const shouldShow = supportedLangs.length === 0 || supportedLangs.includes(lang);
             el.hidden = !shouldShow;
-            el.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
         });
 
         buildPostTableOfContents(lang);
+        updateScrollRegions();
 
         const pageMeta = document.querySelector('[data-page-title-en][data-page-title-es]');
         if (pageMeta) {
@@ -514,189 +620,51 @@ function initializeApp() {
             }
         }
 
-        textOptions = translations[lang].hero.typing;
-        textIndex = 0;
-        charIndex = 0;
-        isDeleting = false;
-        if (typingElement) typingElement.textContent = '';
+        setTheme(htmlElement.getAttribute('data-theme') || 'light');
+        typeFocus();
         syncSectionNavHighlight();
+    }
+
+    // Types the current focus once and stops: text that keeps changing is hard to read
+    function typeFocus() {
+        if (!typingElement) return;
+        clearTimeout(typeTimeoutId);
+        const text = translations[currentLang].hero.focus;
+        if (prefersReducedMotion) {
+            typingElement.textContent = text;
+            return;
+        }
+        let length = 0;
+        const step = () => {
+            typingElement.textContent = text.slice(0, ++length);
+            if (length < text.length) typeTimeoutId = setTimeout(step, 60);
+        };
+        step();
     }
 
     if (langToggle) {
         langToggle.addEventListener('click', () => {
-            updateLanguage(currentLang === 'en' ? 'es' : 'en');
-            if (!prefersReducedMotion) {
-                if (typeTimeoutId) clearTimeout(typeTimeoutId);
-                type();
-            } else if (typingElement && textOptions.length) {
-                typingElement.textContent = textOptions[0];
-            }
+            const next = currentLang === 'en' ? 'es' : 'en';
+            saveSetting('language', next);
+            updateLanguage(next);
         });
     }
 
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            const next = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            saveSetting('theme', next);
+            setTheme(next);
+        });
+    }
+
+    enhanceProse();
     updateLanguage(currentLang);
-
-    function type() {
-        if (!typingElement || !textOptions.length || prefersReducedMotion) {
-            if (typingElement && textOptions.length && prefersReducedMotion) {
-                typingElement.textContent = textOptions[0];
-            }
-            return;
-        }
-
-        const currentText = textOptions[textIndex];
-
-        if (isDeleting) {
-            typingElement.textContent = currentText.substring(0, charIndex - 1);
-            charIndex--;
-            typeSpeed = 50;
-        } else {
-            typingElement.textContent = currentText.substring(0, charIndex + 1);
-            charIndex++;
-            typeSpeed = 75;
-        }
-
-        if (!isDeleting && charIndex === currentText.length) {
-            isDeleting = true;
-            typeSpeed = 2400;
-        } else if (isDeleting && charIndex === 0) {
-            isDeleting = false;
-            textIndex = (textIndex + 1) % textOptions.length;
-            typeSpeed = 500;
-        }
-
-        typeTimeoutId = setTimeout(type, typeSpeed);
-    }
-
-    if (!prefersReducedMotion) {
-        type();
-    } else if (typingElement && textOptions.length) {
-        typingElement.textContent = textOptions[0];
-    }
-
-    // Scroll-driven Tools Showcase Animation
-    const toolsSection = document.getElementById('repositories');
-    const toolCards = Array.from(document.querySelectorAll('[data-tool-card]'));
-    const toolsProgressFill = document.getElementById('tools-progress-fill');
-
-    if (toolsSection && toolCards.length) {
-        if (prefersReducedMotion) {
-            toolCards.forEach((card) => {
-                card.style.setProperty('--p', '1');
-                card.classList.add('is-revealed');
-            });
-            if (toolsProgressFill) toolsProgressFill.style.setProperty('--tools-progress', '1');
-        } else {
-            let toolsTicking = false;
-
-            const updateToolsOnScroll = () => {
-                toolsTicking = false;
-                const vh = window.innerHeight || 800;
-                const secRect = toolsSection.getBoundingClientRect();
-
-                // Section progress bar (0 when section enters bottom, 1 when comfortably in view)
-                if (toolsProgressFill) {
-                    const secStart = vh * 0.92;
-                    const secEnd = vh * 0.28;
-                    const secProg = Math.min(1, Math.max(0, (secStart - secRect.top) / (secStart - secEnd)));
-                    toolsProgressFill.style.setProperty('--tools-progress', secProg.toFixed(4));
-                }
-
-                // Per-card scroll-scrubbed 3D unfold with horizontal stagger
-                toolCards.forEach((card, index) => {
-                    const rect = card.getBoundingClientRect();
-                    const staggerPx = (index % 2) * 56;
-                    const startY = vh * 0.96 - staggerPx * 0.35;
-                    const endY = vh * 0.56 - staggerPx * 0.35;
-                    const raw = (startY - rect.top) / Math.max(120, startY - endY);
-                    const clamped = Math.min(1, Math.max(0, raw));
-                    // Smooth cubic ease-out for organic settling
-                    const eased = 1 - Math.pow(1 - clamped, 3);
-                    card.style.setProperty('--p', eased.toFixed(4));
-                    if (clamped >= 0.94 && !card.classList.contains('is-revealed')) {
-                        card.classList.add('is-revealed');
-                    }
-                });
-            };
-
-            const onToolsScroll = () => {
-                if (!toolsTicking) {
-                    toolsTicking = true;
-                    requestAnimationFrame(updateToolsOnScroll);
-                }
-            };
-
-            window.addEventListener('scroll', onToolsScroll, { passive: true });
-            window.addEventListener('resize', onToolsScroll, { passive: true });
-            updateToolsOnScroll();
-        }
-
-        // Subtle cursor-tracking spotlight on each tool card
-        toolCards.forEach((card) => {
-            card.addEventListener('pointermove', (event) => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-                card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-            });
-        });
-    }
-
-    // Arcade game switcher (single visible game at a time)
-    const arcadeTabs = document.querySelectorAll('[data-arcade-tab]');
-    const arcadePanels = document.querySelectorAll('[data-arcade-panel]');
-    if (arcadeTabs.length && arcadePanels.length) {
-        arcadeTabs.forEach((tab) => {
-            tab.addEventListener('click', () => {
-                const target = tab.getAttribute('data-arcade-tab');
-                arcadeTabs.forEach((t) => {
-                    const active = t === tab;
-                    t.classList.toggle('is-active', active);
-                    t.setAttribute('aria-selected', String(active));
-                });
-                arcadePanels.forEach((panel) => {
-                    panel.hidden = panel.getAttribute('data-arcade-panel') !== target;
-                });
-                requestAnimationFrame(() => {
-                    window.dispatchEvent(new CustomEvent('arcade:focus', { detail: target }));
-                });
-            });
-        });
-    }
+    window.addEventListener('resize', updateScrollRegions, { passive: true });
+    document.fonts?.ready.then(updateScrollRegions);
 
     document.querySelectorAll('.repo-copy-btn[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            const text = btn.getAttribute('data-copy');
-            if (!text) return;
-            try {
-                await navigator.clipboard.writeText(text);
-                const copiedLabel = translations[currentLang]?.repositories?.copied || 'Copied';
-                const copyLabel = translations[currentLang]?.repositories?.copy || 'Copy';
-                btn.textContent = copiedLabel;
-                setTimeout(() => {
-                    btn.textContent = copyLabel;
-                }, 1600);
-            } catch (_) {
-                // Clipboard unavailable in insecure context
-            }
-        });
-    });
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-        anchor.addEventListener('click', function (e) {
-            if (this.closest('.post-toc')) return;
-            const href = this.getAttribute('href');
-            if (!href || href === '#') return;
-            const target = document.querySelector(href);
-            if (!target) return;
-            e.preventDefault();
-            target.scrollIntoView({
-                behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                block: 'start',
-            });
-            setNavOpen(false);
-        });
+        btn.addEventListener('click', () => copyText(btn, btn.getAttribute('data-copy')));
     });
 }
 

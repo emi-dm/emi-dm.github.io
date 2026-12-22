@@ -182,7 +182,7 @@ La estética del blog está inspirada en una publicación de investigación web:
 - Usa encabezados cortos y descriptivos.
 - El script crea identificadores para los encabezados que no tengan `id`.
 - Si necesitas un enlace permanente específico, asigna un `id` estable manualmente.
-- El índice lateral se oculta en pantallas estrechas para preservar el espacio de lectura.
+- En pantallas estrechas, el índice aparece plegado encima del artículo.
 
 ### Tono
 
@@ -252,7 +252,7 @@ Dentro de HTML, escapa caracteres cuando formen parte del código:
 - `>` como `&gt;`
 - `&` como `&amp;`
 
-No añadas estilos inline al bloque: el diseño compartido ya cubre `pre` y `code`.
+No añadas estilos inline al bloque: el diseño compartido ya cubre `pre` y `code`. El script añade a cada bloque un botón para copiar, así que escribe los comandos sin el símbolo `$` inicial.
 
 ### Tablas
 
@@ -275,7 +275,7 @@ Usa tablas solo para relaciones que se entiendan mejor por filas y columnas:
 </table>
 ```
 
-Incluye encabezados semánticos con `th`. Evita tablas muy anchas; en móvil el contenido debe seguir siendo comprensible.
+Incluye encabezados semánticos con `th` y no dejes ninguno vacío. Evita tablas muy anchas; en móvil el contenido debe seguir siendo comprensible.
 
 ### Imágenes
 
