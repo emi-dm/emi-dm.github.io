@@ -5,10 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Emilio Delgado | PhD Student</title>
     <meta name="description" content="PhD student at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking." />
-    <link rel="icon" type="image/png" href="/personal/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Source+Sans+3:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&amp;family=Source+Serif+4:opsz,wght@8..60,400..700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/personal/logo.svg" />
+    <link rel="apple-touch-icon" href="/personal/logo-180.png" />
+    <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+        // Apply the saved theme and language before first paint
+        (function (root) {
+            try {
+                root.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                root.lang = localStorage.getItem('language') || 'en';
+            } catch (_) {}
+        })(document.documentElement);
+    </script>
     <link rel="stylesheet" href="/personal/style.css" />
 </head>
 <body>
@@ -19,49 +27,46 @@
         data-page-description-en="PhD student at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking."
         data-page-description-es="Doctorando en INTIA (Universidad de Extremadura). Investigación en calidad de código LLM, desarrollo dirigido por especificaciones (SDD), conocimiento latente (CWE) y benchmarking de agentes."
     ></span>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
 
-    <div class="math-bg" id="math-bg" aria-hidden="true"></div>
-    <div class="grain-overlay"></div>
-
-    <nav class="site-header" aria-label="Principal">
+    <header class="site-header">
         <div class="container site-header__inner">
-            <a class="site-brand" href="/" aria-label="Emilio Delgado — Home">
-                <span class="site-brand__mark">ED</span>
-                <span class="site-brand__text"><strong>Emilio Delgado</strong><span>AI · Software Research</span></span>
+            <a class="site-brand" href="/">
+                <img class="site-brand__mark" src="/personal/logo.svg" alt="" width="40" height="40" />
+                <span class="site-brand__text"><strong>Emilio Delgado</strong><span data-i18n="nav.tagline">AI and software research</span></span>
             </a>
-            <div class="site-header__cluster">
-                <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-                <div class="site-header__panel nav-menu" id="nav-menu" role="navigation">
-                <ul class="nav-list">
-                    <li><a class="nav-link" href="#about" data-i18n="nav.about">About</a></li>
-                    <li><a class="nav-link" href="#timeline" data-i18n="nav.timeline">Journey</a></li>
-                    <li><a class="nav-link" href="#research" data-i18n="nav.interests">Research</a></li>
-                    <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
-                    <li><a class="nav-link" href="#repositories" data-i18n="nav.repositories">Repositories</a></li>
-                    <li><a class="nav-link" href="#publications" data-i18n="nav.publications">Publications</a></li>
-                    <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
-                </ul>
-                <div class="nav-controls" role="toolbar" aria-label="Idioma y tema">
-                    <button type="button" id="lang-toggle" class="control-btn control-btn--lang" aria-label="Toggle language">EN</button>
-                    <button type="button" id="theme-toggle" class="control-btn control-btn--theme" aria-label="Toggle theme">
-                        <span class="theme-icon" aria-hidden="true">◐</span>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="nav-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="site-header__panel" id="nav-menu">
+                <nav aria-label="Main" data-i18n-aria="a11y.mainNav">
+                    <ul class="nav-list">
+                        <li><a class="nav-link" href="#about" data-i18n="nav.about">About</a></li>
+                        <li><a class="nav-link" href="#timeline" data-i18n="nav.timeline">Journey</a></li>
+                        <li><a class="nav-link" href="#research" data-i18n="nav.interests">Research</a></li>
+                        <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
+                        <li><a class="nav-link" href="#repositories" data-i18n="nav.repositories">Repositories</a></li>
+                        <li><a class="nav-link" href="#publications" data-i18n="nav.publications">Publications</a></li>
+                        <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
+                        <li><a class="nav-link" href="/arcade/" data-i18n="nav.arcade">Arcade</a></li>
+                    </ul>
+                </nav>
+                <div class="nav-controls">
+                    <button type="button" id="lang-toggle" class="control-btn control-btn--lang" lang="es" aria-label="ES, cambiar a español">ES</button>
+                    <button type="button" id="theme-toggle" class="control-btn control-btn--theme" aria-label="Switch to dark theme">
+                        <span class="theme-icon" aria-hidden="true"></span>
                     </button>
                 </div>
             </div>
-            </div>
         </div>
-    </nav>
+    </header>
 
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
         <section class="hero" aria-labelledby="hero-heading">
             <div class="container">
                 <div class="hero-content">
-                    <div class="hero-label" data-i18n="hero.label">PhD Student at INTIA</div>
                     <h1 class="hero-title" id="hero-heading">
                         <span class="hero-name">Emilio</span>
                         <span class="hero-name">Delgado</span>
@@ -76,15 +81,21 @@
                     </div>
                 </div>
                 <div class="hero-visual">
-                    <img src="/personal/me.jpg" alt="Emilio Delgado in AI Lab" class="hero-image" width="400" height="400" />
+                    <img src="/personal/me.jpg" alt="Illustrated portrait of Emilio Delgado" data-i18n-alt="hero.portrait" class="hero-image" width="400" height="400" />
                     <a class="hero-contact" href="https://www.linkedin.com/in/emilio-delgado-mu%C3%B1oz-418663233/" target="_blank" rel="noreferrer">
                         <span data-i18n="hero.contactQuestion">Researching with AI?</span>
                         <strong data-i18n="hero.contactAction">Let's talk</strong>
                     </a>
                 </div>
             </div>
-            <div class="hero-meta" aria-label="Research profile metadata">
+            <div class="hero-meta">
                 <div class="container hero-meta__inner">
+                    <div class="mascot" id="mascot" hidden>
+                        <button type="button" class="mascot__button" aria-label="Mini Emi: ask for another reading suggestion" data-i18n-aria="mascot.label">
+                            <canvas aria-hidden="true"></canvas>
+                        </button>
+                        <p class="mascot__bubble"></p>
+                    </div>
                     <div class="hero-meta__cell">
                         <span class="hero-meta__label" data-i18n="hero.metaRole">Role</span>
                         <p class="hero-meta-line" data-i18n="hero.label">PhD Student at INTIA</p>
@@ -95,7 +106,7 @@
                     </div>
                     <div class="hero-meta__cell">
                         <span class="hero-meta__label" data-i18n="hero.metaFocus">Current focus</span>
-                        <p class="hero-meta-line hero-meta-typing"><span class="typing-effect" aria-live="polite"></span></p>
+                        <p class="hero-meta-line hero-meta-typing"><span class="sr-only" data-i18n="hero.focus">Latent knowledge of LLMs &amp; CWEs</span><span class="typing-effect" aria-hidden="true"></span></p>
                     </div>
                     <div class="hero-meta__cell hero-meta__cell--links">
                         <span class="hero-meta__label" data-i18n="hero.metaProfiles">Profiles</span>
@@ -120,8 +131,8 @@
                             <p data-i18n-html="about.p3">When I'm not wrangling CWE trees or prompts, I build open-source tools for <strong>benchmarking coding agents and small language models (SLMs)</strong> like <code>slm-bench</code>, <code>gbench TUI</code>, and <code>cwe-explorer</code>. Think of it as building terminal gyms to see if agents actually code well—or just sound very confident about it.</p>
                         </div>
                     </div>
-                    <aside class="section-about-aside">
-                        <div class="info-card reveal-on-scroll">
+                    <div class="section-about-aside">
+                        <div class="info-card">
                             <h3 class="card-title" data-i18n="about.skills">Expertise</h3>
                             <div class="skill-list">
                                 <span class="skill-tag">LLM Code Quality</span>
@@ -135,7 +146,7 @@
                             </div>
                             <div class="stack-block">
                                 <h4 class="stack-title" data-i18n="about.stack">Languages &amp; tools</h4>
-                                <div class="tech-badges" aria-label="Languages and tools">
+                                <div class="tech-badges">
                                     <span class="tech-badge" style="--badge: #3776ab"><span class="tech-badge__mark">Py</span>Python</span>
                                     <span class="tech-badge" style="--badge: #f7df1e"><span class="tech-badge__mark">JS</span>JavaScript</span>
                                     <span class="tech-badge" style="--badge: #3178c6"><span class="tech-badge__mark">TS</span>TypeScript</span>
@@ -148,7 +159,7 @@
                                 </div>
                             </div>
                         </div>
-                    </aside>
+                    </div>
                 </div>
             </div>
         </section>
@@ -156,40 +167,40 @@
         <section id="timeline" class="section" aria-labelledby="timeline-heading">
             <div class="container">
                 <h2 class="section-title" id="timeline-heading" data-i18n="nav.timeline">Journey</h2>
-                <div class="timeline-compact reveal-on-scroll">
-                    <div class="timeline-item-compact">
+                <ol class="timeline-compact">
+                    <li class="timeline-item-compact">
                         <span class="year-label">2022</span>
-                        <div class="item-dot"></div>
+                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
                             <strong>B.Sc. Software Engineering</strong>
                             <span>University of Extremadura</span>
                         </div>
-                    </div>
-                    <div class="timeline-item-compact">
+                    </li>
+                    <li class="timeline-item-compact">
                         <span class="year-label">2023</span>
-                        <div class="item-dot"></div>
+                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
                             <strong>M.Sc. Artificial Intelligence</strong>
                             <span>UNIR + Data Analyst</span>
                         </div>
-                    </div>
-                    <div class="timeline-item-compact">
+                    </li>
+                    <li class="timeline-item-compact">
                         <span class="year-label">2024</span>
-                        <div class="item-dot"></div>
+                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
                             <strong>Research Position</strong>
                             <span>INTIA &amp; i3Lab</span>
                         </div>
-                    </div>
-                    <div class="timeline-item-compact active">
+                    </li>
+                    <li class="timeline-item-compact active">
                         <span class="year-label">2024</span>
-                        <div class="item-dot pulse"></div>
+                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
                             <strong>PhD Student</strong>
                             <span>INTIA, University of Extremadura</span>
                         </div>
-                    </div>
-                </div>
+                    </li>
+                </ol>
             </div>
         </section>
 
@@ -197,7 +208,7 @@
             <div class="container">
                 <h2 class="section-title" id="research-heading" data-i18n="interests.title">Research</h2>
                 <div class="dual-grid">
-                    <div class="info-card reveal-on-scroll">
+                    <div class="info-card">
                         <h3 class="card-title" data-i18n="education.title">Education</h3>
                         <div class="timeline">
                             <div class="timeline-item">
@@ -223,26 +234,22 @@
                             </div>
                         </div>
                     </div>
-                    <div class="info-card reveal-on-scroll">
+                    <div class="info-card">
                         <h3 class="card-title" data-i18n="focus.title">Focus areas</h3>
-                        <div class="focus-list">
-                            <div class="focus-item">
-                                <span class="focus-number">01</span>
+                        <ul class="focus-list">
+                            <li class="focus-item">
                                 <span class="focus-text" data-i18n="focus.f1">Exploiting latent knowledge of LLMs &amp; CWEs</span>
-                            </div>
-                            <div class="focus-item">
-                                <span class="focus-number">02</span>
+                            </li>
+                            <li class="focus-item">
                                 <span class="focus-text" data-i18n="focus.f2">Agent &amp; LLM benchmarking</span>
-                            </div>
-                            <div class="focus-item">
-                                <span class="focus-number">03</span>
+                            </li>
+                            <li class="focus-item">
                                 <span class="focus-text" data-i18n="focus.f3">Specification-driven development (SDD)</span>
-                            </div>
-                            <div class="focus-item">
-                                <span class="focus-number">04</span>
+                            </li>
+                            <li class="focus-item">
                                 <span class="focus-text" data-i18n="focus.f4">LLM-generated code quality &amp; security</span>
-                            </div>
-                        </div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -252,17 +259,13 @@
             <div class="container">
                 <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Projects</h2>
                 <div class="project-grid">
-                    <a href="https://i3lab.unex.es/project/musicgenia/" target="_blank" rel="noreferrer" class="project-card reveal-on-scroll">
-                        <div class="project-number">01</div>
+                    <a href="https://i3lab.unex.es/project/musicgenia/" target="_blank" rel="noreferrer" class="project-card">
                         <h3 class="project-title">MusicGenia</h3>
                         <p class="project-desc" data-i18n="projects.music">Innovative project exploring generative AI in the context of music composition and analysis.</p>
-                        <div class="project-arrow">→</div>
                     </a>
-                    <a href="#projects" class="project-card reveal-on-scroll">
-                        <div class="project-number">02</div>
+                    <a href="/blog/2026-02-04-sdd-didactico/" class="project-card">
                         <h3 class="project-title">Spec-Driven Development</h3>
                         <p class="project-desc" data-i18n="projects.spec">Research on specification-driven validation for AI-generated software artifacts.</p>
-                        <div class="project-arrow">→</div>
                     </a>
                 </div>
             </div>
@@ -270,15 +273,12 @@
 
         <section id="repositories" class="section section-alt" aria-labelledby="repos-heading">
             <div class="container">
-                <div class="section-header tools-header">
+                <div class="section-header">
                     <h2 class="section-title" id="repos-heading" data-i18n="repositories.title">Open Source &amp; Tools</h2>
                     <p class="section-subtitle" data-i18n="repositories.subtitle">Libraries, benchmarking suites, and MCP servers built for AI &amp; software engineering research.</p>
-                    <div class="tools-progress" aria-hidden="true">
-                        <span class="tools-progress__fill" id="tools-progress-fill"></span>
-                    </div>
                 </div>
                 <div class="repo-grid" id="tools-showcase">
-                    <article class="repo-card repo-card--pypi" data-tool-card data-tool-index="0">
+                    <article class="repo-card repo-card--pypi">
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
@@ -299,7 +299,7 @@
                         </div>
                     </article>
 
-                    <article class="repo-card" data-tool-card data-tool-index="1">
+                    <article class="repo-card">
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
@@ -324,7 +324,7 @@
                         </div>
                     </article>
 
-                    <article class="repo-card" data-tool-card data-tool-index="2">
+                    <article class="repo-card">
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
@@ -349,7 +349,7 @@
                         </div>
                     </article>
 
-                    <article class="repo-card" data-tool-card data-tool-index="3">
+                    <article class="repo-card">
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
@@ -377,109 +377,14 @@
             </div>
         </section>
 
-        <section id="arena" class="section" aria-labelledby="arena-heading">
+        <section id="arena" class="arcade-hall arcade-hall--teaser" aria-labelledby="arena-heading">
             <div class="container">
-                <div class="section-header arcade-section-header">
+                <div class="arcade-hall__header">
                     <div>
-                        <h2 class="section-title" id="arena-heading" data-i18n="arena.sectionTitle">Arcade Lab</h2>
-                        <p class="section-subtitle" data-i18n="arena.sectionSubtitle">Switch between Agent Invaders (squash CWE bugs) and Retro Spec Tetris (unlock hidden Easter eggs by score).</p>
+                        <h2 class="section-title" id="arena-heading"><span data-lang="en">Arcade</span><span data-lang="es" lang="es">Salón arcade</span></h2>
+                        <p class="arcade-intro"><span data-lang="en">Nine machines about agents and vulnerabilities, and a stand where tokens become prizes for mini Emi.</span><span data-lang="es" lang="es">Nueve máquinas sobre agentes y vulnerabilidades, y un puesto donde las fichas se convierten en premios para mini Emi.</span></p>
                     </div>
-                    <div class="arcade-switcher" role="tablist" aria-label="Select mini-game">
-                        <button type="button" class="arcade-tab is-active" role="tab" aria-selected="true" data-arcade-tab="invaders">Agent Invaders</button>
-                        <button type="button" class="arcade-tab" role="tab" aria-selected="false" data-arcade-tab="tetris">Retro Tetris</button>
-                    </div>
-                </div>
-
-                <!-- Game 1: Agent Invaders -->
-                <div class="harness-cabinet" id="invaders-cabinet" data-arcade-panel="invaders">
-                    <div class="harness-hud">
-                        <div class="harness-stats">
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.score">Score</span>
-                                <strong class="harness-stat__value" id="harness-score">0</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.best">Best</span>
-                                <strong class="harness-stat__value" id="harness-best">0</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.wave">Wave</span>
-                                <strong class="harness-stat__value" id="harness-wave">1</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.integrity">Shields</span>
-                                <strong class="harness-stat__value harness-stat__hearts" id="harness-integrity">●●●</strong>
-                            </div>
-                        </div>
-                        <div class="harness-touch-controls" aria-label="Arcade controls">
-                            <button type="button" class="harness-ctrl-btn" id="harness-left-btn" aria-label="Move left">◀</button>
-                            <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" id="harness-fire-btn" data-i18n="arena.fire">FIRE</button>
-                            <button type="button" class="harness-ctrl-btn" id="harness-right-btn" aria-label="Move right">▶</button>
-                        </div>
-                    </div>
-                    <div class="harness-stage">
-                        <canvas id="harness-canvas" aria-label="Agent Invaders: CWE Bug Defense Mini-Game"></canvas>
-                        <div class="harness-overlay" id="harness-overlay">
-                            <div class="harness-overlay__card">
-                                <h3 id="harness-overlay-title" data-i18n="arena.title">Agent Invaders</h3>
-                                <p id="harness-overlay-sub" data-i18n="arena.instructions">Pilot the AI Agent: move with ← → / A D (or drag) and fire SPEC patches with Space / click to squash the bugs.</p>
-                                <button type="button" class="btn-primary" id="harness-start-btn" data-i18n="arena.start">Start Wave 1</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="harness-legend">
-                        <span class="harness-legend__item"><i class="harness-dot harness-dot--bug"></i><span>CWE-89 = 30 pts</span></span>
-                        <span class="harness-legend__item"><i class="harness-dot harness-dot--amber"></i><span>CWE-79 = 20 pts</span></span>
-                        <span class="harness-legend__item"><i class="harness-dot harness-dot--purple"></i><span>CWE-22 = 10 pts</span></span>
-                        <span class="harness-legend__item"><i class="harness-dot harness-dot--valid"></i><span>0-DAY = 100 pts</span></span>
-                    </div>
-                </div>
-
-                <!-- Game 2: Retro Spec Tetris (hidden by default, toggled via switcher) -->
-                <div class="harness-cabinet" id="tetris-cabinet" data-arcade-panel="tetris" hidden>
-                    <div class="harness-hud">
-                        <div class="harness-stats">
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.score">Score</span>
-                                <strong class="harness-stat__value" id="tetris-score">0</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="arena.best">Best</span>
-                                <strong class="harness-stat__value" id="tetris-best">0</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label" data-i18n="tetris.lines">Lines</span>
-                                <strong class="harness-stat__value" id="tetris-lines">0</strong>
-                            </div>
-                            <div class="harness-stat">
-                                <span class="harness-stat__label">Eggs</span>
-                                <strong class="harness-stat__value harness-stat__eggs" id="tetris-eggs">0/5</strong>
-                            </div>
-                        </div>
-                        <div class="harness-touch-controls" aria-label="Tetris controls">
-                            <button type="button" class="harness-ctrl-btn" id="tetris-left-btn" aria-label="Move left">◀</button>
-                            <button type="button" class="harness-ctrl-btn" id="tetris-rotate-btn" aria-label="Rotate">↻</button>
-                            <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" id="tetris-drop-btn" aria-label="Hard drop">⤓</button>
-                            <button type="button" class="harness-ctrl-btn" id="tetris-right-btn" aria-label="Move right">▶</button>
-                        </div>
-                    </div>
-                    <div class="harness-stage harness-stage--tetris">
-                        <canvas id="tetris-canvas" aria-label="Retro Spec Tetris Mini-Game"></canvas>
-                        <div class="tetris-egg-toast" id="tetris-egg-toast" aria-live="polite"></div>
-                        <div class="harness-overlay" id="tetris-overlay">
-                            <div class="harness-overlay__card">
-                                <h3 id="tetris-overlay-title" data-i18n="tetris.title">Retro Spec Tetris</h3>
-                                <p id="tetris-overlay-sub" data-i18n="tetris.instructions">Stack clean specs! Move ← →, rotate ↑, soft drop ↓, hard drop Space. Hit score milestones to unlock hidden Easter eggs.</p>
-                                <button type="button" class="btn-primary" id="tetris-start-btn" data-i18n="tetris.start">Play Tetris</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="harness-legend">
-                        <span class="harness-legend__item"><kbd>←</kbd><kbd>→</kbd> <span data-i18n="tetris.legendMove">Move</span></span>
-                        <span class="harness-legend__item"><kbd>↑</kbd> <span data-i18n="tetris.legendRotate">Rotate</span></span>
-                        <span class="harness-legend__item"><kbd>Space</kbd> <span data-i18n="tetris.legendDrop">Drop</span></span>
-                        <span class="harness-legend__item">🥚 <span>100 · 300 · 600 · 1000 · 1337</span></span>
-                    </div>
+                    <a class="btn-primary" href="/arcade/"><span data-lang="en">Enter the arcade</span><span data-lang="es" lang="es">Entrar en el salón</span></a>
                 </div>
             </div>
         </section>
@@ -487,79 +392,79 @@
         <section id="publications" class="section section-alt" aria-labelledby="pub-heading">
             <div class="container">
                 <h2 class="section-title" id="pub-heading" data-i18n="publications.title">Publications</h2>
-                <div class="publications-list">
-                    <a href="https://biblioteca.sistedes.es/entities/art%C3%ADculo/bcfadec8-8dd4-47b1-9c3e-a303e89bc4e2" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                <ul class="publications-list">
+                    <li><a href="https://biblioteca.sistedes.es/entities/art%C3%ADculo/bcfadec8-8dd4-47b1-9c3e-a303e89bc4e2" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2026</div>
                         <div class="publication-content">
                             <h3 class="publication-title">Más Allá del Código Funcional: Integrando Especificaciones de Calidad en el Desarrollo Guiado por IA</h3>
                             <p class="publication-venue">JISBD 2026 · SISTEDES</p>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                    <a href="https://hdl.handle.net/11705/JISBD/2025/100" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                    <li><a href="https://hdl.handle.net/11705/JISBD/2025/100" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2025</div>
                         <div class="publication-content">
                             <h3 class="publication-title">Systematic Benchmarking of LLM-based Multi-Agent Systems for Software Engineering</h3>
                             <p class="publication-venue">JISBD 2025</p>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                    <a href="https://i3lab.unex.es/publication/delgadoibpria-2025/" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                    <li><a href="https://i3lab.unex.es/publication/delgadoibpria-2025/" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2025</div>
                         <div class="publication-content">
                             <h3 class="publication-title">AI-Based System for Assistance in Minimally Invasive Renal Procedures</h3>
                             <p class="publication-venue">Using Mixed Reality. First Steps</p>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                    <a href="https://i3lab.unex.es/publication/gutierrez-25/" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                    <li><a href="https://i3lab.unex.es/publication/gutierrez-25/" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2025</div>
                         <div class="publication-content">
                             <h3 class="publication-title">Prompt Once, Segment Everything: Leveraging SAM 2</h3>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                    <a href="https://i3lab.unex.es/publication/advancing-precision/" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                    <li><a href="https://i3lab.unex.es/publication/advancing-precision/" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2024</div>
                         <div class="publication-content">
                             <h3 class="publication-title">Advancing precision in medical image segmentation</h3>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                    <a href="https://i3lab.unex.es/publication/gutierrez-24/" class="publication-item reveal-on-scroll" target="_blank" rel="noreferrer">
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                    <li><a href="https://i3lab.unex.es/publication/gutierrez-24/" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2024</div>
                         <div class="publication-content">
                             <h3 class="publication-title">No More Training: SAM's Zero-Shot Transfer Capabilities</h3>
                         </div>
-                        <div class="publication-arrow">↗</div>
-                    </a>
-                </div>
+                        <div class="publication-arrow" aria-hidden="true">↗</div>
+                    </a></li>
+                </ul>
             </div>
         </section>
 
-        <footer class="footer">
-            <div class="container">
-                <div class="footer-content">
-                    <div class="footer-links">
-                        <a href="https://intia.unex.es/" target="_blank" rel="noreferrer">INTIA</a>
-                        <a href="https://i3lab.unex.es/" target="_blank" rel="noreferrer">i3Lab</a>
-                        <a href="https://github.com/emi-dm" target="_blank" rel="noreferrer">GitHub</a>
-                        <a href="https://pypi.org/project/cwe-explorer/" target="_blank" rel="noreferrer">PyPI</a>
-                        <a href="https://scholar.google.com/citations?user=eIBVkQEAAAAJ&amp;hl=es" target="_blank" rel="noreferrer">Google Scholar</a>
-                        <a href="https://www.linkedin.com/in/emilio-delgado-mu%C3%B1oz-418663233/" target="_blank" rel="noreferrer">LinkedIn</a>
-                        <a href="/blog/">Blog</a>
-                    </div>
-                    <div class="footer-copy">
-                        <p>© <span id="footer-year"></span> Emilio Delgado</p>
-                    </div>
-                </div>
-            </div>
-        </footer>
     </main>
 
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="https://intia.unex.es/" target="_blank" rel="noreferrer">INTIA</a>
+                    <a href="https://i3lab.unex.es/" target="_blank" rel="noreferrer">i3Lab</a>
+                    <a href="https://github.com/emi-dm" target="_blank" rel="noreferrer">GitHub</a>
+                    <a href="https://pypi.org/project/cwe-explorer/" target="_blank" rel="noreferrer">PyPI</a>
+                    <a href="https://scholar.google.com/citations?user=eIBVkQEAAAAJ&amp;hl=es" target="_blank" rel="noreferrer">Google Scholar</a>
+                    <a href="https://www.linkedin.com/in/emilio-delgado-mu%C3%B1oz-418663233/" target="_blank" rel="noreferrer">LinkedIn</a>
+                    <a href="/blog/">Blog</a>
+                </div>
+                <div class="footer-copy">
+                    <p>© <span id="footer-year"></span> Emilio Delgado</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <script src="/personal/script.js" defer></script>
-    <script src="/personal/harness-game.js" defer></script>
-    <script src="/personal/tetris-game.js" defer></script>
+    <script type="module" src="/personal/mascot.js"></script>
     <script>
         document.getElementById('footer-year').textContent = String(new Date().getFullYear());
     </script>
