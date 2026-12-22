@@ -1,5 +1,5 @@
 /**
- * Retro Spec Tetris — Arcade Mini-Game with Score-Triggered Easter Eggs
+ * Spec Tetris — Arcade Mini-Game with Score-Triggered Easter Eggs
  * Classic 10x20 retro tetrominoes, ghost piece, next preview, hard drop,
  * and hidden AI/CWE/hacker Easter eggs unlocked by score milestones.
  */
@@ -79,7 +79,7 @@
 
     const COPY = {
         en: {
-            readyTitle: 'Retro Spec Tetris',
+            readyTitle: 'Spec Tetris',
             readySub: 'Stack clean specs! Move ← →, rotate ↑, soft drop ↓, hard drop Space. Hit score milestones to unlock hidden Easter eggs.',
             start: 'Play Tetris',
             restart: 'Play Again',
@@ -89,7 +89,7 @@
             paused: 'Paused',
         },
         es: {
-            readyTitle: 'Tetris Retro Spec',
+            readyTitle: 'Spec Tetris',
             readySub: '¡Apila especificaciones! Mueve ← →, gira ↑, baja ↓, caída rápida Espacio. Alcanza hitos de puntos para desbloquear Easter eggs.',
             start: 'Jugar Tetris',
             restart: 'Jugar de nuevo',
@@ -178,6 +178,7 @@
                 state.flashTimer = 0.45;
                 if (cabinetEl) cabinetEl.classList.add(egg.effect);
                 spawnCelebration();
+                if (egg.id === 'leet') window.Arcade.egg('leet');
             }
         }
         if (eggsEl) eggsEl.textContent = `${state.unlockedEggs.size}/${EASTER_EGGS.length}`;
@@ -200,8 +201,8 @@
     }
 
     function addScore(pts) {
-        state.score += pts;
-        if (state.score > state.best) {
+        state.score += window.Arcade.points(pts);
+        if (state.score > state.best && !window.Arcade.assisted) {
             state.best = state.score;
             localStorage.setItem('retro_tetris_best', String(state.best));
         }
@@ -240,6 +241,7 @@
             }
         }
 
+        window.Arcade.moment(cleared ? 'line' : 'drop');
         if (cleared > 0) {
             state.lines += cleared;
             state.level = 1 + Math.floor(state.lines / 8);
@@ -257,6 +259,10 @@
         // Spawn next
         state.current = state.next || randomPiece();
         state.next = randomPiece();
+        if (collides(state.current) && window.Arcade.absorb()) {
+            // The shield clears the upper half of the board
+            for (let r = 0; r < ROWS / 2; r++) state.board[r] = Array(COLS).fill(null);
+        }
         if (collides(state.current)) {
             endGame();
         }
@@ -323,6 +329,7 @@
         }
 
         if (overlay) overlay.hidden = true;
+        canvas.focus({ preventScroll: true });
         updateHud();
         state.lastTime = performance.now();
         requestAnimationFrame(loop);
@@ -336,6 +343,7 @@
         if (startBtn) startBtn.textContent = t.restart;
         if (overlay) overlay.hidden = false;
         updateHud();
+        window.dispatchEvent(new CustomEvent('arcade:over', { detail: { game: 'tetris', score: state.score } }));
     }
 
     function resize() {
@@ -568,14 +576,70 @@
         }
     }
 
+    // Clanky tries every place for the piece and keeps the one that leaves the flattest board without holes
+    let plan = null;
+    let patience = 0;
+
+    function planPiece() {
+        let best = null;
+        let matrix = state.current.matrix;
+        for (let turns = 0; turns < 4; turns++) {
+            for (let x = -2; x < COLS; x++) {
+                const piece = { matrix, x, y: 0 };
+                if (collides(piece)) continue;
+                while (!collides(piece, 0, 1)) piece.y++;
+                const filled = state.board.map((row) => row.map(Boolean));
+                matrix.forEach((row, r) => row.forEach((cell, c) => {
+                    if (cell) filled[piece.y + r][x + c] = true;
+                }));
+                const rest = filled.filter((row) => !row.every(Boolean));
+                const lines = ROWS - rest.length;
+                const heights = [];
+                let holes = 0;
+                for (let c = 0; c < COLS; c++) {
+                    const top = rest.findIndex((row) => row[c]);
+                    heights.push(top < 0 ? 0 : rest.length - top);
+                    if (top >= 0) holes += rest.slice(top).filter((row) => !row[c]).length;
+                }
+                const bumps = heights.slice(1).reduce((sum, h, i) => sum + Math.abs(h - heights[i]), 0);
+                const total = heights.reduce((sum, h) => sum + h, 0);
+                const value = lines * 8 - total * 0.5 - holes * 4 - bumps * 0.4;
+                if (!best || value > best.value) best = { value, x, turns, piece: state.current };
+            }
+            matrix = rotateMatrix(matrix);
+        }
+        return best;
+    }
+
+    function autopilot(dt) {
+        patience -= dt;
+        if (patience > 0 || !state.current) return;
+        patience = 0.14;
+        if (plan?.piece !== state.current) {
+            plan = planPiece();
+            if (plan) plan.tries = 0;
+            return;
+        }
+        plan.tries += 1;
+        if (plan.turns) {
+            plan.turns -= 1;
+            rotate();
+        } else if (state.current.x !== plan.x && plan.tries < 14) {
+            move(Math.sign(plan.x - state.current.x));
+        } else {
+            hardDrop();
+        }
+    }
+
     function loop(now) {
         if (!state.running) {
             drawFrame();
             return;
         }
-        const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+        const dt = Math.max(0, Math.min(0.05, (now - state.lastTime) / 1000));
         state.lastTime = now;
-        update(dt);
+        if (window.Arcade.pilot === 'tetris') autopilot(dt);
+        update(dt * window.Arcade.speed());
         drawFrame();
         if (state.running) requestAnimationFrame(loop);
     }
@@ -583,7 +647,8 @@
     // Keyboard controls (active only when Tetris is focused/running)
     window.addEventListener('keydown', (e) => {
         if (!state.running || !state.active) return;
-        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        // Leave Space and arrows to the focused control, or the page cannot be used mid-game
+        if (e.target instanceof Element && e.target.closest('a, button, input, textarea, [tabindex="0"]')) return;
 
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
             e.preventDefault();
