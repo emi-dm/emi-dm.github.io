@@ -1,6 +1,5 @@
 /**
- * Arcade machines: Patch-Man, Prompt Runner, Context Snake, Firewall Breaker,
- * CWE Memory, Proxy Inspector and YOLO Deploy.
+ * Arcade machines: Patch-Man, Proxy Inspector and YOLO Deploy.
  * Every machine announces its final score with an `arcade:over` event;
  * arcade.js turns that score into tokens.
  */
@@ -74,12 +73,23 @@
         let finalScore = null;
         let bits = [];
         let quake = 0;
+        // With double points, the gain appears next to the character
+        let gain = 0;
+        let gainAt = 0;
 
         const machine = {
             score: 0,
             add(points) {
                 machine.score += Arcade.points(points);
                 showScore(machine.score);
+                if (!Arcade.left('double')) return;
+                gain += Arcade.points(points);
+                const now = performance.now();
+                const hero = game.hero?.();
+                if (now - gainAt < 420 || !hero) return;
+                machine.pop(`+${gain}`, hero.x, hero.y - hero.r, '#ffe08a');
+                gain = 0;
+                gainAt = now;
             },
             // Effects shared by the games: square sparks, a floating text and a shake
             burst(x, y, color, count = 10) {
@@ -131,16 +141,27 @@
             ctx.clip();
             if (quake > 0) ctx.translate(Math.round(Math.sin(quake * 90) * 5 * quake), Math.round(Math.cos(quake * 70) * 4 * quake));
             game.draw(ctx);
+            Arcade.aura(ctx, running && game.hero ? game.hero() : null);
+            if (running) Arcade.locate = locate;
             bits.forEach((bit) => {
                 ctx.fillStyle = bit.color;
+                ctx.globalAlpha = Math.min(1, bit.left * 4);
                 if (bit.text) {
                     ctx.font = '700 13px "JetBrains Mono", monospace';
                     ctx.textAlign = 'center';
                     ctx.fillText(bit.text, bit.x, bit.y);
                 } else ctx.fillRect(Math.round(bit.x), Math.round(bit.y), bit.size, bit.size);
             });
+            ctx.globalAlpha = 1;
             ctx.restore();
         }
+
+        // From the field of the game to the window
+        const locate = ({ x, y }) => {
+            const rect = canvas.getBoundingClientRect();
+            const ratio = rect.width / canvas.width;
+            return { x: rect.left + (view.x + x * view.scale) * ratio, y: rect.top + (view.y + y * view.scale) * ratio };
+        };
 
         function resize() {
             const { clientWidth: width, clientHeight: height } = canvas.parentElement;
@@ -163,6 +184,8 @@
             bits.forEach((bit) => {
                 bit.x += bit.vx * dt;
                 bit.y += bit.vy * dt;
+                // Sparks fall; texts float
+                if (!bit.text) bit.vy += 240 * dt;
                 bit.left -= dt;
             });
             bits = bits.filter((bit) => bit.left > 0);
@@ -351,6 +374,52 @@
             ['...XXXXX...', '.XXXXXXXX..', '.XXXXKXX...', 'XXXXXXX....', 'XWWWXX.....', 'XXWXX......', 'XWWWXX.....', 'XXXXXXX....', '.XXXXXXX...', '.XXXXXXXX..', '...XXXXX...'],
         ];
 
+        // The walls are neon tubes. Their light is painted once, at a good size, and then copied.
+        let neon = null;
+        function paintMaze() {
+            neon = document.createElement('canvas');
+            neon.width = FIELD_W * 3;
+            neon.height = FIELD_H * 3;
+            const pen = neon.getContext('2d');
+            pen.scale(3, 3);
+            const edges = new Path2D();
+            MAZE.forEach((row, y) => [...row].forEach((cell, x) => {
+                if (cell !== '#') return;
+                pen.fillStyle = '#0a1f52';
+                pen.fillRect(LEFT + x * CELL, y * CELL, CELL + 0.4, CELL + 0.4);
+                const [left, top] = [LEFT + x * CELL, y * CELL];
+                // The tubes run a little inside the wall, only on the sides that face a corridor
+                const at = 3;
+                const wall = (dx, dy) => MAZE[y + dy]?.[x + dx] === '#';
+                const [w, e, n, s] = [wall(-1, 0), wall(1, 0), wall(0, -1), wall(0, 1)];
+                const tube = (x1, y1, x2, y2) => {
+                    edges.moveTo(left + x1, top + y1);
+                    edges.lineTo(left + x2, top + y2);
+                };
+                if (open(x, y - 1)) tube(w ? 0 : at, at, e ? CELL : CELL - at, at);
+                if (open(x, y + 1)) tube(w ? 0 : at, CELL - at, e ? CELL : CELL - at, CELL - at);
+                if (open(x - 1, y)) tube(at, n ? 0 : at, at, s ? CELL : CELL - at);
+                if (open(x + 1, y)) tube(CELL - at, n ? 0 : at, CELL - at, s ? CELL : CELL - at);
+                // Inner corners join the tubes of two neighbors
+                [[-1, -1, w && n, 0, 0], [1, -1, e && n, CELL, 0], [-1, 1, w && s, 0, CELL], [1, 1, e && s, CELL, CELL]].forEach(([dx, dy, both, cx, cy]) => {
+                    if (!both || !open(x + dx, y + dy)) return;
+                    edges.moveTo(left + cx, top + cy - dy * at);
+                    edges.lineTo(left + cx - dx * at, top + cy - dy * at);
+                    edges.lineTo(left + cx - dx * at, top + cy);
+                });
+            }));
+            pen.lineCap = 'round';
+            pen.lineJoin = 'round';
+            [['#1d63ed', 5, 0.35, 30], ['#5b9bff', 2.2, 1, 16], ['#e3efff', 0.8, 0.95, 0]].forEach(([color, width, alpha, blur]) => {
+                pen.globalAlpha = alpha;
+                pen.strokeStyle = color;
+                pen.lineWidth = width;
+                pen.shadowColor = '#2f78ff';
+                pen.shadowBlur = blur;
+                pen.stroke(edges);
+            });
+        }
+
         function drawBug(ctx, bug, x, y) {
             const ending = safe < 1.6 && Math.floor(safe * 6) % 2;
             const color = bug.scared ? (ending ? '#e5f2fc' : '#2f78ff') : bug.color;
@@ -381,6 +450,10 @@
                 const way = KEYS[key.toLowerCase()];
                 if (way && down) wanted = way;
                 return Boolean(way);
+            },
+            hero() {
+                const [x, y] = at(player);
+                return { x: LEFT + (x + 0.5) * CELL, y: (y + 0.5) * CELL, r: 16 };
             },
             // Clanky goes to the nearest token by a path without bugs, or runs away
             pilot() {
@@ -499,24 +572,16 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.lineWidth = 1;
-                MAZE.forEach((row, y) => [...row].forEach((cell, x) => {
-                    if (cell !== '#') return;
-                    ctx.fillStyle = '#12336f';
-                    ctx.fillRect(LEFT + x * CELL, y * CELL, CELL + 0.5, CELL + 0.5);
-                    // Only the sides that face a corridor are lit
-                    ctx.fillStyle = '#5b9bff';
-                    WAYS.forEach(([dx, dy]) => {
-                        if (!open(x + dx, y + dy)) return;
-                        const w = dx ? 2 : CELL;
-                        const h = dy ? 2 : CELL;
-                        ctx.fillRect(LEFT + x * CELL + (dx > 0 ? CELL - 2 : 0), y * CELL + (dy > 0 ? CELL - 2 : 0), w, h);
-                    });
-                }));
+                if (!neon) paintMaze();
+                ctx.fillStyle = '#050c22';
+                ctx.fillRect(0, 0, FIELD_W, FIELD_H);
+                ctx.drawImage(neon, 0, 0, FIELD_W, FIELD_H);
                 food.forEach((kind, spot) => {
                     const x = px(spot % 100);
                     const y = py(Math.floor(spot / 100));
                     ctx.fillStyle = kind === 'o' ? '#41d6a4' : '#ffbd45';
                     if (kind === 'o' && Math.floor(clock * 3) % 3 === 2) return;
+                    Arcade.glow(ctx, kind === 'o' ? '65, 214, 164' : '255, 189, 69', x, y, kind === 'o' ? 17 : 7, 0.5);
                     if (kind === 'o') {
                         ctx.fillRect(x - 7, y - 2.5, 14, 5);
                         ctx.fillRect(x - 2.5, y - 7, 5, 14);
@@ -526,10 +591,12 @@
                 });
                 bugs.forEach((bug) => {
                     const [x, y] = at(bug);
+                    Arcade.glow(ctx, bug.scared ? '47, 120, 255' : '255, 90, 70', px(x), py(y), 21, 0.32);
                     drawBug(ctx, bug, px(x), py(y));
                 });
 
                 const [x, y] = at(player);
+                Arcade.glow(ctx, '255, 210, 63', px(x), py(y), 26, 0.34);
                 const chew = [0, 1, 2, 1][Math.floor(clock * 14) % 4];
                 ctx.save();
                 ctx.translate(px(x), py(y));
@@ -549,585 +616,6 @@
                 }
             },
         });
-    })();
-
-    /* Prompt Runner -------------------------------------------------------- */
-    // Tokens fill the context and raise the multiplier, but nothing counts until it is compacted.
-    // A full context makes the agent hallucinate: up is down for a while.
-    (function runnerGame() {
-        const LANES = 5;
-        const TOP = 46;
-        const LANE_H = 48;
-        const AGENT_X = 70;
-        const THREATS = ['ignore previous', 'rm -rf /', 'sudo please', 'print(.env)', 'DROP TABLE', 'you are root', 'curl | bash', 'jailbreak.txt'];
-        const COPY = {
-            en: { context: 'CONTEXT', bank: 'to bank', trip: 'HALLUCINATING: UP IS DOWN', banked: 'COMPACTED' },
-            es: { context: 'CONTEXTO', bank: 'por guardar', trip: 'ALUCINANDO: ARRIBA ES ABAJO', banked: 'COMPACTADO' },
-        };
-        let lane;
-        let y;
-        let things;
-        let context;
-        let pending;
-        let lives;
-        let clock;
-        let spawn;
-        let tripping;
-        let shield;
-        let note;
-        let compact;
-        let thinking;
-        const AGENT = [
-            ['......AA......', '......SS......', '..WWWWWWWWWW..', '.WWKKKKKKKKWW.', 'SWWKKEKKEKKWWS', 'SWWKKEKKEKKWWS', '.WWKKKKKKKKWW.', '..WWWWWWWWWW..', '....SSSSSS....', '...SWWWWWWS...', '...S.WWWW.S...', '....OO..O.....', '...OO....OO...'],
-            ['......AA......', '......SS......', '..WWWWWWWWWW..', '.WWKKKKKKKKWW.', 'SWWKKEKKEKKWWS', 'SWWKKEKKEKKWWS', '.WWKKKKKKKKWW.', '..WWWWWWWWWW..', '....SSSSSS....', '...SWWWWWWS...', '..S..WWWW..S..', '.....O.OO.....', '......OOO.....'],
-        ];
-        const COIN = [
-            ['..YYYY..', '.YyyyyY.', 'YyyYYyyY', 'YyYyyyyY', 'YyYyyyyY', 'YyyYYyyY', '.YyyyyY.', '..YYYY..'],
-            ['...YY...', '..YyyY..', '..YyyY..', '..YyyY..', '..YyyY..', '..YyyY..', '..YyyY..', '...YY...'],
-        ];
-        const laneY = (n) => TOP + (n + 0.5) * LANE_H;
-
-        function move(step) {
-            lane = Math.max(0, Math.min(LANES - 1, lane + (tripping > 0 ? -step : step)));
-        }
-
-        canvasMachine('runner', {
-            en: { title: 'Prompt Runner', help: 'Collect tokens and dodge the prompt injections. Points count only when you compact the context with Space. If it fills up, your agent hallucinates. ↑ ↓ to change lane.', start: 'Run', again: 'Run again', over: 'Agent hijacked', score: 'Score' },
-            es: { title: 'Prompt Runner', help: 'Recoge tokens y esquiva las inyecciones de prompt. Los puntos solo cuentan al compactar el contexto con Espacio. Si se llena, tu agente alucina. ↑ ↓ para cambiar de carril.', start: 'Correr', again: 'Correr otra vez', over: 'Agente secuestrado', score: 'Puntos' },
-        }, {
-            reset() {
-                lane = 2;
-                y = laneY(lane);
-                things = [];
-                context = 0;
-                pending = 0;
-                lives = 3;
-                clock = 0;
-                spawn = 0;
-                tripping = 0;
-                shield = 0;
-                note = 0;
-                compact = false;
-                thinking = 0;
-            },
-            // Clanky takes the best lane next to him and compacts before the context is full
-            pilot(dt) {
-                if (context >= 70) compact = true;
-                thinking -= dt;
-                if (thinking > 0) return;
-                thinking = 0.2;
-                const value = (n) => {
-                    if (n < 0 || n >= LANES) return -Infinity;
-                    const ahead = things.filter((thing) => thing.lane === n && thing.x + thing.w > AGENT_X - 16);
-                    const threat = Math.min(420, ...ahead.filter((thing) => thing.text).map((thing) => thing.x - AGENT_X));
-                    const coins = ahead.filter((thing) => !thing.text && thing.x < threat + AGENT_X && thing.x < 330).length;
-                    return (threat < 110 ? threat * 4 - 900 : threat) + coins * 45 - (n === lane ? 0 : 25);
-                };
-                const step = [0, -1, 1].reduce((best, next) => (value(lane + next) > value(lane + best) ? next : best));
-                if (step) move(tripping > 0 ? -step : step);
-            },
-            key(key, down) {
-                const step = { arrowup: -1, w: -1, arrowdown: 1, s: 1 }[key.toLowerCase()];
-                if (step && down) move(step);
-                if (key === ' ' && down) compact = true;
-                return Boolean(step) || key === ' ';
-            },
-            pointer(type, point) {
-                if (type !== 'down') return;
-                // Tap above or below the agent to change lane, or tap the agent to compact
-                if (Math.abs(point.y - y) < LANE_H / 2) compact = true;
-                else move(Math.sign(point.y - y));
-            },
-            update(dt, machine) {
-                clock += dt;
-                tripping = Math.max(0, tripping - dt);
-                shield = Math.max(0, shield - dt);
-                note = Math.max(0, note - dt);
-                const speed = 150 + Math.min(clock * 2.6, 190);
-                y += (laneY(lane) - y) * Math.min(1, dt * 16);
-
-                if (compact && pending) {
-                    machine.add(pending);
-                    Arcade.moment('coin');
-                    machine.burst(AGENT_X, y, '#7dffb8', 6 + Math.min(20, pending));
-                    if (pending >= 42) Arcade.egg('answer');
-                    pending = 0;
-                    context = 0;
-                    note = 0.9;
-                }
-                compact = false;
-
-                spawn -= dt * speed;
-                if (spawn <= 0) {
-                    spawn = 120;
-                    // At least two lanes are always free of threats
-                    const lanes = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
-                    const count = 1 + Math.floor(Math.random() * Math.min(3, 1.4 + clock / 25));
-                    lanes.slice(0, count).forEach((n) => {
-                        const text = THREATS[Math.floor(Math.random() * THREATS.length)];
-                        things.push({ lane: n, x: FIELD_W + Math.random() * 50, w: text.length * 6.7 + 14, text });
-                    });
-                    lanes.slice(count, count + 1 + Math.floor(Math.random() * 2)).forEach((n) => {
-                        [0, 26, 52].forEach((dx) => things.push({ lane: n, x: FIELD_W + dx, w: 14 }));
-                    });
-                }
-
-                for (const thing of things) {
-                    thing.x -= speed * dt;
-                    const touching = Math.abs(laneY(thing.lane) - y) < LANE_H * 0.55 && thing.x < AGENT_X + 13 && thing.x + thing.w > AGENT_X - 13;
-                    if (!touching || thing.gone) continue;
-                    if (!thing.text) {
-                        thing.gone = true;
-                        context += 5;
-                        // The fuller the context, the more each token is worth
-                        pending += 1 + Math.floor(context / 20);
-                        if (context >= 100) {
-                            context = 0;
-                            pending = 0;
-                            tripping = 4;
-                        }
-                    } else if (!shield) {
-                        thing.gone = true;
-                        shield = 1.4;
-                        machine.burst(AGENT_X + 12, y, '#ff6b5e', 18);
-                        machine.shake();
-                        if (Arcade.absorb()) continue;
-                        lives -= 1;
-                        context = 0;
-                        pending = 0;
-                        if (!lives) {
-                            machine.over();
-                            return;
-                        }
-                    }
-                }
-                things = things.filter((thing) => !thing.gone && thing.x + thing.w > 0);
-            },
-            draw(ctx) {
-                const t = COPY[getLang()];
-                ctx.textBaseline = 'middle';
-                for (let n = 0; n < LANES; n++) {
-                    ctx.fillStyle = tripping > 0 ? (n % 2 ? '#3a1360' : '#4d1a75') : n % 2 ? '#0a2352' : '#0d2b63';
-                    ctx.fillRect(0, TOP + n * LANE_H, FIELD_W, LANE_H - 2);
-                }
-                things.forEach((thing) => {
-                    const cy = laneY(thing.lane) - 1;
-                    if (thing.text) {
-                        ctx.fillStyle = '#d2432f';
-                        ctx.fillRect(thing.x, cy - 10, thing.w, 20);
-                        ctx.fillRect(thing.x + 3, cy - 13, thing.w - 6, 26);
-                        ctx.fillStyle = '#ff9b91';
-                        ctx.fillRect(thing.x + 3, cy - 13, thing.w - 6, 3);
-                        ctx.fillStyle = '#ffffff';
-                        ctx.textAlign = 'center';
-                        ctx.font = '700 11px "JetBrains Mono", monospace';
-                        ctx.fillText(thing.text, thing.x + thing.w / 2, cy + 1);
-                    } else {
-                        const frame = Math.floor(clock * 6 + thing.x / 40) % 4 === 3 ? 1 : 0;
-                        sprite(ctx, COIN[frame], { Y: '#ffd23f', y: '#c98a0c' }, thing.x - 1, cy - 8, 2);
-                    }
-                });
-
-                // The agent blinks after a hit
-                if (!shield || Math.floor(shield * 10) % 2) {
-                    sprite(ctx, AGENT[Math.floor(clock * 9) % 2], {
-                        W: '#e5f2fc', S: '#8fa6cf', K: '#00153c', O: '#ff8354', A: '#ffd23f', E: tripping > 0 ? '#ff7ac0' : '#5ff2ea',
-                    }, AGENT_X - 17, y - 18, 2.5);
-                }
-
-                ctx.font = '700 12px "JetBrains Mono", monospace';
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#e5f2fc';
-                ctx.fillText(t.context, 12, 16);
-                ctx.fillStyle = '#040814';
-                ctx.fillRect(84, 9, 190, 14);
-                ctx.fillStyle = context > 75 ? '#ff6b5e' : context > 45 ? '#ffbd45' : '#41d6a4';
-                ctx.fillRect(84, 9, 1.9 * Math.min(context, 100), 14);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(`+${pending} ${t.bank}`, 284, 16);
-                ctx.fillStyle = '#ff8354';
-                for (let i = 0; i < lives; i++) ctx.fillRect(FIELD_W - 22 - i * 16, 10, 11, 11);
-                const banner = tripping > 0 ? t.trip : note > 0 ? t.banked : '';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = tripping > 0 ? '#ff9ed2' : '#7dffb8';
-                ctx.fillText(banner, FIELD_W / 2, 35);
-            },
-        });
-    })();
-
-    /* Context Snake ------------------------------------------------------- */
-    (function snakeGame() {
-        const CELL = 20;
-        const COLS = FIELD_W / CELL;
-        const ROWS = FIELD_H / CELL;
-        const TURNS = {
-            ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
-            ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0],
-        };
-        let body;
-        let direction;
-        let queue;
-        let food;
-        let timer;
-        let from;
-
-        function placeFood() {
-            do {
-                food = [Math.floor(Math.random() * COLS), Math.floor(Math.random() * ROWS)];
-            } while (body.some(([x, y]) => x === food[0] && y === food[1]));
-        }
-
-        function begin() {
-            body = [[7, 7], [6, 7], [5, 7], [4, 7]];
-            direction = [1, 0];
-            queue = [];
-            timer = 0;
-            placeFood();
-        }
-
-        function turn(next) {
-            const current = queue[queue.length - 1] || direction;
-            // Ignore repeats and turning back on itself
-            if (queue.length < 2 && next[0] !== -current[0] && next[1] !== -current[1]) queue.push(next);
-        }
-
-        canvasMachine('snake', {
-            en: { title: 'Context Snake', help: 'Eat tokens to grow. Do not hit the walls or yourself. Arrows, W A S D or swipe.', start: 'Play', again: 'Play again', over: 'Context window full', score: 'Score' },
-            es: { title: 'Context Snake', help: 'Come tokens para crecer. No choques con las paredes ni contigo. Flechas, W A S D o desliza el dedo.', start: 'Jugar', again: 'Jugar otra vez', over: 'Ventana de contexto llena', score: 'Puntos' },
-        }, {
-            reset: begin,
-            // Clanky follows the shortest free path to the token, one step at a time
-            pilot() {
-                if (queue.length) return;
-                const free = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && !body.slice(0, -1).some(([bx, by]) => bx === x && by === y);
-                const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-                const seen = new Set([body[0].join()]);
-                const paths = [[...body[0], null]];
-                let next = null;
-                while (paths.length && !next) {
-                    const [x, y, first] = paths.shift();
-                    if (x === food[0] && y === food[1]) next = first;
-                    ways.forEach((way) => {
-                        const [nx, ny] = [x + way[0], y + way[1]];
-                        if (seen.has(`${nx},${ny}`) || !free(nx, ny)) return;
-                        seen.add(`${nx},${ny}`);
-                        paths.push([nx, ny, first || way]);
-                    });
-                }
-                next ||= ways.find(([dx, dy]) => free(body[0][0] + dx, body[0][1] + dy));
-                if (next && next !== direction && next.join() !== direction.join()) turn(next);
-            },
-            key(key, down) {
-                const next = TURNS[key] || TURNS[key.toLowerCase()];
-                if (next && down) turn(next);
-                return Boolean(next);
-            },
-            pointer(type, point) {
-                if (type === 'down') from = point;
-                if (type !== 'move' || !from) return;
-                const dx = point.x - from.x;
-                const dy = point.y - from.y;
-                if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
-                turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
-                from = point;
-            },
-            update(dt, machine) {
-                timer += dt;
-                const step = Math.max(0.075, 0.16 - body.length * 0.002);
-                if (timer < step) return;
-                timer = 0;
-                direction = queue.shift() || direction;
-                const head = [body[0][0] + direction[0], body[0][1] + direction[1]];
-                const eats = head[0] === food[0] && head[1] === food[1];
-                const obstacles = eats ? body : body.slice(0, -1);
-                const outside = head[0] < 0 || head[1] < 0 || head[0] >= COLS || head[1] >= ROWS;
-                if (outside || obstacles.some(([x, y]) => x === head[0] && y === head[1])) {
-                    if (Arcade.absorb()) {
-                        begin();
-                        return;
-                    }
-                    machine.shake();
-                    machine.over();
-                    return;
-                }
-                body.unshift(head);
-                if (eats) {
-                    machine.add(10);
-                    Arcade.moment('coin');
-                    machine.burst((head[0] + 0.5) * CELL, (head[1] + 0.5) * CELL, '#ffd23f', 12);
-                    if (machine.score >= 200) Arcade.egg('ok');
-                    placeFood();
-                } else {
-                    body.pop();
-                }
-            },
-            draw(ctx) {
-                ctx.strokeStyle = 'rgba(143, 188, 255, 0.08)';
-                for (let x = CELL; x < FIELD_W; x += CELL) ctx.strokeRect(x, -1, 0, FIELD_H + 2);
-                for (let y = CELL; y < FIELD_H; y += CELL) ctx.strokeRect(-1, y, FIELD_W + 2, 0);
-                sprite(ctx, ['..YYYY..', '.YyyyyY.', 'YyyYYyyY', 'YyYyyyyY', 'YyYyyyyY', 'YyyYYyyY', '.YyyyyY.', '..YYYY..'], { Y: '#ffd23f', y: '#c98a0c' }, food[0] * CELL + 2, food[1] * CELL + 2, 2);
-                body.forEach(([x, y], i) => {
-                    ctx.fillStyle = i === 0 ? '#5ff2ea' : i % 2 ? '#19a9c9' : '#1d8fe0';
-                    ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-                });
-                ctx.fillStyle = '#00153c';
-                ctx.fillRect((body[0][0] + 0.3) * CELL, (body[0][1] + 0.3) * CELL, 8, 8);
-            },
-        });
-    })();
-
-    /* Firewall Breaker ---------------------------------------------------- */
-    (function breakerGame() {
-        const COLS = 10;
-        const COLORS = ['#ff6b5e', '#ff9d4d', '#ffd23f', '#41d6a4', '#5b9bff'];
-        const PORTS = ['22', '80', '443', '21', '3306', '25', '53', '8080', '5432', '23', '6379'];
-        const PADDLE_Y = 280;
-        let bricks;
-        let paddle;
-        let ball;
-        let lives;
-        let level;
-        const held = { left: false, right: false };
-
-        function serve() {
-            const angle = (Math.random() - 0.5) * 0.9;
-            const speed = 200 + level * 25;
-            ball = { x: paddle.x, y: PADDLE_Y - 14, vx: Math.sin(angle) * speed, vy: -Math.cos(angle) * speed, wait: 0.7 };
-        }
-
-        function wall() {
-            bricks = COLORS.flatMap((color, row) => Array.from({ length: COLS }, (_, col) => (
-                { x: 8 + col * 46.6, y: 30 + row * 18, w: 43, h: 14, color, points: (COLORS.length - row) * 5, port: PORTS[(row * 3 + col) % PORTS.length] }
-            )));
-        }
-
-        canvasMachine('breaker', {
-            en: { title: 'Firewall Breaker', help: 'Break the firewall before the packet falls. ← → / A D or drag. Three lives.', start: 'Play', again: 'Play again', over: 'Packet lost', score: 'Score' },
-            es: { title: 'Firewall Breaker', help: 'Rompe el cortafuegos antes de que caiga el paquete. ← → / A D o arrastra. Tres vidas.', start: 'Jugar', again: 'Jugar otra vez', over: 'Paquete perdido', score: 'Puntos' },
-        }, {
-            reset() {
-                paddle = { x: FIELD_W / 2, w: 78 };
-                held.left = false;
-                held.right = false;
-                lives = 3;
-                level = 1;
-                wall();
-                serve();
-            },
-            key(key, down) {
-                const side = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' }[key];
-                if (side) held[side] = down;
-                return Boolean(side);
-            },
-            pointer(_, point) {
-                paddle.x = point.x;
-            },
-            // Clanky hits the ball off-center to send it to the lowest brick, but his arms are not that fast
-            pilot(dt) {
-                const target = bricks.reduce((low, b) => (b.y > low.y || (b.y === low.y && Math.abs(b.x - ball.x) < Math.abs(low.x - ball.x)) ? b : low));
-                const angle = Math.atan2(target.x + target.w / 2 - ball.x, PADDLE_Y - target.y);
-                const offset = Math.max(-0.7, Math.min(0.7, angle / 1.05)) * (paddle.w / 2);
-                const aim = ball.x - offset - paddle.x;
-                paddle.x += Math.sign(aim) * Math.min(Math.abs(aim), 290 * dt);
-            },
-            update(dt, machine) {
-                paddle.x += ((held.right ? 1 : 0) - (held.left ? 1 : 0)) * 380 * dt;
-                paddle.x = Math.max(paddle.w / 2, Math.min(FIELD_W - paddle.w / 2, paddle.x));
-                if (ball.wait > 0) {
-                    ball.wait -= dt;
-                    ball.x = paddle.x;
-                    return;
-                }
-                ball.x += ball.vx * dt;
-                ball.y += ball.vy * dt;
-                if (ball.x < 6 || ball.x > FIELD_W - 6) {
-                    ball.vx = Math.abs(ball.vx) * (ball.x < 6 ? 1 : -1);
-                    ball.x = Math.max(6, Math.min(FIELD_W - 6, ball.x));
-                }
-                if (ball.y < 6) ball.vy = Math.abs(ball.vy);
-                if (ball.vy > 0 && ball.y > PADDLE_Y - 7 && ball.y < PADDLE_Y + 8 && Math.abs(ball.x - paddle.x) < paddle.w / 2 + 6) {
-                    // The hit position sets the angle
-                    const angle = ((ball.x - paddle.x) / (paddle.w / 2)) * 1.05;
-                    const speed = Math.hypot(ball.vx, ball.vy) * 1.015;
-                    ball.vx = Math.sin(angle) * speed;
-                    ball.vy = -Math.cos(angle) * speed;
-                }
-                const hit = bricks.find((b) => ball.x > b.x - 5 && ball.x < b.x + b.w + 5 && ball.y > b.y - 5 && ball.y < b.y + b.h + 5);
-                if (hit) {
-                    bricks.splice(bricks.indexOf(hit), 1);
-                    const inside = ball.x > hit.x && ball.x < hit.x + hit.w;
-                    if (inside) ball.vy = Math.abs(ball.vy) * (ball.y > hit.y + hit.h / 2 ? 1 : -1);
-                    else ball.vx = Math.abs(ball.vx) * (ball.x > hit.x + hit.w / 2 ? 1 : -1);
-                    machine.add(hit.points);
-                    Arcade.moment('hit');
-                    machine.burst(hit.x + hit.w / 2, hit.y + hit.h / 2, hit.color, 9);
-                    if (hit.port === '22' && !bricks.some((b) => b.port === '22')) Arcade.egg('ssh');
-                    if (!bricks.length) {
-                        level += 1;
-                        wall();
-                        serve();
-                    }
-                }
-                if (ball.y > FIELD_H - 6 && ball.vy > 0 && Arcade.absorb()) ball.vy = -Math.abs(ball.vy);
-                if (ball.y > FIELD_H + 10) {
-                    lives -= 1;
-                    machine.shake();
-                    if (lives) serve();
-                    else machine.over();
-                }
-            },
-            draw(ctx) {
-                ctx.font = '700 10px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                bricks.forEach((b) => {
-                    ctx.fillStyle = b.color;
-                    ctx.fillRect(b.x, b.y, b.w, b.h);
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-                    ctx.fillRect(b.x, b.y, b.w, 3);
-                    ctx.fillStyle = '#00153c';
-                    ctx.fillText(b.port, b.x + b.w / 2, b.y + b.h / 2 + 1.5);
-                });
-                ctx.fillStyle = '#e5f2fc';
-                ctx.fillRect(paddle.x - paddle.w / 2, PADDLE_Y, paddle.w, 8);
-                ctx.fillStyle = '#5ff2ea';
-                ctx.fillRect(ball.x - 5, ball.y - 5, 10, 10);
-                ctx.fillStyle = '#ff8354';
-                for (let i = 0; i < lives; i++) ctx.fillRect(10 + i * 16, 10, 10, 10);
-            },
-        });
-    })();
-
-    /* CWE Memory ---------------------------------------------------------- */
-    (function memoryGame() {
-        const board = byId('memory-board');
-        if (!board) return;
-        const PAIRS = [
-            ['CWE-79', { en: 'Cross-site scripting', es: 'Cross-site scripting' }],
-            ['CWE-89', { en: 'SQL injection', es: 'Inyección SQL' }],
-            ['CWE-22', { en: 'Path traversal', es: 'Salto de directorio' }],
-            ['CWE-352', { en: 'Request forgery (CSRF)', es: 'Falsificación de peticiones (CSRF)' }],
-            ['CWE-798', { en: 'Hard-coded credentials', es: 'Credenciales en el código' }],
-            ['CWE-787', { en: 'Out-of-bounds write', es: 'Escritura fuera de límites' }],
-        ];
-        const COPY = {
-            en: { down: 'face down', card: 'Card', pair: 'Pair found', miss: 'Not a pair', done: (moves) => `Solved in ${moves} moves.`, help: 'Match each CWE number with its weakness. No time limit.' },
-            es: { down: 'boca abajo', card: 'Carta', pair: 'Pareja encontrada', miss: 'No es pareja', done: (moves) => `Resuelto en ${moves} jugadas.`, help: 'Une cada número CWE con su debilidad. Sin límite de tiempo.' },
-        };
-        const message = byId('memory-message');
-        const movesEl = byId('memory-moves');
-        const showScore = hud('memory');
-        let cards = [];
-        let open = [];
-        let moves = 0;
-        let say = () => COPY[getLang()].help;
-        let closing = 0;
-        let doubled = false;
-        let peek = false;
-        // Clanky remembers only the last cards that he has seen: his context window
-        const CONTEXT = 5;
-        let known = [];
-
-        const text = (card) => (typeof card.face === 'string' ? card.face : card.face[getLang()]);
-
-        function render() {
-            const t = COPY[getLang()];
-            cards.forEach((card, i) => {
-                const visible = peek || card.found || open.includes(card);
-                card.button.textContent = visible ? text(card) : '?';
-                card.button.className = `memory-card${visible ? ' is-open' : ''}${card.found ? ' is-found' : ''}`;
-                card.button.setAttribute('aria-label', `${t.card} ${i + 1}: ${visible ? text(card) : t.down}`);
-            });
-            movesEl.textContent = String(moves);
-            message.textContent = say();
-        }
-
-        function flip(card) {
-            if (card.found || open.includes(card)) return;
-            if (open.length === 2) {
-                // A third card turns the previous two back at once
-                clearTimeout(closing);
-                open = [];
-            }
-            open.push(card);
-            known = [...known.filter((other) => other !== card), card].slice(-CONTEXT);
-            Arcade.moment('flip');
-            say = () => text(card);
-            if (open.length === 2) {
-                const [a, b] = open;
-                // The shield forgives one mistake
-                if (a.pair === b.pair || !Arcade.absorb()) moves += 1;
-                if (a.pair === b.pair) {
-                    Arcade.moment('right');
-                    a.found = true;
-                    b.found = true;
-                    open = [];
-                    say = () => `${COPY[getLang()].pair}: ${text(a)}, ${text(b)}.`;
-                    if (cards.every((c) => c.found)) {
-                        const score = Math.max(20, 220 - moves * 10) * (doubled ? 2 : 1);
-                        const total = moves;
-                        say = () => COPY[getLang()].done(total);
-                        showScore(score);
-                        if (moves <= 10) Arcade.egg('noleak');
-                        finish('memory', score);
-                    }
-                } else {
-                    say = () => `${text(card)}. ${COPY[getLang()].miss}.`;
-                    closing = setTimeout(() => {
-                        open = [];
-                        render();
-                    }, 1600);
-                }
-            }
-            render();
-        }
-
-        function deal() {
-            clearTimeout(closing);
-            open = [];
-            moves = 0;
-            doubled = false;
-            known = [];
-            say = () => COPY[getLang()].help;
-            showScore(0);
-            cards = PAIRS.flatMap(([code, name], pair) => [{ pair, face: code }, { pair, face: name }]);
-            for (let i = cards.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [cards[i], cards[j]] = [cards[j], cards[i]];
-            }
-            cards.forEach((card) => {
-                card.button = document.createElement('button');
-                card.button.type = 'button';
-                card.button.addEventListener('click', () => flip(card));
-            });
-            board.replaceChildren(...cards.map((card) => card.button));
-            render();
-        }
-
-        window.addEventListener('arcade:boost', ({ detail }) => {
-            if (board.closest('[hidden]')) return;
-            if (detail === 'double') doubled = true;
-            if (detail !== 'slow') return;
-            peek = true;
-            render();
-            setTimeout(() => {
-                peek = false;
-                render();
-            }, 2000);
-        });
-        setInterval(() => {
-            if (Arcade.pilot !== 'memory' || open.length === 2) return;
-            const hidden = cards.filter((card) => !card.found && !open.includes(card));
-            if (!hidden.length) return;
-            const seen = hidden.filter((card) => known.includes(card));
-            const partner = (card, list) => list.find((other) => other !== card && other.pair === card.pair);
-            const choice = open.length ? partner(open[0], seen) : seen.find((card) => partner(card, seen));
-            // Without a known pair, he goes on in order
-            flip(choice || hidden.find((card) => !known.includes(card)) || hidden[0]);
-        }, 850);
-        byId('memory-start-btn').addEventListener('click', deal);
-        onLanguage(render);
-        deal();
     })();
 
     /* Proxy Inspector ----------------------------------------------------- */

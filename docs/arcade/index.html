@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Arcade | Emilio Delgado</title>
-    <meta name="description" content="Nine small games about AI agents and security. Win tokens and dress up mini Emi." />
+    <meta name="description" content="Six small games about AI agents and security. Win tokens and dress up mini Emi." />
     <link rel="icon" type="image/svg+xml" href="/personal/logo.svg" />
     <link rel="apple-touch-icon" href="/personal/logo-180.png" />
     <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
@@ -56,13 +56,13 @@
         </div>
     </header>
 
-    <main id="main-content" class="arcade-page" tabindex="-1" data-page-title-en="Arcade | Emilio Delgado" data-page-title-es="Salón arcade | Emilio Delgado" data-page-description-en="Nine small games about AI agents and security. Win tokens and dress up mini Emi." data-page-description-es="Nueve juegos pequeños sobre agentes de IA y seguridad. Gana fichas y viste a mini Emi.">
+    <main id="main-content" class="arcade-page" tabindex="-1" data-page-title-en="Arcade | Emilio Delgado" data-page-title-es="Salón arcade | Emilio Delgado" data-page-description-en="Six small games about AI agents and security. Win tokens and dress up mini Emi." data-page-description-es="Seis juegos pequeños sobre agentes de IA y seguridad. Gana fichas y viste a mini Emi.">
         <section class="arcade-hall" id="hall" aria-labelledby="hall-heading">
             <div class="container">
                 <div class="arcade-hall__header">
                     <div>
                         <h1 class="arcade-title" id="hall-heading"><span data-lang="en">Arcade</span><span data-lang="es" lang="es">Salón arcade</span></h1>
-                        <p class="arcade-intro"><span data-lang="en">Agents, vulnerabilities and nine free machines. Win tokens and swap them at the prize stand.</span><span data-lang="es" lang="es">Agentes, vulnerabilidades y nueve máquinas gratis. Gana fichas y cámbialas en el puesto de canje.</span></p>
+                        <p class="arcade-intro"><span data-lang="en">Agents, vulnerabilities and six free machines. Win tokens and swap them at the prize stand.</span><span data-lang="es" lang="es">Agentes, vulnerabilidades y seis máquinas gratis. Gana fichas y cámbialas en el puesto de canje.</span></p>
                         <p class="egg-count" id="egg-count"></p>
                     </div>
                     <div class="arcade-tools"><button type="button" class="sound-toggle" data-sound aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="sound-toggle__on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="sound-toggle__off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg><span data-lang="en">Sound</span><span data-lang="es" lang="es">Sonido</span></button><a class="token-count" href="#prizes"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>15</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></a></div>
@@ -73,10 +73,10 @@
                         <strong class="cabinet__name">Patch-Man</strong>
                         <span class="cabinet__about"><span data-lang="en">Eat tokens, patch bugs</span><span data-lang="es" lang="es">Come tokens y parchea bugs</span></span>
                     </a></li>
-                    <li><a class="cabinet" style="--cabinet: #a3338a" href="#runner">
-                        <canvas class="cabinet__art" data-sign="Prompt Runner" aria-hidden="true"></canvas>
-                        <strong class="cabinet__name">Prompt Runner</strong>
-                        <span class="cabinet__about"><span data-lang="en">Dodge prompt injections</span><span data-lang="es" lang="es">Esquiva inyecciones de prompt</span></span>
+                    <li><a class="cabinet" style="--cabinet: #0b7f8f" href="#sqli">
+                        <canvas class="cabinet__art" data-sign="SQL Heist" aria-hidden="true"></canvas>
+                        <strong class="cabinet__name">SQL Heist</strong>
+                        <span class="cabinet__about"><span data-lang="en">Write SQL injections</span><span data-lang="es" lang="es">Escribe inyecciones SQL</span></span>
                     </a></li>
                     <li><a class="cabinet" style="--cabinet: #8c2f45" href="#yolo">
                         <canvas class="cabinet__art" data-sign="YOLO Deploy" aria-hidden="true"></canvas>
@@ -92,21 +92,6 @@
                         <canvas class="cabinet__art" data-sign="Spec Tetris" aria-hidden="true"></canvas>
                         <strong class="cabinet__name">Spec Tetris</strong>
                         <span class="cabinet__about"><span data-lang="en">Stack specifications</span><span data-lang="es" lang="es">Apila especificaciones</span></span>
-                    </a></li>
-                    <li><a class="cabinet" style="--cabinet: #0b7f8f" href="#snake">
-                        <canvas class="cabinet__art" data-sign="Context Snake" aria-hidden="true"></canvas>
-                        <strong class="cabinet__name">Context Snake</strong>
-                        <span class="cabinet__about"><span data-lang="en">Fill the context window</span><span data-lang="es" lang="es">Llena la ventana de contexto</span></span>
-                    </a></li>
-                    <li><a class="cabinet" style="--cabinet: #b85a00" href="#breaker">
-                        <canvas class="cabinet__art" data-sign="Firewall Breaker" aria-hidden="true"></canvas>
-                        <strong class="cabinet__name">Firewall Breaker</strong>
-                        <span class="cabinet__about"><span data-lang="en">Break the open ports</span><span data-lang="es" lang="es">Rompe los puertos abiertos</span></span>
-                    </a></li>
-                    <li><a class="cabinet" style="--cabinet: #4a5fc1" href="#memory">
-                        <canvas class="cabinet__art" data-sign="CWE Memory" aria-hidden="true"></canvas>
-                        <strong class="cabinet__name">CWE Memory</strong>
-                        <span class="cabinet__about"><span data-lang="en">Match weaknesses, no rush</span><span data-lang="es" lang="es">Une debilidades, sin prisa</span></span>
                     </a></li>
                     <li><a class="cabinet" style="--cabinet: #0b7a55" href="#proxy">
                         <canvas class="cabinet__art" data-sign="Proxy Inspector" aria-hidden="true"></canvas>
@@ -160,50 +145,10 @@
                     <div class="machine__deck">
                         <span class="joystick" aria-hidden="true"><i></i></span>
                         <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowLeft" aria-label="Move left" data-i18n-aria="arena.left">◀</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowUp" aria-label="Move up" data-i18n-aria="arena.up">▲</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowDown" aria-label="Move down" data-i18n-aria="arena.down">▼</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowRight" aria-label="Move right" data-i18n-aria="arena.right">▶</button>
-                        </div>
-                    </div>
-                    <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
-                </article>
-
-                <article class="machine" id="runner-cabinet" data-machine="runner" style="--cabinet: #a3338a" tabindex="-1" aria-labelledby="runner-title" hidden>
-                    <h2 class="sr-only" id="runner-title">Prompt Runner</h2>
-                    <div class="machine__top"><canvas class="machine__sign" data-sign="Prompt Runner" aria-hidden="true"></canvas></div>
-                    <div class="machine__body">
-                        <div class="machine__screen">
-                            <div class="harness-hud">
-                                <div class="harness-stats">
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label" data-i18n="arena.score">Score</span>
-                                        <strong class="harness-stat__value" id="runner-score">0</strong>
-                                    </div>
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label" data-i18n="arena.best">Best</span>
-                                        <strong class="harness-stat__value" id="runner-best">0</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="harness-stage">
-                                <canvas id="runner-canvas" role="img" tabindex="-1" aria-label="Prompt Runner"></canvas>
-                                <div class="harness-overlay" id="runner-overlay">
-                                    <div class="harness-overlay__card">
-                                        <h3 id="runner-overlay-title">Prompt Runner</h3>
-                                        <p id="runner-overlay-sub"></p>
-                                        <button type="button" class="btn-primary" id="runner-start-btn">Play</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="machine__deck">
-                        <span class="joystick" aria-hidden="true"><i></i></span>
-                        <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" data-game="runner" data-key="ArrowUp" aria-label="Move up" data-i18n-aria="arena.up">▲</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="runner" data-key="ArrowDown" aria-label="Move down" data-i18n-aria="arena.down">▼</button>
-                            <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" data-game="runner" data-key=" "><span data-lang="en">COMPACT</span><span data-lang="es" lang="es">COMPACTAR</span></button>
+                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowLeft" aria-label="Move left" data-i18n-aria="arena.left"><i class="arrow arrow--left"></i></button>
+                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowUp" aria-label="Move up" data-i18n-aria="arena.up"><i class="arrow arrow--up"></i></button>
+                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowDown" aria-label="Move down" data-i18n-aria="arena.down"><i class="arrow arrow--down"></i></button>
+                            <button type="button" class="harness-ctrl-btn" data-game="patchman" data-key="ArrowRight" aria-label="Move right" data-i18n-aria="arena.right"><i class="arrow arrow--right"></i></button>
                         </div>
                     </div>
                     <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
@@ -285,9 +230,9 @@
                     <div class="machine__deck">
                         <span class="joystick" aria-hidden="true"><i></i></span>
                         <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" id="harness-left-btn" aria-label="Move left" data-i18n-aria="arena.left">◀</button>
+                            <button type="button" class="harness-ctrl-btn" id="harness-left-btn" aria-label="Move left" data-i18n-aria="arena.left"><i class="arrow arrow--left"></i></button>
                             <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" id="harness-fire-btn" data-i18n="arena.fire">FIRE</button>
-                            <button type="button" class="harness-ctrl-btn" id="harness-right-btn" aria-label="Move right" data-i18n-aria="arena.right">▶</button>
+                            <button type="button" class="harness-ctrl-btn" id="harness-right-btn" aria-label="Move right" data-i18n-aria="arena.right"><i class="arrow arrow--right"></i></button>
                         </div>
                     </div>
                     <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
@@ -340,125 +285,65 @@
                     <div class="machine__deck">
                         <span class="joystick" aria-hidden="true"><i></i></span>
                         <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" id="tetris-left-btn" aria-label="Move left" data-i18n-aria="arena.left">◀</button>
+                            <button type="button" class="harness-ctrl-btn" id="tetris-left-btn" aria-label="Move left" data-i18n-aria="arena.left"><i class="arrow arrow--left"></i></button>
                             <button type="button" class="harness-ctrl-btn" id="tetris-rotate-btn" aria-label="Rotate" data-i18n-aria="arena.rotate">↻</button>
                             <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" id="tetris-drop-btn" aria-label="Hard drop" data-i18n-aria="arena.drop">⤓</button>
-                            <button type="button" class="harness-ctrl-btn" id="tetris-right-btn" aria-label="Move right" data-i18n-aria="arena.right">▶</button>
+                            <button type="button" class="harness-ctrl-btn" id="tetris-right-btn" aria-label="Move right" data-i18n-aria="arena.right"><i class="arrow arrow--right"></i></button>
                         </div>
                     </div>
                     <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
                 </article>
 
-                <article class="machine" id="snake-cabinet" data-machine="snake" style="--cabinet: #0b7f8f" tabindex="-1" aria-labelledby="snake-title" hidden>
-                    <h2 class="sr-only" id="snake-title">Context Snake</h2>
-                    <div class="machine__top"><canvas class="machine__sign" data-sign="Context Snake" aria-hidden="true"></canvas></div>
+                <article class="machine" id="sqli-cabinet" data-machine="sqli" style="--cabinet: #0b7f8f" tabindex="-1" aria-labelledby="sqli-title" hidden>
+                    <h2 class="sr-only" id="sqli-title">SQL Heist</h2>
+                    <div class="machine__top"><canvas class="machine__sign" data-sign="SQL Heist" aria-hidden="true"></canvas></div>
                     <div class="machine__body">
                         <div class="machine__screen">
                             <div class="harness-hud">
                                 <div class="harness-stats">
                                     <div class="harness-stat">
+                                        <span class="harness-stat__label"><span data-lang="en">Target</span><span data-lang="es" lang="es">Objetivo</span></span>
+                                        <strong class="harness-stat__value" id="sqli-round">1/6</strong>
+                                    </div>
+                                    <div class="harness-stat">
                                         <span class="harness-stat__label"><span data-i18n="arena.score">Score</span></span>
-                                        <strong class="harness-stat__value" id="snake-score">0</strong>
+                                        <strong class="harness-stat__value" id="sqli-score">0</strong>
                                     </div>
                                     <div class="harness-stat">
                                         <span class="harness-stat__label"><span data-i18n="arena.best">Best</span></span>
-                                        <strong class="harness-stat__value" id="snake-best">0</strong>
+                                        <strong class="harness-stat__value" id="sqli-best">0</strong>
                                     </div>
                                 </div>
                             </div>
-                            <div class="harness-stage">
-                                <canvas id="snake-canvas" role="img" tabindex="-1" aria-label="Context Snake"></canvas>
-                                <div class="harness-overlay" id="snake-overlay">
-                                    <div class="harness-overlay__card">
-                                        <h3 id="snake-overlay-title">Context Snake</h3>
-                                        <p id="snake-overlay-sub"></p>
-                                        <button type="button" class="btn-primary" id="snake-start-btn">Play</button>
-                                    </div>
+                            <div class="table-stage" id="sqli-game">
+                                <h3 class="sqli-title" id="sqli-title-level"></h3>
+                                <p class="sqli-goal" id="sqli-goal"></p>
+                                <p class="sqli-tables" id="sqli-tables"></p>
+                                <form class="sqli-form" id="sqli-form">
+                                    <label for="sqli-input" id="sqli-label"></label>
+                                    <input id="sqli-input" type="text" maxlength="120" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="sqli-goal" />
+                                    <button type="submit" class="proxy-btn proxy-btn--allow" id="sqli-run-btn"><span data-lang="en">Run</span><span data-lang="es" lang="es">Ejecutar</span></button>
+                                </form>
+                                <p class="sqli-label" id="sqli-query-label"></p>
+                                <pre class="sqli-query" id="sqli-query"></pre>
+                                <p class="sqli-message" id="sqli-message" role="status"></p>
+                                <div class="sqli-result"><table id="sqli-result" hidden></table></div>
+                                <p class="sqli-tip" id="sqli-tip" role="status" hidden></p>
+                                <div class="sqli-fix" id="sqli-fix" hidden>
+                                    <h4 id="sqli-question" tabindex="-1"></h4>
+                                    <div class="sqli-options" id="sqli-options"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="machine__deck">
                         <span class="joystick" aria-hidden="true"><i></i></span>
-                        <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" data-game="snake" data-key="ArrowLeft" aria-label="Move left" data-i18n-aria="arena.left">◀</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="snake" data-key="ArrowUp" aria-label="Move up" data-i18n-aria="arena.up">▲</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="snake" data-key="ArrowDown" aria-label="Move down" data-i18n-aria="arena.down">▼</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="snake" data-key="ArrowRight" aria-label="Move right" data-i18n-aria="arena.right">▶</button>
+                        <div class="proxy-actions">
+                            <button type="button" class="proxy-btn sqli-btn--hint" id="sqli-hint-btn"></button>
+                            <button type="button" class="proxy-btn proxy-btn--allow" id="sqli-safe-btn"><span data-lang="en">It is safe</span><span data-lang="es" lang="es">Es segura</span></button>
+                            <button type="button" class="btn-primary" id="sqli-next-btn" hidden></button>
+                            <button type="button" class="btn-primary" id="sqli-start-btn" hidden><span data-lang="en">Another heist</span><span data-lang="es" lang="es">Otro golpe</span></button>
                         </div>
-                    </div>
-                    <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
-                </article>
-
-                <article class="machine" id="breaker-cabinet" data-machine="breaker" style="--cabinet: #b85a00" tabindex="-1" aria-labelledby="breaker-title" hidden>
-                    <h2 class="sr-only" id="breaker-title">Firewall Breaker</h2>
-                    <div class="machine__top"><canvas class="machine__sign" data-sign="Firewall Breaker" aria-hidden="true"></canvas></div>
-                    <div class="machine__body">
-                        <div class="machine__screen">
-                            <div class="harness-hud">
-                                <div class="harness-stats">
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label"><span data-i18n="arena.score">Score</span></span>
-                                        <strong class="harness-stat__value" id="breaker-score">0</strong>
-                                    </div>
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label"><span data-i18n="arena.best">Best</span></span>
-                                        <strong class="harness-stat__value" id="breaker-best">0</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="harness-stage">
-                                <canvas id="breaker-canvas" role="img" tabindex="-1" aria-label="Firewall Breaker"></canvas>
-                                <div class="harness-overlay" id="breaker-overlay">
-                                    <div class="harness-overlay__card">
-                                        <h3 id="breaker-overlay-title">Firewall Breaker</h3>
-                                        <p id="breaker-overlay-sub"></p>
-                                        <button type="button" class="btn-primary" id="breaker-start-btn">Play</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="machine__deck">
-                        <span class="joystick" aria-hidden="true"><i></i></span>
-                        <div class="harness-touch-controls" role="group" aria-label="Game controls" data-i18n-aria="arena.controls">
-                            <button type="button" class="harness-ctrl-btn" data-game="breaker" data-key="ArrowLeft" aria-label="Move left" data-i18n-aria="arena.left">◀</button>
-                            <button type="button" class="harness-ctrl-btn" data-game="breaker" data-key="ArrowRight" aria-label="Move right" data-i18n-aria="arena.right">▶</button>
-                        </div>
-                    </div>
-                    <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
-                </article>
-
-                <article class="machine" id="memory-cabinet" data-machine="memory" style="--cabinet: #4a5fc1" tabindex="-1" aria-labelledby="memory-title" hidden>
-                    <h2 class="sr-only" id="memory-title">CWE Memory</h2>
-                    <div class="machine__top"><canvas class="machine__sign" data-sign="CWE Memory" aria-hidden="true"></canvas></div>
-                    <div class="machine__body">
-                        <div class="machine__screen">
-                            <div class="harness-hud">
-                                <div class="harness-stats">
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label"><span data-lang="en">Moves</span><span data-lang="es" lang="es">Jugadas</span></span>
-                                        <strong class="harness-stat__value" id="memory-moves">0</strong>
-                                    </div>
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label"><span data-i18n="arena.score">Score</span></span>
-                                        <strong class="harness-stat__value" id="memory-score">0</strong>
-                                    </div>
-                                    <div class="harness-stat">
-                                        <span class="harness-stat__label"><span data-i18n="arena.best">Best</span></span>
-                                        <strong class="harness-stat__value" id="memory-best">0</strong>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="table-stage">
-                                <p class="table-stage__message" id="memory-message" role="status"></p>
-                                <div class="memory-board" id="memory-board"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="machine__deck">
-                        <span class="joystick" aria-hidden="true"><i></i></span>
-                        <button type="button" class="harness-ctrl-btn harness-ctrl-btn--fire" id="memory-start-btn"><span data-lang="en">Deal again</span><span data-lang="es" lang="es">Repartir otra vez</span></button>
                     </div>
                     <div class="machine__base" aria-hidden="true"><span class="machine__slot"></span><span class="machine__slot"></span></div>
                 </article>
@@ -570,7 +455,10 @@
 
     <script src="/personal/script.js" defer></script>
     <script src="/personal/boosts.js" defer></script>
+    <script src="/personal/boost-effects.js" defer></script>
     <script src="/personal/arcade-games.js" defer></script>
+    <script src="/personal/tiny-sql.js" defer></script>
+    <script src="/personal/sqli-game.js" defer></script>
     <script src="/personal/harness-game.js" defer></script>
     <script src="/personal/tetris-game.js" defer></script>
     <script type="module" src="/personal/arcade.js"></script>

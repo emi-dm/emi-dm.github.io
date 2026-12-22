@@ -121,7 +121,9 @@
         toastTimer: null,
         flashTimer: 0,
         particles: [],
+        beams: [],
     };
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     if (bestEl) bestEl.textContent = String(state.best);
 
@@ -234,6 +236,8 @@
         let cleared = 0;
         for (let r = ROWS - 1; r >= 0; r--) {
             if (state.board[r].every((cell) => cell !== null)) {
+                // The rows above have already moved down once for each line
+                if (!still.matches) state.beams.push({ row: r - cleared, at: performance.now(), length: 380 });
                 state.board.splice(r, 1);
                 state.board.unshift(Array(COLS).fill(null));
                 cleared++;
@@ -288,10 +292,14 @@
     function hardDrop() {
         if (!state.running || !state.current) return;
         let dropped = 0;
+        const top = state.current.y;
         while (!collides(state.current, 0, 1)) {
             state.current.y++;
             dropped++;
         }
+        const m = state.current.matrix;
+        const columns = m[0].map((_, c) => c).filter((c) => m.some((row) => row[c])).map((c) => c + state.current.x);
+        if (dropped > 1 && !still.matches) state.beams.push({ columns, top: Math.max(0, top), bottom: state.current.y + 1, at: performance.now(), length: 260 });
         if (dropped > 0) addScore(dropped * 2);
         mergePiece();
     }
@@ -322,6 +330,7 @@
         state.dropTimer = 0;
         state.flashTimer = 0;
         state.particles = [];
+        state.beams = [];
         state.unlockedEggs.clear();
 
         if (cabinetEl) {
@@ -357,19 +366,34 @@
         if (!state.running) drawFrame();
     }
 
+    // A block of polished resin: four bevels, a lighter face and a reflection
     function drawBlock(x, y, size, color, hi, alpha = 1) {
+        const edge = Math.max(2, size * 0.16);
+        const [l, t, r, b] = [x + 0.5, y + 0.5, x + size - 0.5, y + size - 0.5];
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = color;
-        ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
-        // Retro bevel highlight
-        ctx.fillStyle = hi;
-        ctx.fillRect(x + 1, y + 1, size - 2, 3);
-        ctx.fillRect(x + 1, y + 1, 3, size - 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.fillRect(x + 1, y + size - 3.5, size - 2, 2.5);
+        ctx.fillRect(l, t, r - l, b - t);
+        const side = (fill, ...points) => {
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            points.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](px, py));
+            ctx.fill();
+        };
+        side('rgba(255, 255, 255, 0.55)', [l, t], [r, t], [r - edge, t + edge], [l + edge, t + edge]);
+        side('rgba(255, 255, 255, 0.22)', [l, t], [l + edge, t + edge], [l + edge, b - edge], [l, b]);
+        side('rgba(0, 8, 30, 0.22)', [r, t], [r, b], [r - edge, b - edge], [r - edge, t + edge]);
+        side('rgba(0, 8, 30, 0.42)', [l, b], [l + edge, b - edge], [r - edge, b - edge], [r, b]);
+        ctx.globalAlpha = alpha * 0.5;
+        side(hi, [l + edge, t + edge], [r - edge, t + edge], [l + edge, b - edge]);
         ctx.restore();
     }
+
+    // From the window of the game to the page, for the effects over the glass
+    const locate = ({ x, y }) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: rect.left + (x * rect.width) / state.width, y: rect.top + (y * rect.height) / state.height };
+    };
 
     function drawFrame() {
         const w = state.width;
@@ -465,6 +489,36 @@
                     }
                 }
             }
+        }
+
+        // Hard drop: a column of light that fades. Full lines: a flash that opens from the center.
+        state.beams = state.beams.filter((beam) => {
+            const age = (performance.now() - beam.at) / beam.length;
+            if (age >= 1) return false;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            if (beam.row === undefined) {
+                const light = ctx.createLinearGradient(0, boardY + beam.top * cell, 0, boardY + beam.bottom * cell);
+                light.addColorStop(0, 'rgba(160, 200, 255, 0)');
+                light.addColorStop(1, `rgba(190, 220, 255, ${0.42 * (1 - age)})`);
+                ctx.fillStyle = light;
+                beam.columns.forEach((c) => ctx.fillRect(boardX + c * cell, boardY + beam.top * cell, cell, (beam.bottom - beam.top) * cell));
+            } else {
+                const open = 1 - (1 - age) ** 3;
+                const y = boardY + (beam.row + 0.5) * cell;
+                ctx.globalAlpha = 1 - age;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(boardX + (boardW / 2) * (1 - open), y - (cell / 2) * (1 - age), boardW * open, cell * (1 - age));
+                window.Arcade.glow(ctx, '150, 210, 255', boardX + boardW / 2, y, boardW * open * 0.8, 0.8 * (1 - age));
+            }
+            ctx.restore();
+            return true;
+        });
+
+        if (state.running && state.current) {
+            const m = state.current.matrix;
+            window.Arcade.aura(ctx, { x: boardX + (state.current.x + m[0].length / 2) * cell, y: boardY + (state.current.y + m.length / 2) * cell, r: cell * 2.3 });
+            window.Arcade.locate = locate;
         }
 
         // Side panel: NEXT piece + EGGS unlocked

@@ -1,5 +1,5 @@
-// Pixel art for the arcade: the drawing helpers and the icon of every prize.
-// The prizes that mini Emi wears are modelled in 3D in mascot.js.
+// Pixel art: the drawing helpers, the icon of every prize, and the scene with mini Emi and Clanky.
+// mascot.js moves the scene. Emi's own coordinates start at the top left corner of his hair.
 // One letter per color; a dot leaves the pixel empty
 const INK = {
     H: '#2f1c18', h: '#6b4332', S: '#eeb68a', s: '#cf8d62', b: '#1c100e', B: '#7a4f3a', M: '#c4604f', E: '#3b1f16',
@@ -7,6 +7,7 @@ const INK = {
     Y: '#ffd23f', y: '#d99a12', O: '#ff8354', R: '#ef4b4b', r: '#a82a3a', P: '#ff4fa3', p: '#b0206a',
     V: '#8a63ff', v: '#5f38d6', C: '#5ff2ea', c: '#19a9c9', G: '#41d6a4', g: '#148a63', L: '#2f78ff', l: '#1450c4',
     D: '#a9c0e6', d: '#5b7fc4', I: '#f3ead3', i: '#cfc3a3',
+    m: '#4b2c21', A: '#573626', F: '#fbd3ae', x: '#c9552f', X: '#ffab86',
 };
 
 const DUCK = [
@@ -166,6 +167,7 @@ const BALLOON = [
 ];
 
 const CONTAINERS = {
+    plain: ['#2f78ff', '#1450c4'],
     neon: ['#ff4fa3', '#b0206a'],
     goldbox: ['#ffc933', '#c98a0c'],
 };
@@ -451,4 +453,279 @@ export function drawPrize(canvas, id) {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, size, size);
     ctx.drawImage(art, left, top, w, h, Math.floor((size - w * scale) / 2), Math.floor((size - h * scale) / 2), w * scale, h * scale);
+}
+
+/* The scene ------------------------------------------------------------------ */
+export const SCENE = { width: 76, height: 56 };
+const EMI = [5, 12];
+const TOP = 30;
+
+// A row of hair that starts at x = -1
+const HAIR = [
+    '...........mm...m........',
+    '.....mm.mmmhhmmmmm.m.....',
+    '....mmmmmhhmmmmhhmmmm....',
+    '..mmmhhhmmmmmhhmmmmmmmm..',
+    '..mhhmmmmmHmmmmmmhhmmmm..',
+    '.mmmmmmHHmmmhhhmmmmhhmmm.',
+    'mmhmmmHmmmhhmmmmHmmmmhmmm',
+    '.mmmmHmmhhmmmmHHmmhmmmmm.',
+    '.mmmHmmhmmmmHHmmhmmmHmmmm',
+    'mmmHmmmmmmHHmmmhmmmmmHmm.',
+    '..mHmmHmmmF.HmmmF.mmHHmm.',
+    '..mmH.FHF....Hm....FHmm..',
+    '...mH................Hm..',
+    '...mH................Hm..',
+    '....H................H...',
+];
+const FACE = [
+    '.SSSSSSSSSSSSSSS.',
+    'SSSSSSSSSSSSSSSSS',
+    'SSSSSSSSSSSSSSSSS',
+    'SSSSSSSSSSSSSSSSS',
+    'SSSSSSSSSSSSSSSSS',
+    'SSSSSSSsSSSSSSSSS',
+    'sSSSSSSSsSSSSSSSs',
+    'BSSSSSSFssSSSSSSB',
+    'BBSSSAAAAAAASSSBB',
+    'BBBBAAMMMMMAABBBB',
+    '.BBBBBSMMMSBBBBB.',
+    '..BBBBBAAABBBBB..',
+    '....BBBBBBBBB....',
+];
+
+const HATS = ['propeller', 'wizard', 'gradcap', 'crown'];
+const HOLDS = Object.keys(HELD);
+
+function drawHead(ctx, s) {
+    // Ears, with his earring
+    [[1, 'S'], [20, 's']].forEach(([x, color]) => rect(ctx, color, x, 12, 2, 4));
+    rect(ctx, 's', 2, 13, 1, 2);
+    rect(ctx, 'D', 1, 16, 1, 2);
+    rect(ctx, 's', 4, 7, 15, 2);
+    stamp(ctx, FACE, 3, 9);
+    // Thick eyebrows; they go up when he greets
+    const brow = s.wave ? 9 : 10;
+    [[5, 5], [13, 17]].forEach(([x, end]) => {
+        rect(ctx, 'b', x, brow, 5, 1);
+        rect(ctx, 'b', end, brow + 1, 1, 1);
+    });
+    [6, 14].forEach((x) => {
+        if (s.blink) {
+            rect(ctx, 'b', x, 14, 3, 1);
+            return;
+        }
+        rect(ctx, 'b', x, 12, 3, 1);
+        rect(ctx, 'W', x, 13, 3, 2);
+        rect(ctx, 'E', x + (s.look < 0 ? 0 : 1), 13, 2, 2);
+        rect(ctx, 'W', x + (s.look < 0 ? 0 : 1), 13, 1, 1);
+    });
+    // Under a hat, only the hair at the sides
+    const from = HATS.some((id) => s.worn.includes(id)) ? 5 : 0;
+    stamp(ctx, HAIR.slice(from), -1, from - 2);
+}
+
+function drawArm(ctx, side, s) {
+    const id = ['hoodie', 'labcoat'].find((item) => s.worn.includes(item));
+    const sleeve = id ? SHIRTS[id].main : 'T';
+    const x = side < 0 ? 1 : 19;
+    if (side < 0 && s.wave) {
+        // The arm goes up and the hand moves from side to side
+        const sway = Math.floor(s.time * 7) % 2;
+        rect(ctx, sleeve, 0, 23, 5, 4);
+        rect(ctx, sleeve, -3, 21, 4, 5);
+        rect(ctx, id ? sleeve : 'S', -4, 17, 3, 6);
+        rect(ctx, 'S', -4 - sway, 13, 4, 4);
+        rect(ctx, 'S', -4 - sway, 11, 1, 2);
+        rect(ctx, 'S', -2 - sway, 11, 1, 2);
+        rect(ctx, 's', -1 - sway, 15, 1, 2);
+        return;
+    }
+    if (side > 0 && HOLDS.some((item) => s.worn.includes(item))) {
+        rect(ctx, sleeve, x, 23, 3, 5);
+        rect(ctx, id ? sleeve : 's', x, 28, 3, 2);
+        rect(ctx, id ? sleeve : 'S', x + 2, 28, 3, 3);
+        return;
+    }
+    const swing = s.walk ? (Math.floor(s.time * 8) % 2 ? side : -side) : 0;
+    rect(ctx, sleeve, x, 23, 3, id ? 9 : 5);
+    if (!id) rect(ctx, side < 0 ? 'S' : 's', x + swing, 28, 3, 4);
+    rect(ctx, 'S', x + swing, 32, 3, 2);
+}
+
+function drawEmi(ctx, s) {
+    const has = (id) => s.worn.includes(id);
+    ['cape', 'jetpack'].filter(has).forEach((id) => BACK[id](ctx, s));
+    // Legs: one goes up at each step
+    [6, 12].forEach((x, i) => {
+        const step = s.walk && Math.floor(s.time * 8) % 2 === i ? 2 : 0;
+        rect(ctx, 'J', x, 33, 5, 9 - step);
+        rect(ctx, 'j', x + 4, 34, 1, 8 - step);
+        rect(ctx, 'W', x - 1, 42 - step, 6, 2);
+        rect(ctx, 'D', x - 1, 43 - step, 6, 1);
+    });
+    rect(ctx, 's', 9, 20, 5, 3);
+    drawArm(ctx, -1, s);
+    if (has('hoodie') || has('labcoat')) drawTorso(ctx, has('hoodie') ? 'hoodie' : 'labcoat');
+    else {
+        rect(ctx, 'T', 5, 22, 13, 1);
+        rect(ctx, 'T', 4, 23, 15, 11);
+        rect(ctx, 'S', 9, 22, 5, 1);
+        rect(ctx, 's', 10, 23, 3, 1);
+        // Folds of the T-shirt
+        [[4, 24, 1, 6], [6, 30, 4, 1], [15, 26, 1, 4], [13, 31, 4, 1]].forEach(([x, y, w, h]) => rect(ctx, 't', x, y, w, h));
+    }
+    ctx.save();
+    // He breathes with the head
+    if (s.breath) ctx.translate(0, 1);
+    drawHead(ctx, s);
+    ['monocle', 'shades', 'vr', 'headphones', ...HATS].filter(has).forEach((id) => WORN[id](ctx, s));
+    ctx.restore();
+    ['bowtie', 'medal'].filter(has).forEach((id) => WORN[id](ctx, s));
+    // The hand closes over what it holds
+    HOLDS.filter(has).forEach((id) => HELD[id](ctx, s));
+    drawArm(ctx, 1, s);
+    if (HOLDS.some(has)) rect(ctx, 'S', has('coffee') ? 22 : 24, 28, 3, 3);
+}
+
+/* Clanky: 15 x 12 pixels */
+const SKINS = {
+    plain: ['O', 'x', 'X'],
+    'clanky-gold': ['Y', 'y', '#fff0a8'],
+    'clanky-terminal': ['k', 'K', 't'],
+};
+const hat = (id, x, y) => (ctx) => stamp(ctx, FOR_CLANKY[id], x, y);
+const CLANKY_WEAR = {
+    'clanky-float': (ctx) => {
+        rect(ctx, 'Y', -1, 7, 17, 3);
+        rect(ctx, 'y', 0, 10, 15, 1);
+        rect(ctx, 'W', 1, 7, 3, 1);
+        stamp(ctx, ['YYY.', 'YKYO', 'YYY.', 'YYY.'], 13, 4);
+    },
+    'clanky-scarf': (ctx) => {
+        for (let i = 0; i < 13; i += 1) rect(ctx, i % 4 < 2 ? 'L' : 'W', 1 + i, 7, 1, 2);
+        ['L', 'W', 'L'].forEach((color, i) => rect(ctx, color, 10, 9 + i, 3, 1));
+    },
+    'clanky-tie': (ctx) => {
+        stamp(ctx, ['WW.L.WW', '.WLLLW.', '..LlL..', '..LLL..', '...L...'], 4, 7);
+    },
+    'clanky-glasses': (ctx) => {
+        [3, 8].forEach((x) => {
+            rect(ctx, 'K', x, 2, 4, 1);
+            rect(ctx, 'K', x, 6, 4, 1);
+            rect(ctx, 'K', x, 2, 1, 5);
+            rect(ctx, 'K', x + 3, 2, 1, 5);
+            rect(ctx, 'W', x + 1, 3, 1, 1);
+        });
+        rect(ctx, 'K', 7, 4, 1, 1);
+        rect(ctx, 'K', 1, 3, 2, 1);
+        rect(ctx, 'K', 12, 3, 2, 1);
+    },
+    'clanky-patch': (ctx) => {
+        [[1, 1, 3], [4, 2, 4], [12, 3, 2]].forEach(([x, y, w]) => rect(ctx, 'K', x, y, w, 1));
+        rect(ctx, 'K', 8, 2, 4, 4);
+        rect(ctx, 'K', 9, 6, 2, 1);
+        rect(ctx, 'k', 9, 3, 1, 1);
+    },
+    'clanky-headset': (ctx) => {
+        rect(ctx, 'N', 3, -2, 9, 1);
+        rect(ctx, 'N', 1, -1, 2, 1);
+        rect(ctx, 'N', 12, -1, 2, 1);
+        [0, 14].forEach((x) => rect(ctx, 'N', x, 0, 1, 2));
+        [-1, 13].forEach((x) => rect(ctx, 'C', x, 2, 3, 4));
+        rect(ctx, 'k', 13, 6, 1, 2);
+        rect(ctx, 'R', 11, 7, 2, 1);
+    },
+    'clanky-ninja': (ctx, s) => {
+        const wind = Math.floor(s.time * 5) % 2;
+        rect(ctx, 'R', 1, 0, 13, 2);
+        rect(ctx, 'D', 5, 0, 5, 2);
+        rect(ctx, 'R', 14, 1 - wind, 3, 1);
+        rect(ctx, 'R', 14, 2 + wind, 2, 1);
+    },
+    'clanky-santa': hat('santa', 2, -6),
+    'clanky-chef': hat('chef', 2, -7),
+    'clanky-pirate': hat('pirate', 1, -6),
+    'clanky-viking': hat('viking', 2, -6),
+    'clanky-brain': (ctx, s) => {
+        stamp(ctx, FOR_CLANKY.brain, 1, -6);
+        [0, 1, 2].forEach((i) => {
+            const angle = s.time * 2 + i * 2.1;
+            rect(ctx, 'C', Math.round(7 + Math.cos(angle) * 8), Math.round(-5 + Math.sin(angle * 1.7) * 2), 1, 1);
+        });
+    },
+    'clanky-halo': (ctx, s) => stamp(ctx, FOR_CLANKY.halo, 2, -7 + Math.round(Math.sin(s.time * 3) * 0.7)),
+    'clanky-wrench': hat('wrench', 14, -1),
+    'clanky-saber': (ctx, s) => stamp(ctx, FOR_CLANKY.saber, 14, -3 + Math.round(Math.sin(s.time * 2.4) * 0.8)),
+    'clanky-gloves': (ctx, s) => [[-4, -1], [15, 1]].forEach(([x, side]) => {
+        const punch = Math.sin(s.time * 5 + side) > 0.4 ? side : 0;
+        rect(ctx, 'R', x + punch, 4, 4, 4);
+        rect(ctx, 'W', x + punch + (side < 0 ? 3 : 0), 4, 1, 4);
+        rect(ctx, 'r', x + punch, 7, 4, 1);
+    }),
+    'clanky-coffees': (ctx, s) => ['W', 'C', 'Y', 'P', 'W'].forEach((color, i) => {
+        const y = 9 - (Math.sin(s.time * 3.3 - i) > 0.7 ? 1 : 0);
+        rect(ctx, color, i * 3, y, 2, 3);
+        rect(ctx, 'E', i * 3, y, 2, 1);
+    }),
+    'clanky-laptop': (ctx) => stamp(ctx, ['DDDDDDDDDDD', 'DKKKKKKKKKD', 'DKCCKYYKKKD', 'DKKGGGKKKKD', 'DDDDDDDDDDD', 'WWWWWWWWWWW'], 2, 6),
+};
+
+function drawClanky(ctx, s) {
+    const has = (id) => s.worn.includes(id);
+    const [main, dark, light] = SKINS[Object.keys(SKINS).find(has)] || SKINS.plain;
+    if (has('clanky-cape')) {
+        const sway = Math.round(Math.sin(s.time * 2.6));
+        for (let y = 0; y < 11; y += 1) rect(ctx, y === 10 ? 'r' : 'R', Math.round(-y * 0.25) + (y > 5 ? sway : 0), y, 15 + Math.round(y * 0.5), 1);
+    }
+    const tone = (color, y) => (has('clanky-rainbow') ? `hsl(${(y * 26 + s.time * 60) % 360} 85% ${color === dark ? 48 : 62}%)` : color);
+    rect(ctx, tone(light, 0), 2, 0, 11, 1);
+    for (let y = 1; y < 9; y += 1) {
+        const arm = y === 5 || y === 6;
+        rect(ctx, tone(y === 8 ? dark : main, y), arm ? 0 : 1, y, arm ? 15 : 13, 1);
+    }
+    [[1, 2], [4, 2], [7, 1], [9, 2], [12, 2]].forEach(([x, w], i) => {
+        const tap = s.busy && Math.floor(s.time * 9 + i * 2) % 5 === 0 ? 1 : 0;
+        rect(ctx, tone(i % 2 ? dark : main, 10), x, 9, w, 3 - tap);
+    });
+    const look = Math.sign(s.look);
+    const eye = has('clanky-terminal') ? 'G' : 'K';
+    [4, 9].forEach((x) => rect(ctx, eye, x + look, s.nap ? 5 : 3, 2, s.nap ? 1 : 3));
+    if (has('clanky-terminal') && Math.floor(s.time * 2) % 2 === 0) rect(ctx, 'G', 4, 7, 3, 1);
+    if (has('clanky-cape')) {
+        rect(ctx, 'r', 1, 7, 13, 1);
+        [3, 11].forEach((x) => rect(ctx, 'Y', x, 7, 1, 1));
+    }
+    if (has('clanky-skate')) {
+        rect(ctx, 'P', -1, 12, 17, 1);
+        [-2, 16].forEach((x) => rect(ctx, 'P', x, 11, 1, 1));
+        [2, 11].forEach((x) => rect(ctx, 'Y', x, 13, 2, 2));
+    }
+    Object.keys(CLANKY_WEAR).filter(has).forEach((id) => CLANKY_WEAR[id](ctx, s));
+}
+
+// `s`: time in seconds, worn, typed letters, look (-1, 0, 1), x (Emi's distance while he arrives),
+// jump (0 to 1), and the signs walk, wave, blink, nap, busy and breath
+export function drawScene(ctx, s) {
+    const has = (id) => s.worn.includes(id);
+    const place = (x, y, draw) => {
+        ctx.save();
+        ctx.translate(x, y);
+        draw(ctx, s);
+        ctx.restore();
+    };
+    ctx.clearRect(0, 0, SCENE.width, SCENE.height);
+    if (has('matrix')) drawRain(ctx, s, SCENE.width, SCENE.height);
+    drawContainer(ctx, ['goldbox', 'neon'].find(has) || 'plain', s.typed);
+    if (has('whale')) stamp(ctx, WHALE, 60, 2 + Math.round(Math.sin(s.time * 2)));
+    if (has('bigduck')) stamp(ctx, DUCK, 57, TOP - 16, 2);
+    else stamp(ctx, DUCK, 66, TOP - 8);
+    place(41, TOP - 12 - (has('clanky-skate') ? 3 : 0) - Math.round(s.jump * 5), drawClanky);
+    if (has('clanky-team')) {
+        [46, 60].forEach((x, i) => stamp(ctx, clanky('O'), x, 49 - (s.busy && Math.floor(s.time * 5 + i) % 2 ? 1 : 0)));
+    }
+    if (has('cat')) stamp(ctx, CAT, 31, 46);
+    const flying = has('jetpack') ? 4 + (s.busy ? Math.round(Math.sin(s.time * 4)) : 0) : 0;
+    const step = s.walk ? Math.floor(s.time * 8) % 2 : 0;
+    place(EMI[0] - s.x, EMI[1] - flying - step, drawEmi);
 }

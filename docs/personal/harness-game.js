@@ -761,7 +761,7 @@
         const padBest = String(state.best).padStart(6, '0');
         const padWave = String(state.wave).padStart(2, '0');
 
-        ctx.font = '700 11.5px "IBM Plex Mono", monospace';
+        ctx.font = '700 11.5px "JetBrains Mono", monospace';
         ctx.textBaseline = 'middle';
 
         ctx.textAlign = 'left';
@@ -778,6 +778,11 @@
         ctx.fillStyle = '#93c5fd';
         ctx.fillText(`WAVE ${padWave}`, w - 14, 14);
     }
+
+    const locate = ({ x, y }) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: rect.left + (x * rect.width) / state.width, y: rect.top + (y * rect.height) / state.height };
+    };
 
     function drawFrame() {
         ctx.save();
@@ -796,7 +801,7 @@
                 ctx.fillRect(blk.x, blk.y, blk.size - 0.8, blk.size - 0.8);
             }
             ctx.fillStyle = '#94a3b8';
-            ctx.font = '600 9.5px "IBM Plex Mono", monospace';
+            ctx.font = '600 9.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText(shield.label, shield.cx, shield.y);
         }
@@ -806,14 +811,14 @@
             const mothFrame = Math.floor(state.elapsed * 8) % 2;
             drawColorMatrix(BUG_SPRITES.moth.frames[mothFrame], BUG_SPRITES.moth.palette, state.ufo.x, state.ufo.y, 2.8);
             ctx.fillStyle = '#facc15';
-            ctx.font = '700 8.5px "IBM Plex Mono", monospace';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText('0-DAY', state.ufo.x, state.ufo.y + 16);
         }
 
         // Marching Pixel-Art CWE Bugs + their CWE IDs
         const pxSize = state.width < 520 ? 2.2 : 2.6;
-        ctx.font = '600 8.5px "IBM Plex Mono", monospace';
+        ctx.font = '600 8.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         for (const inv of state.invaders) {
             if (!inv.alive) continue;
@@ -832,15 +837,17 @@
             drawColorMatrix(AGENT_SPRITE.frames[agentFrame], AGENT_SPRITE.palette, p.x, p.y - 2, agentPx);
 
             ctx.fillStyle = '#93c5fd';
-            ctx.font = '700 8.5px "IBM Plex Mono", monospace';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText('AGENT', p.x, p.y + 23);
         }
 
+        window.Arcade.aura(ctx, state.running ? { x: p.x, y: p.y, r: 32 } : null);
+        if (state.running) window.Arcade.locate = locate;
+
         // Player SPEC Energy Bolts
         for (const b of state.bullets) {
-            ctx.fillStyle = 'rgba(45, 212, 191, 0.35)';
-            ctx.fillRect(b.x - 4, b.y - 10, 8, 18);
+            window.Arcade.glow(ctx, '45, 212, 191', b.x, b.y, 26, 0.55);
             ctx.fillStyle = '#5eead4';
             ctx.fillRect(b.x - 1.75, b.y - 9, 3.5, 16);
         }
@@ -849,6 +856,7 @@
         ctx.strokeStyle = '#f87171';
         ctx.lineWidth = 2.2;
         for (const eb of state.enemyBullets) {
+            window.Arcade.glow(ctx, '248, 90, 90', eb.x, eb.y, 20, 0.5);
             const zig = Math.sin(eb.phase) > 0 ? 3 : -3;
             ctx.beginPath();
             ctx.moveTo(eb.x - zig, eb.y - 7);
@@ -862,6 +870,7 @@
         for (const pt of state.particles) {
             ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
             ctx.fillStyle = pt.color;
+            window.Arcade.glow(ctx, '255, 170, 90', pt.x, pt.y, pt.size * 3, 0.35 * Math.max(0, pt.life / pt.maxLife));
             ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
         }
         ctx.globalAlpha = 1;
@@ -870,7 +879,7 @@
         for (const pop of state.popups) {
             ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
             ctx.fillStyle = pop.color;
-            ctx.font = '700 11px "IBM Plex Mono", monospace';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText(pop.text, pop.x, pop.y);
         }
