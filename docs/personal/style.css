@@ -1291,6 +1291,79 @@ html[lang='es'] [data-lang='en'] {
     display: none;
 }
 
+.flying-coin {
+    position: fixed;
+    z-index: 45;
+    width: 1.7rem;
+    height: 1.7rem;
+    pointer-events: none;
+}
+
+.token-count.is-paid {
+    animation: paid 220ms steps(3);
+}
+
+@keyframes paid {
+    50% { transform: scale(1.12); background: #6b4a00; }
+}
+
+/* What the game has paid and the next goal */
+.payout {
+    display: grid;
+    gap: 0.1rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.payout li {
+    display: flex;
+    gap: 0.8rem;
+    justify-content: space-between;
+}
+
+.payout b {
+    color: #ffd23f;
+}
+
+.payout:empty,
+.goal[hidden],
+.arcade-after a[hidden] {
+    display: none;
+}
+
+.goal {
+    display: grid;
+    grid-template-columns: 33px 1fr;
+    gap: 0.35rem 0.6rem;
+    align-items: center;
+}
+
+.goal canvas {
+    image-rendering: pixelated;
+}
+
+.goal progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 0.7rem;
+    appearance: none;
+    background: #2b3654;
+    border: 0;
+}
+
+.goal progress::-webkit-progress-bar {
+    background: #2b3654;
+}
+
+.goal progress::-webkit-progress-value {
+    background: #ffd23f;
+}
+
+.goal progress::-moz-progress-bar {
+    background: #ffd23f;
+}
+
 /* After a game: a link to read more and a challenge to share */
 .machine-area {
     position: relative;
@@ -1355,7 +1428,7 @@ html[lang='es'] [data-lang='en'] {
 @media (min-width: 1340px) {
     .arcade-after {
         position: absolute;
-        top: 11rem;
+        top: 6rem;
         left: 0;
         display: grid;
         justify-content: stretch;
@@ -2722,6 +2795,47 @@ html[lang='es'] [data-lang='en'] {
 .fig-choice--mode .fig-choice__option {
     flex: 1 1 10rem;
     border-radius: var(--radius);
+}
+
+.builder-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    margin-bottom: 0.7rem;
+}
+
+.builder-row .fig-choice {
+    margin: 0;
+}
+
+.builder-label {
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.builder-result {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    align-items: center;
+    margin: 1.1rem 0 0.7rem;
+}
+
+.post-prose .fig .builder-code {
+    flex: 1 1 18rem;
+    padding: 0.8rem 1rem;
+    color: #edf5ff;
+    background: #00153c;
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 680px) {
+    .builder-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 .flow-track {

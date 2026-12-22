@@ -3,14 +3,15 @@
 import { startCabinets } from './cabinets.js';
 import { clankyLine } from './clanky.js';
 import { drawPrize } from './pixel-art.js';
-import { sound, startSound } from './sound.js';
+import { setTune, sound, startSound } from './sound.js';
 
 const KEY = 'arcade';
-const WELCOME = 5;
-const MAX_REWARD = 20;
-// Points needed for each token. They come from measuring Clanky's points per minute: the action games
-// pay him some eight or nine. Tetris, memory and proxy pay him more, because people play them more slowly.
-const RATE = { patchman: 180, runner: 24, invaders: 180, tetris: 250, snake: 20, breaker: 60, memory: 25, proxy: 26, yolo: 17 };
+const WELCOME = 15;
+// On top of the tokens for points
+const BONUS = { daily: 10, first: 10, record: 5, clanky: 5 };
+// Points needed for each token, paid during the game. They come from measuring Clanky's points
+// per minute: the action games give some sixteen tokens. Tetris, memory and proxy give him more, because people play them more slowly.
+const RATE = { patchman: 90, runner: 12, invaders: 90, tetris: 120, snake: 10, breaker: 30, memory: 12, proxy: 13, yolo: 10 };
 // Prizes with the same slot replace each other. Their icons are in pixel-art.js and their 3D models in mascot.js.
 const PRIZES = {
     coffee: { cost: 5, slot: 'hand', en: 'Endless coffee', es: 'Café infinito' },
@@ -88,6 +89,11 @@ const EGGS = {
 };
 const COPY = {
     en: {
+        daily: (n) => `Tokens of the day! +${n}`,
+        dailyMore: 'Come back tomorrow for more.',
+        pay: { points: 'Points', byClanky: 'From Clanky', first: 'New machine', record: 'New record', clanky: 'You beat Clanky' },
+        goal: (n, name) => `${n} more for: ${name}`,
+        ready: (n) => `You can already get ${n} ${n === 1 ? 'prize' : 'prizes'}`,
         egg: `Easter egg! +${EGG_REWARD} tokens`,
         eggs: (n, total) => `${n} of ${total} secrets found`,
         slow: 'Ultrathink: more time to think for 8 seconds.',
@@ -116,6 +122,11 @@ const COPY = {
         count: (n, total) => `${n} of ${total} prizes`,
     },
     es: {
+        daily: (n) => `¡Fichas del día! +${n}`,
+        dailyMore: 'Mañana hay más.',
+        pay: { points: 'Puntos', byClanky: 'De Clanky', first: 'Máquina nueva', record: 'Récord nuevo', clanky: 'Has ganado a Clanky' },
+        goal: (n, name) => `Te ${n === 1 ? 'falta' : 'faltan'} ${n} para: ${name}`,
+        ready: (n) => `Ya puedes canjear ${n} ${n === 1 ? 'premio' : 'premios'}`,
         egg: `¡Easter egg! +${EGG_REWARD} fichas`,
         eggs: (n, total) => `${n} de ${total} secretos encontrados`,
         slow: 'Ultrathink: más tiempo para pensar durante 8 segundos.',
@@ -146,13 +157,16 @@ const COPY = {
 };
 const lang = () => (document.documentElement.lang === 'es' ? 'es' : 'en');
 
+// The local date, to give the tokens of the day once
+const today = () => new Date().toLocaleDateString('sv');
+
 function load() {
-    const empty = { tokens: WELCOME, owned: [], worn: [], eggs: [], marks: {} };
+    const empty = { tokens: WELCOME, owned: [], worn: [], eggs: [], marks: {}, played: [], day: today() };
     try {
         const saved = JSON.parse(localStorage.getItem(KEY));
         if (!saved || !Number.isFinite(saved.tokens)) return empty;
         const known = (list, all = PRIZES) => (Array.isArray(list) ? list.filter((id) => id in all) : []);
-        return { tokens: Math.max(0, Math.floor(saved.tokens)), owned: known(saved.owned), worn: known(saved.worn), eggs: known(saved.eggs, EGGS), marks: Object.fromEntries(Object.keys(RATE).map((id) => [id, Math.max(0, Math.floor(Number(saved.marks?.[id]) || 0))])) };
+        return { tokens: Math.max(0, Math.floor(saved.tokens)), owned: known(saved.owned), worn: known(saved.worn), eggs: known(saved.eggs, EGGS), marks: Object.fromEntries(Object.keys(RATE).map((id) => [id, Math.max(0, Math.floor(Number(saved.marks?.[id]) || 0))])), played: known(saved.played, RATE), day: String(saved.day || '') };
     } catch (_) {
         return empty;
     }
@@ -275,7 +289,47 @@ function announceAward(text, pop) {
     award.classList.toggle('is-new', pop);
 }
 
-const reward = (score, game) => Math.min(MAX_REWARD, Math.ceil(score / RATE[game]));
+const reward = (score, game) => Math.ceil(score / RATE[game]);
+
+// Coins jump from the score to the counter
+function flyCoins(count) {
+    const control = current();
+    const target = document.querySelector('.machine-bar .token-count');
+    if (!control || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = control.score.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    for (let i = 0; i < Math.min(count, 8); i += 1) {
+        const piece = coin.cloneNode(true);
+        piece.classList.add('flying-coin');
+        document.body.append(piece);
+        const [x, y] = [to.left + 8 - from.left, to.top + 8 - from.top];
+        piece.style.left = `${from.left}px`;
+        piece.style.top = `${from.top}px`;
+        piece.animate([
+            { transform: 'translate(0, 0) scale(0.6)' },
+            { transform: `translate(${x * 0.45}px, ${Math.min(0, y) - 50 - i * 9}px) scale(1.15)`, offset: 0.5 },
+            { transform: `translate(${x}px, ${y}px) scale(0.8)` },
+        ], { duration: 620, delay: i * 70, easing: 'ease-in-out', fill: 'backwards' }).finished.then(() => {
+            piece.remove();
+            target.classList.remove('is-paid');
+            void target.offsetWidth;
+            target.classList.add('is-paid');
+        });
+    }
+}
+
+// Tokens arrive while the person plays, not only at the end. Mixed games are settled at the end.
+function payLive(control) {
+    const score = Number(control.score.textContent) || 0;
+    if (control !== current() || Arcade.assisted || !isRunning(control)) return;
+    const due = Math.floor(score / RATE[control.id]) - control.paid;
+    if (due <= 0) return;
+    control.paid += due;
+    data.tokens += due;
+    flyCoins(due);
+    sound('coin');
+    save();
+}
 
 window.addEventListener('arcade:over', ({ detail: { game, score, story } }) => {
     const t = COPY[lang()];
@@ -283,7 +337,10 @@ window.addEventListener('arcade:over', ({ detail: { game, score, story } }) => {
     const mark = data.marks[game] || 0;
     // Clanky's points and the player's are paid separately
     const byClanky = Arcade.pilot ? score : Math.min(score, clanky.points);
-    const mine = reward(score - byClanky, game);
+    const control = current();
+    const total = reward(score - byClanky, game);
+    const mine = Math.max(0, total - control.paid);
+    control.paid = total;
     const his = Math.min(Math.floor(clanky.spent / 2), reward(byClanky, game));
     let mood = 'human';
     let gap = 0;
@@ -309,13 +366,28 @@ window.addEventListener('arcade:over', ({ detail: { game, score, story } }) => {
     if (mood) say(mood, { score, gap });
     if (mood === 'dareWon') dare = null;
     Arcade.clear();
-    data.tokens += mine + his;
-    if (Arcade.pilot || (!mine && byClanky)) announceAward(t.clankyOver(his), his > 0);
-    else announceAward(mine + his ? t.earned(mine + his) : t.none, mine + his > 0);
+    const pay = [];
+    if (total) pay.push(['points', total]);
+    if (his) pay.push(['byClanky', his]);
+    if (!Arcade.assisted && score) {
+        if (!data.played.includes(game)) {
+            data.played.push(game);
+            pay.push(['first', BONUS.first]);
+        }
+        if (control.before && score > control.before) pay.push(['record', BONUS.record]);
+        // Only when passing his mark, not on every later game
+        if (mark && score > mark && control.before <= mark) pay.push(['clanky', BONUS.clanky]);
+    }
+    const all = pay.reduce((sum, [, n]) => sum + n, 0);
+    const now = all - (total - mine);
+    data.tokens += now;
+    if (Arcade.pilot || (!total && byClanky)) announceAward(t.clankyOver(his), his > 0);
+    else announceAward(all ? t.earned(all) : t.none, all > 0);
+    if (!Arcade.pilot) flyCoins(now);
     sound(mood === 'record' || mood === 'beaten' || mood === 'dareWon' ? 'win' : 'over');
     clanky.spent = 0;
     clanky.points = 0;
-    last = Arcade.assisted ? null : { game, score, story };
+    last = Arcade.assisted ? null : { game, score, story, pay };
     renderAfter();
     save();
     if (Arcade.pilot) clanky.next = setTimeout(newGame, 3200);
@@ -334,7 +406,6 @@ startSound();
 
 /* Secrets -------------------------------------------------------------------- */
 const toast = document.getElementById('egg-toast');
-drawPrize(toast.querySelector('canvas'), 'egg');
 let toastTimer = 0;
 
 window.addEventListener('arcade:egg', ({ detail: id }) => {
@@ -343,14 +414,19 @@ window.addEventListener('arcade:egg', ({ detail: id }) => {
     data.tokens += EGG_REWARD;
     save();
     sound('win');
-    toast.querySelector('strong').textContent = COPY[lang()].egg;
-    toast.querySelector('span').textContent = EGGS[id][lang()];
+    showToast('egg', COPY[lang()].egg, EGGS[id][lang()]);
+});
+
+function showToast(icon, title, text) {
+    drawPrize(toast.querySelector('canvas'), icon);
+    toast.querySelector('strong').textContent = title;
+    toast.querySelector('span').textContent = text;
     toast.classList.remove('is-on');
     void toast.offsetWidth;
     toast.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('is-on'), 4500);
-});
+}
 
 const KONAMI = 'arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a'.split(' ');
 let typedKeys = [];
@@ -425,12 +501,32 @@ const TOPICS = {
 };
 const TOPIC = { yolo: 'spec', tetris: 'spec', runner: 'order', proxy: 'network', breaker: 'network', patchman: 'cwe', invaders: 'cwe', memory: 'cwe', snake: 'skills' };
 const after = document.getElementById('arcade-after');
-const [afterText, afterLink, afterShare] = ['p', 'a', 'button'].map((name) => after.querySelector(name));
+const [afterText, afterLink, afterShare, payList, goalBox, readyLink] = ['.after-topic', '.after-link', 'button', '.payout', '.goal', '.after-ready'].map((name) => after.querySelector(name));
 let last = null;
 
 function renderAfter() {
     after.hidden = !last;
     if (!last) return;
+    const t = COPY[lang()];
+    payList.replaceChildren(...last.pay.map(([kind, n]) => {
+        const row = document.createElement('li');
+        const amount = document.createElement('b');
+        amount.textContent = `+${n}`;
+        row.append(t.pay[kind], amount);
+        return row;
+    }));
+    // The next goal, and what is already within reach
+    const missing = Object.keys(PRIZES).filter((id) => !data.owned.includes(id)).sort((a, b) => PRIZES[a].cost - PRIZES[b].cost);
+    const goal = missing.find((id) => PRIZES[id].cost > data.tokens);
+    const ready = missing.filter((id) => PRIZES[id].cost <= data.tokens).length;
+    goalBox.hidden = !goal;
+    if (goal) {
+        goalBox.querySelector('p').textContent = t.goal(PRIZES[goal].cost - data.tokens, PRIZES[goal][lang()]);
+        goalBox.querySelector('progress').value = data.tokens / PRIZES[goal].cost;
+        drawPrize(goalBox.querySelector('canvas'), goal);
+    }
+    readyLink.hidden = !ready;
+    readyLink.textContent = t.ready(ready);
     const { href, [lang()]: [text, link] } = TOPICS[TOPIC[last.game]];
     afterText.textContent = text;
     afterLink.textContent = link;
@@ -500,8 +596,9 @@ const controls = [...document.querySelectorAll('[data-machine]')].map((machine) 
 
     const overlay = machine.querySelector('.harness-overlay');
     if (overlay) new MutationObserver(renderControls).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    return { id, machine, overlay, boosts, call, text, cost, bubble, start: document.getElementById(START[id] || `${id}-start-btn`), score: document.getElementById(SCORE[id] || `${id}-score`), best: document.getElementById(id === 'invaders' ? 'harness-best' : `${id}-best`) };
+    return { id, machine, overlay, boosts, call, text, cost, bubble, start: document.getElementById(START[id] || `${id}-start-btn`), paid: 0, before: 0, score: document.getElementById(SCORE[id] || `${id}-score`), best: document.getElementById(id === 'invaders' ? 'harness-best' : `${id}-best`) };
 });
+controls.forEach((control) => new MutationObserver(() => payLive(control)).observe(control.score, { childList: true, characterData: true, subtree: true }));
 const current = () => controls.find(({ id }) => id === playing);
 
 // A game is on when its start screen is gone. The card games are always on until they end.
@@ -607,7 +704,8 @@ setInterval(() => {
     renderControls();
 }, 250);
 
-controls.forEach(({ machine, start }) => {
+controls.forEach((control) => {
+    const { machine, start } = control;
     // Whoever touches the game takes over from Clanky. His own clicks are not trusted events.
     machine.addEventListener('pointerdown', (event) => {
         if (event.isTrusted && !event.target.closest('.boosts, .clanky-call')) stopClanky();
@@ -618,6 +716,8 @@ controls.forEach(({ machine, start }) => {
         clanky.points = 0;
         Arcade.assisted = Boolean(Arcade.pilot);
         clanky.passed = false;
+        control.paid = 0;
+        control.before = Number(control.best.textContent) || 0;
         last = null;
         renderAfter();
     }, true);
@@ -647,7 +747,11 @@ function show() {
     playing = machine ? id : null;
     last = null;
     renderAfter();
-    if (playing) greet();
+    if (playing) {
+        current().before = Number(current().best.textContent) || 0;
+        greet();
+    }
+    setTune(playing);
     award.textContent = '';
     hall.classList.toggle('is-playing', Boolean(machine));
     machines.forEach((item) => {
@@ -685,3 +789,12 @@ new MutationObserver(render).observe(document.documentElement, { attributes: tru
 render();
 show();
 renderControls();
+if (data.day !== today()) {
+    data.day = today();
+    data.tokens += BONUS.daily;
+    save();
+    showToast('coin', COPY[lang()].daily(BONUS.daily), COPY[lang()].dailyMore);
+} else {
+    // A new visitor keeps the date of the first visit
+    save();
+}
