@@ -35,7 +35,8 @@ He also wears the prizes from the arcade.
 - Secrets are listed in `EGGS` (`arcade.js`). A game unlocks one with `Arcade.egg(id)`.
 - What Clanky says is in `clanky.js`. He only speaks when something happens in the game. A game reports it with `Arcade.moment(name)`, which also plays the sound of that name (`sound.js`).
 - `/arcade/#snake=150` opens Context Snake with a challenge of 150 points.
-- `RATE` (`arcade.js`) sets the points for each token. Measure the points per minute before changing it, so that all machines pay about the same.
+- People get tokens during the game, one for every `RATE` points (`arcade.js`), plus the extras in `BONUS`. `sound.js` holds the music and the effects.
+- `RATE` sets the points for each token. Measure the points per minute before changing it, so that all machines pay about the same.
 - A new prize needs an entry in `PRIZES` (`arcade.js`), an icon in `pixel-art.js` and a 3D model in `mascot.js`, all with the same id.
 
 Tokens, prizes and records are stored in `localStorage`, only in the visitor's browser.

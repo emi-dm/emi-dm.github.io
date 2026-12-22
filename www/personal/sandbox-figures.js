@@ -60,6 +60,16 @@ const TEXT = {
             { name: 'Managed API keys', host: 'exposed', sandbox: 'limited', note: 'The agent can use them, but not read them.' },
             { name: 'Network destinations', host: 'exposed', sandbox: 'limited', note: 'Only those your rules allow.' },
         ],
+        builder: {
+            agent: 'Agent', code: 'Your code', port: 'Open the app in your browser', copy: 'Copy', copied: 'Copied',
+            codes: ['Direct', 'Clone', 'Nothing shared'], ports: ['Not yet', 'Port 3000'],
+            why: [
+                'The agent edits this folder and you see each change immediately. Commit first.',
+                'The agent edits its own copy. You collect the result with git fetch sandbox-my-project.',
+                'The agent starts without any of your files. What it creates is deleted with the sandbox.',
+            ],
+            portWhy: 'Your app will be at http://localhost:8080 if it listens on 0.0.0.0:3000.',
+        },
         blastHost: 'Six out of six exposed: the agent has the same access as you.',
         blastSandbox: 'One out of six exposed: the project folder you chose to share.',
     },
@@ -120,6 +130,16 @@ const TEXT = {
             { name: 'Claves de API gestionadas', host: 'exposed', sandbox: 'limited', note: 'El agente puede usarlas, pero no leerlas.' },
             { name: 'Destinos de red', host: 'exposed', sandbox: 'limited', note: 'Solo los que permiten tus reglas.' },
         ],
+        builder: {
+            agent: 'Agente', code: 'Tu código', port: 'Abrir la aplicación en tu navegador', copy: 'Copiar', copied: 'Copiado',
+            codes: ['Directo', 'Clon', 'Sin compartir nada'], ports: ['Todavía no', 'Puerto 3000'],
+            why: [
+                'El agente edita esta carpeta y ves cada cambio al momento. Haz antes un commit.',
+                'El agente edita su propia copia. Recoges el resultado con git fetch sandbox-my-project.',
+                'El agente empieza sin ninguno de tus archivos. Lo que cree se borra con el sandbox.',
+            ],
+            portWhy: 'Tu aplicación estará en http://localhost:8080 si escucha en 0.0.0.0:3000.',
+        },
         blastHost: 'Seis de seis expuestos: el agente tiene el mismo acceso que tú.',
         blastSandbox: 'Uno de seis expuesto: la carpeta del proyecto que has compartido.',
     },
@@ -302,8 +322,46 @@ function buildBlast(figure, t) {
     figure.prepend(el('div', 'blast-columns', host, sandbox), button, summary);
 }
 
+// Builds the sbx command from three choices
+function buildBuilder(figure, { builder: t }) {
+    const AGENTS = ['claude', 'codex'];
+    const chosen = { agent: 0, code: 0, port: 0 };
+    const code = el('code', 'builder-code');
+    const why = el('p', 'builder-why');
+    why.setAttribute('role', 'status');
+    const copy = el('button', 'fig-button', t.copy);
+    copy.type = 'button';
+
+    function render() {
+        const agent = AGENTS[chosen.agent];
+        const port = chosen.port === 1;
+        code.textContent = chosen.code === 2
+            // Without a folder, the sandbox is created first and opened by its name
+            ? [`sbx create --name my-project ${agent}`, port && 'sbx port publish my-project 8080:3000', 'sbx run --name my-project'].filter(Boolean).join('\n')
+            : ['sbx run', chosen.code === 1 && '--clone', port && '--publish 8080:3000', '--name my-project', agent, '.'].filter(Boolean).join(' ');
+        why.textContent = `${t.why[chosen.code]}${port ? ` ${t.portWhy}` : ''}`;
+        copy.textContent = t.copy;
+    }
+    const row = (key, options) => el('div', 'builder-row', el('span', 'builder-label', t[key]), choice(t[key], options, (index) => {
+        chosen[key] = index;
+        render();
+    }));
+    copy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(code.textContent);
+            copy.textContent = t.copied;
+        } catch (_) {
+            // Without a clipboard, the command stays selected to copy it by hand
+            window.getSelection().selectAllChildren(code);
+        }
+    });
+    figure.prepend(row('agent', ['Claude Code', 'Codex']), row('code', t.codes), row('port', t.ports), el('div', 'builder-result', code, copy), why);
+    render();
+}
+
 document.querySelectorAll('figure[data-figure]').forEach((figure) => {
     const t = TEXT[figure.closest('[data-lang]')?.dataset.lang] || TEXT.en;
     if (figure.dataset.figure === 'flow') buildFlow(figure, t);
+    else if (figure.dataset.figure === 'builder') buildBuilder(figure, t);
     else buildBlast(figure, t);
 });
