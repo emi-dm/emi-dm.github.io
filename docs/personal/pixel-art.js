@@ -408,6 +408,7 @@ Object.entries(FOR_CLANKY).forEach(([id, rows]) => {
     AROUND[`clanky-${id}`] = (ctx) => stamp(ctx, rows, 0, 0);
 });
 AROUND.egg = (ctx) => stamp(ctx, ['....WWW....', '..WWWWWWW..', '.WWCWWWCWW.', '.WWWWWWWWW.', 'PPPPPPPPPPP', 'WWWWWWWWWWW', 'WYWWYWWYWWY', 'WWWWWWWWWWW', '.LLLLLLLLL.', '.WWWWWWWWW.', '..WWWWWWW..', '....WWW....'], 0, 0);
+AROUND.coin = (ctx) => stamp(ctx, ['...YYYYY...', '..YYYYYYY..', '.YYWYYYYYY.', 'YYWYYkYkYYY', 'YYWYkYYYkYY', 'YYYkYYYYYkY', 'YYYYkYYYkYY', 'YYYYYkYkYYy', '.YYYYYYYyy.', '..YYYYYyy..', '...YYyyy...'], 0, 0);
 AROUND.clanky = (ctx) => stamp(ctx, clanky('O'), 0, 0);
 AROUND['clanky-gold'] = (ctx) => stamp(ctx, clanky('Y'), 0, 0);
 AROUND['clanky-terminal'] = (ctx) => {

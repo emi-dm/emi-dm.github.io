@@ -65,7 +65,7 @@
                         <p class="arcade-intro"><span data-lang="en">Agents, vulnerabilities and nine free machines. Win tokens and swap them at the prize stand.</span><span data-lang="es" lang="es">Agentes, vulnerabilidades y nueve máquinas gratis. Gana fichas y cámbialas en el puesto de canje.</span></p>
                         <p class="egg-count" id="egg-count"></p>
                     </div>
-                    <div class="arcade-tools"><button type="button" class="sound-toggle" data-sound aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="sound-toggle__on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="sound-toggle__off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg><span data-lang="en">Sound</span><span data-lang="es" lang="es">Sonido</span></button><a class="token-count" href="#prizes"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>5</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></a></div>
+                    <div class="arcade-tools"><button type="button" class="sound-toggle" data-sound aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="sound-toggle__on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="sound-toggle__off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg><span data-lang="en">Sound</span><span data-lang="es" lang="es">Sonido</span></button><a class="token-count" href="#prizes"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>15</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></a></div>
                 </div>
                 <ul class="cabinets">
                     <li><a class="cabinet" style="--cabinet: #1d63ed" href="#patchman">
@@ -118,11 +118,14 @@
                     <div class="machine-bar">
                         <a class="machine-back" href="#hall">← <span data-lang="en">All machines</span><span data-lang="es" lang="es">Todas las máquinas</span></a>
                         <p class="arcade-award" id="arcade-award" role="status"></p>
-                        <div class="arcade-tools"><button type="button" class="sound-toggle" data-sound aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="sound-toggle__on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="sound-toggle__off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg><span data-lang="en">Sound</span><span data-lang="es" lang="es">Sonido</span></button><a class="token-count" href="#prizes"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>5</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></a></div>
+                        <div class="arcade-tools"><button type="button" class="sound-toggle" data-sound aria-pressed="true"><svg viewBox="0 0 12 12" aria-hidden="true" shape-rendering="crispEdges"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="sound-toggle__on" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="sound-toggle__off" d="M8 4h1v1h1V4h1v1h-1v2h1v1h-1V7H9v1H8V7h1V5H8z"/></svg><span data-lang="en">Sound</span><span data-lang="es" lang="es">Sonido</span></button><a class="token-count" href="#prizes"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>15</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></a></div>
                     </div>
                     <aside class="arcade-after" id="arcade-after" hidden>
-                        <p></p>
-                        <a></a>
+                        <ul class="payout"></ul>
+                        <div class="goal"><canvas width="33" height="33" aria-hidden="true"></canvas><p></p><progress max="1" value="0" aria-hidden="true"></progress></div>
+                        <a class="after-ready" href="#prizes"></a>
+                        <p class="after-topic"></p>
+                        <a class="after-link"></a>
                         <button type="button"><span data-lang="en">Challenge a friend</span><span data-lang="es" lang="es">Retar a alguien</span></button>
                     </aside>
                 <article class="machine" id="patchman-cabinet" data-machine="patchman" style="--cabinet: #1d63ed" tabindex="-1" aria-labelledby="patchman-title" hidden>
@@ -520,7 +523,7 @@
                                 <h2 class="section-title" id="prizes-heading"><span data-lang="en">Prize stand</span><span data-lang="es" lang="es">Puesto de canje</span></h2>
                                 <p class="arcade-intro"><span data-lang="en">Mini Emi and Clanky, his octopus, wear the prizes on the home page too. Tokens and prizes are stored only in this browser.</span><span data-lang="es" lang="es">Mini Emi y Clanky, su pulpo, también lucen los premios en la portada. Las fichas y los premios se guardan solo en este navegador.</span></p>
                             </div>
-                            <p class="token-count"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>5</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></p>
+                            <p class="token-count"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d08a10"/><circle cx="12" cy="12" r="8.500" fill="#ffc94d"/><path d="m9 8-4 4 4 4M15 8l4 4-4 4" fill="none" stroke="#8a5200" stroke-width="2"/></svg><strong data-tokens>15</strong> <span data-lang="en">tokens</span><span data-lang="es" lang="es">fichas</span></p>
                         </div>
                         <div class="prize-layout">
                             <div class="stand__side">

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Docker Sandboxes: let the agent loose without handing over your laptop | Emilio Delgado</title>
-    <meta name="description" content="How to use Docker Sandboxes and the sbx CLI for local development: workspaces, ports, network rules and secrets." />
+    <meta name="description" content="What a coding agent can really reach from inside a Docker sandbox, with real tests, and how to set up yours in five minutes." />
     <link rel="icon" type="image/svg+xml" href="/personal/logo.svg" />
     <link rel="apple-touch-icon" href="/personal/logo-180.png" />
     <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
@@ -61,15 +61,15 @@
             class="post-page__inner"
             data-page-title-en="Docker Sandboxes: let the agent loose without handing over your laptop"
             data-page-title-es="Docker Sandboxes: suelta al agente sin entregarle tu portátil"
-            data-page-description-en="How to use Docker Sandboxes and the sbx CLI for local development: workspaces, ports, network rules and secrets."
-            data-page-description-es="Cómo usar Docker Sandboxes y la CLI sbx para desarrollo local: carpetas de trabajo, puertos, reglas de red y secretos."
+            data-page-description-en="What a coding agent can really reach from inside a Docker sandbox, with real tests, and how to set up yours in five minutes."
+            data-page-description-es="Hasta dónde llega de verdad un agente dentro de un sandbox de Docker, con pruebas reales, y cómo montar el tuyo en cinco minutos."
         >
             <section data-lang="en">
                 <a class="post-back" href="/blog/">← Back to blog</a>
                 <header class="post-header">
                     <p class="post-meta">2026-12-22 · <a href="https://emi-dm.github.io">Emi</a></p>
                     <h1 class="post-title">Docker Sandboxes: let the agent loose without handing over your laptop</h1>
-                    <p class="post-description">How to use Docker Sandboxes and the sbx CLI for local development: workspaces, ports, network rules and secrets.</p>
+                    <p class="post-description">What a coding agent can really reach from inside a Docker sandbox, with real tests, and how to set up yours in five minutes.</p>
                     <div class="post-tags">
                         <span class="post-tag">docker</span>
                         <span class="post-tag">sandboxes</span>
@@ -79,178 +79,167 @@
                     </div>
                 </header>
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> Docker Sandboxes runs a coding agent inside a lightweight virtual machine with its own filesystem, network and Docker daemon. You install the <code>sbx</code> CLI, run <code>sbx run claude</code> in your project, and the agent can install packages and start containers without touching the rest of your computer. Your project folder is the exception: by default it is shared with write access, so use <code>--clone</code> when you want to review changes first.</p>
-                    <h2>The problem: approve, approve, approve</h2>
-                    <p>A coding agent on your machine leaves you with two options. You approve every command, and by the twentieth prompt you are approving without reading. Or you turn the prompts off and trust that nobody ever suggests an adventurous <code>rm -rf</code>.</p>
-                    <p>A sandbox changes the question. Instead of deciding whether each command is safe, you decide once <strong>what the agent can reach</strong>.</p>
-                    <h2>What a sandbox isolates</h2>
-                    <p>Each local sandbox is a <em>microVM</em>: a small virtual machine, not just another container on your host. Inside it, the agent has <code>sudo</code>, can install whatever it needs and can run Docker Compose. Those containers never appear in your own <code>docker ps</code>, and they disappear when you remove the sandbox.</p>
-                    <p>The difference shows when something goes wrong: a misread instruction, a malicious package or a web page that tells the agent what to do.</p>
+                    <p><strong>TL;DR:</strong> An agent inside a Docker sandbox works in its own virtual machine. It can install packages and start containers, but it does not see the rest of your computer and it connects only where you allow. The website you are reading was built that way, so this article shows what really happened, and how to set up yours in five minutes.</p>
+                    <h2>"I cannot see your desktop"</h2>
+                    <p>While we were redesigning this site, I asked my agent to look at a screenshot on my desktop. I pasted the path and waited. It could not open it. This is what it found when it looked:</p>
+                    <pre><code class="language-text">$ ls /Users/emi/Desktop
+emi-dm.github.io
+</code></pre>
+                    <p>The screenshot was on my real desktop, but not on this one. The agent was in a sandbox, and the only folder I had shared was the one with the project. For the agent, the rest did not exist.</p>
+                    <p>It was a small annoyance, and also the best demonstration I could have asked for. I had not forbidden anything. I had not read a prompt and clicked "no". The file was simply <strong>out of reach</strong>.</p>
+                    <h2>Change the question</h2>
+                    <p>A coding agent on your laptop leaves you with two bad options. You approve every command, and by the twentieth prompt you approve without reading. Or you turn the prompts off and hope that nobody suggests an adventurous <code>rm -rf</code>.</p>
+                    <p>A sandbox replaces "is this command safe?" with a question you answer only once: <strong>what can the agent reach?</strong></p>
+                    <p>Each local sandbox is a <em>microVM</em>, a small virtual machine with its own system, its own network and its own Docker. Press the button to see what is exposed when an agent makes a mistake:</p>
                     <figure class="fig" data-figure="blast">
                     <figcaption>What an agent can reach when it runs as your user, without confirmations, and when it runs in a sandbox with the default options.</figcaption>
                     </figure>
 
-                    <p>The project folder is exposed in both cases, and that is deliberate: the agent has to work on something. You will see how to protect it below.</p>
-                    <h2>Follow the network traffic</h2>
-                    <p>All outbound TCP connections go through a proxy on your computer, outside the virtual machine. The proxy looks at the destination, applies your rules and decides. Choose a request and compare what happens with and without a sandbox:</p>
+                    <h2>Three tests from the inside</h2>
+                    <p>It is easy to write "isolated" in an article. I preferred to ask the agent to try to get out. These are the answers, from the sandbox where it was building this page.</p>
+                    <p><strong>1. Connect to a site without a rule.</strong> The request never leaves. The proxy answers and leaves the decision to me:</p>
+                    <pre><code class="language-text">$ curl https://example.com
+Approval required for example.com:443.
+
+Review and respond with:
+  sbx policy approval ls
+</code></pre>
+                    <p>The package registry, which my rules allow, answered as usual with a <code>200</code>.</p>
+                    <p><strong>2. Read my GitHub key.</strong> The agent can push to my repositories, so there must be a token somewhere. There is, but it is a decoy:</p>
+                    <pre><code class="language-text">$ echo $GH_TOKEN
+gho_sbxproxymana…
+</code></pre>
+                    <p>The real key stays on my computer. The proxy adds it when the request is already outside the virtual machine.</p>
+                    <p><strong>3. Leave through another door.</strong> Neither <code>ping</code> nor a direct DNS query over UDP to an outside server worked:</p>
+                    <pre><code class="language-text">$ ping 1.1.1.1
+ping: socket: Operation not permitted
+</code></pre>
+                    <p>You can repeat these tests here. Choose a request and compare both sides:</p>
                     <figure class="fig" data-figure="flow">
                     <figcaption>The path of a request. The sandbox side assumes the Balanced preset and an API key saved with <code>sbx secret set</code>.</figcaption>
                     </figure>
 
-                    <table>
-                    <thead>
-                    <tr>
-                    <th scope="col">The agent tries to</th>
-                    <th scope="col">Without a sandbox</th>
-                    <th scope="col">With a sandbox</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                    <td>Install a package from npm</td>
-                    <td>Install scripts can run on your computer</td>
-                    <td>They run inside the virtual machine</td>
-                    </tr>
-                    <tr>
-                    <td>Use an API key</td>
-                    <td>It can read the key</td>
-                    <td>It sends a placeholder and the proxy adds the key</td>
-                    </tr>
-                    <tr>
-                    <td>Send data to an unknown host</td>
-                    <td>Nothing stops it by default</td>
-                    <td>Blocked until you approve the host</td>
-                    </tr>
-                    <tr>
-                    <td>Use ICMP or UDP</td>
-                    <td>No restrictions</td>
-                    <td>Blocked by default</td>
-                    </tr>
-                    </tbody>
-                    </table>
-                    <p>There is an important limit: the proxy decides by destination, not by intention. If you allow a host, the agent can also send it something it should not. That is why short lists of rules work better than generous ones.</p>
-                    <h2>Install it</h2>
-                    <p>You need macOS 14 or later on Apple silicon, Windows 11 on a 64-bit Intel or AMD processor, or Ubuntu 24.04 or later with KVM. Docker Desktop is not required.</p>
-                    <p>On macOS:</p>
+                    <p>There is a limit to remember: the proxy decides by destination, not by intention. If you allow a host, the agent can also send it something it should not. Short lists of rules work better than generous ones.</p>
+                    <h2>Yours, in five minutes</h2>
+                    <p>You need macOS 14 or later on Apple silicon, Windows 11 on a 64-bit Intel or AMD processor, or Ubuntu 24.04 or later with KVM. You do not need Docker Desktop. On macOS:</p>
                     <pre><code class="language-bash">brew trust docker/tap
 brew install docker/tap/sbx
 sbx login
 </code></pre>
-                    <p>On Windows, run <code>winget install -h Docker.sbx</code>. For Ubuntu and the virtualization settings, follow the <a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">official installation guide</a>.</p>
-                    <h2>Your first sandbox</h2>
-                    <p>Go to a project you are comfortable sharing and start an agent:</p>
+                    <p>On Windows, run <code>winget install -h Docker.sbx</code>. For Ubuntu, follow the <a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">installation guide</a>.</p>
+                    <p>Now go to your project and start an agent:</p>
                     <pre><code class="language-bash">cd ~/my-project
 sbx run --name my-project claude
 </code></pre>
-                    <p>The first time, <code>sbx</code> asks for a network preset. <strong>Balanced</strong> is a sensible start: it allows common development services, such as package registries and code hosts, and blocks everything else until you approve it.</p>
-                    <p>To sign in to Claude Code, enter <code>/login</code> with a supported subscription, or save an API key with <code>sbx secret set anthropic</code> before you start. Other agents work too, <code>codex</code> among them.</p>
-                    <p>One detail worth knowing: inside the sandbox, Claude Code starts with <code>--dangerously-skip-permissions</code>. The flag deserves its name on your laptop. Here, the limits come from the virtual machine.</p>
-                    <h2>Choose how to share your code</h2>
-                    <p>This is the decision that matters most, and it is made when you create the sandbox.</p>
+                    <p>The first time, <code>sbx</code> asks for a network preset. Choose <strong>Balanced</strong>: it allows common development services, such as package registries and code hosts, and blocks everything else until you approve it. Then sign in with <code>/login</code>, or save an API key first with <code>sbx secret set anthropic</code>.</p>
+                    <p>One detail may surprise you: Claude Code starts with <code>--dangerously-skip-permissions</code>. On your laptop that flag deserves its name. Here, the virtual machine sets the limits.</p>
+                    <h2>The decision that matters: how you share the code</h2>
+                    <p>You choose it when you create the sandbox, and you cannot change it later.</p>
                     <table>
                     <thead>
                     <tr>
                     <th scope="col">Mode</th>
-                    <th scope="col">Command</th>
-                    <th scope="col">What the agent can change</th>
+                    <th scope="col">What the agent changes</th>
+                    <th scope="col">Use it when</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr>
                     <td>Direct (default)</td>
-                    <td><code>sbx run claude</code></td>
-                    <td>Your working folder, immediately</td>
+                    <td>Your folder, immediately</td>
+                    <td>You are watching and want to see every edit in your editor</td>
                     </tr>
                     <tr>
                     <td>Clone</td>
-                    <td><code>sbx run --clone claude .</code></td>
-                    <td>A private Git clone, until you fetch it</td>
+                    <td>Its own copy of the repository</td>
+                    <td>The task is long and you will review it at the end</td>
                     </tr>
                     <tr>
-                    <td>No shared folder</td>
-                    <td><code>sbx create --name scratch claude</code></td>
+                    <td>Nothing shared</td>
                     <td>Only files inside the sandbox</td>
+                    <td>You want to try something you do not trust</td>
                     </tr>
                     </tbody>
                     </table>
-                    <p><strong>Direct mode</strong> suits pair work: you watch the edits arrive in your editor and check them with <code>git diff</code>. Remember that the agent can also delete files and read hidden ones such as <code>.env</code>.</p>
-                    <p><strong>Clone mode</strong> suits longer tasks. Your repository is mounted read-only, the agent works on its own copy, and you collect the result as if it came from a colleague:</p>
-                    <pre><code class="language-bash">sbx run --clone --name feature claude .
+                    <p>Build your command here:</p>
+                    <figure class="fig" data-figure="builder">
+                    <figcaption>Change the options and copy the result. Replace <code>my-project</code> with the name you prefer.</figcaption>
+                    </figure>
 
-# In another terminal, once the agent has committed its branch
-git fetch sandbox-feature
-git diff main..sandbox-feature/feat/my-feature
+                    <p>This site was made in direct mode, so each change appeared in my folder immediately. It has a price: the agent could have deleted this article, or read a forgotten <code>.env</code> in the folder. Work on a clean branch and commit before you start.</p>
+                    <p>With <code>--clone</code>, you collect the work as if it came from a colleague:</p>
+                    <pre><code class="language-bash">git fetch sandbox-my-project
+git diff main..sandbox-my-project/feat/cart
 </code></pre>
-                    <p>Read-only still means readable: the agent can see untracked and ignored files. And fetch or push your commits before you remove the sandbox, because the clone goes with it.</p>
-                    <h2>See your app in the browser</h2>
-                    <p>A server inside the sandbox is not reachable from your browser until you publish its port. For a static site like this one, start the server inside the sandbox:</p>
-                    <pre><code class="language-bash">python3 -m http.server 8080 --bind 0.0.0.0
+                    <p>Do it before you delete the sandbox, because the copy goes with it. And remember that your original folder is still readable, ignored files included.</p>
+                    <h2>The three stones in the road</h2>
+                    <p>These are the problems you will find in the first week.</p>
+                    <p><strong>"The page does not load."</strong> A server inside the sandbox is not visible until you publish its port. The server must also listen on <code>0.0.0.0</code>, and many use <code>127.0.0.1</code> by default:</p>
+                    <pre><code class="language-bash"># Inside the sandbox
+python3 -m http.server 8080 --bind 0.0.0.0
+
+# On your computer
+sbx port publish my-project 8080:8080
 </code></pre>
-                    <p>Then publish the port from your computer:</p>
-                    <pre><code class="language-bash">sbx port publish my-project 8080:8080
-</code></pre>
-                    <p>Now open <code>http://localhost:8080</code>. If the page does not load, check the address the server listens on. Many development servers use <code>127.0.0.1</code> by default, and in a sandbox they need <code>0.0.0.0</code>.</p>
-                    <p>The opposite direction works as well. To let the agent use a service on your computer, such as a local model on port 11434, allow that port:</p>
-                    <pre><code class="language-bash">sbx policy allow network localhost:11434
-</code></pre>
-                    <p>From inside the sandbox, the address is <code>http://host.docker.internal:11434</code>.</p>
-                    <h2>Control the network and the secrets</h2>
-                    <p>With the Balanced preset, a destination without a rule is blocked and becomes a pending approval. Review it from your computer:</p>
+                    <p><strong>"The agent says that there is no internet."</strong> It has probably asked for a host without a rule. Look at the request and decide:</p>
                     <pre><code class="language-bash">sbx policy approval ls
 sbx policy approval respond &lt;approval-id&gt; --option allow
 </code></pre>
-                    <p>The approval covers that host and port, only for that sandbox. The original request has already failed, so the agent has to try again.</p>
-                    <p>When something cannot connect, look at the log before you blame the agent:</p>
-                    <pre><code class="language-bash">sbx policy log my-project
-sbx policy allow network --sandbox my-project api.example.com
+                    <p>The approval covers that host and port, and only that sandbox. The original request has already failed, so ask the agent to try again. To see everything that was blocked, use <code>sbx policy log my-project</code>.</p>
+                    <p><strong>"It cannot find my database."</strong> For the sandbox, <code>localhost</code> is itself. A service on your computer is at <code>host.docker.internal</code>, and you have to allow its port:</p>
+                    <pre><code class="language-bash">sbx policy allow network --sandbox my-project localhost:5432
 </code></pre>
-                    <p>The <code>--sandbox</code> option keeps the rule in that sandbox instead of opening the host for all of them.</p>
-                    <p>For GitHub, avoid copying a token into the sandbox. This command reads it from your authenticated <code>gh</code> when it is needed:</p>
-                    <pre><code class="language-bash">sbx secret set github --command 'gh auth token'
-</code></pre>
-                    <h2>A complete example</h2>
-                    <p>This is how I would hand over a medium-sized task in a web project, without letting the agent touch my folder:</p>
-                    <pre><code class="language-bash"># 1. Create the sandbox with its own clone and the port already published
-sbx run --clone --publish 8080:3000 --name shop claude .
-</code></pre>
-                    <p>Ask the agent to create a branch, start the database with Docker Compose, run the tests and leave the server listening on <code>0.0.0.0:3000</code>. While its session is open, you can try the result at <code>http://localhost:8080</code>.</p>
-                    <pre><code class="language-bash"># 2. Review its work from your repository
-git fetch sandbox-shop
-git diff main..sandbox-shop/feat/cart
-
-# 3. If you like it, keep the branch and remove everything else
-git checkout -b feat/cart sandbox-shop/feat/cart
-sbx rm shop
-</code></pre>
-                    <p>The database, the images and the packages disappear with the sandbox. Your computer keeps one branch.</p>
-                    <h2>Stop, resume and clean up</h2>
-                    <pre><code class="language-bash">sbx ls                        # list your sandboxes
-sbx stop my-project           # stop it and keep what is installed
-sbx run --name my-project     # pick up where you left off
-sbx rm my-project             # delete the sandbox
-</code></pre>
-                    <p>Removing a sandbox deletes its packages, images and containers. In direct mode, your project folder stays as the agent left it.</p>
                     <h2>What it does not protect you from</h2>
-                    <p>A sandbox reduces the damage an agent can do. It does not review its code.</p>
+                    <p>A sandbox reduces the damage an agent can do. It does not make its code good.</p>
                     <ul>
-                    <li><strong>Your shared folder is still yours to lose.</strong> Commit before you start, or use <code>--clone</code>.</li>
-                    <li><strong>Generated code can run on your computer later.</strong> Check build scripts, CI configuration and editor tasks before you run them. Check <code>.git/hooks</code> separately, because changes there do not appear in <code>git diff</code>.</li>
-                    <li><strong>Broad network rules weaken the isolation.</strong> Allow the host you need rather than a wildcard.</li>
-                    <li><strong>Your SSH agent is shared by default.</strong> The private keys stay on your computer, but if your SSH agent is running, the sandbox can ask it to authenticate with them.</li>
+                    <li><strong>The shared folder is still yours to lose.</strong> In direct mode, delete means delete.</li>
+                    <li><strong>The code can run on your computer later.</strong> Read build scripts, CI files and editor tasks before you run them. Look at <code>.git/hooks</code> too: changes there do not appear in <code>git diff</code>.</li>
+                    <li><strong>Your SSH agent comes along by default.</strong> The private keys do not leave your computer, but a process in the sandbox can ask to authenticate with them. In the sandbox of this site, it was connected.</li>
+                    <li><strong>An environment variable is not a secret.</strong> The decoy works only with keys saved with <code>sbx secret set</code>. If you pass one with <code>-e</code>, the agent can read it.</li>
                     </ul>
-                    <h2>Conclusion</h2>
-                    <p>My recommendation is to start with direct mode on a clean branch and the Balanced preset. Move to <code>--clone</code> when the task is long enough for you to stop watching. You will still have to review the code, but at least you can stop approving <code>npm install</code>.</p>
-                    <p><em>This article was drafted by an agent running inside a Docker sandbox, using Docker's official documentation as the source for its commands.</em></p>
+                    <h2>Cheat sheet</h2>
+                    <table>
+                    <thead>
+                    <tr>
+                    <th scope="col">I want to</th>
+                    <th scope="col">Command</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                    <td>See my sandboxes</td>
+                    <td><code>sbx ls</code></td>
+                    </tr>
+                    <tr>
+                    <td>Stop one and keep what is installed</td>
+                    <td><code>sbx stop my-project</code></td>
+                    </tr>
+                    <tr>
+                    <td>Continue where I was</td>
+                    <td><code>sbx run --name my-project</code></td>
+                    </tr>
+                    <tr>
+                    <td>Open a terminal inside</td>
+                    <td><code>sbx exec -it my-project bash</code></td>
+                    </tr>
+                    <tr>
+                    <td>Delete it with everything it installed</td>
+                    <td><code>sbx rm my-project</code></td>
+                    </tr>
+                    </tbody>
+                    </table>
+                    <h2>So, is it worth it?</h2>
+                    <p>Yes, and not only for security. When the agent cannot break your computer, you stop watching it. You let it install, try and fail, and you spend your attention on the only thing that a sandbox cannot do for you: reading the result.</p>
+                    <p>Start with direct mode, a clean branch and the Balanced preset. Move to <code>--clone</code> on the day you notice that you have stopped looking.</p>
+                    <p>After that, you can train your eye in <a href="/arcade/#proxy">Proxy Inspector</a>, a small game about deciding which connections to allow. Or find out in <a href="/arcade/#yolo">YOLO Deploy</a> what happens when nobody reads the pull request.</p>
+                    <p><em>An agent drafted this article inside a Docker sandbox. The output of the three tests is real, shortened to fit. The commands come from Docker's documentation.</em></p>
                     <h2>Sources and references</h2>
                     <ul>
                     <li><a href="https://docs.docker.com/sandboxes/" target="_blank" rel="noreferrer">Docker Sandboxes documentation</a></li>
                     <li><a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">Install the sbx CLI</a></li>
                     <li><a href="https://docs.docker.com/sandboxes-cli/usage/" target="_blank" rel="noreferrer">CLI usage guide</a></li>
                     <li><a href="https://docs.docker.com/sandboxes-cli/workflows/git/" target="_blank" rel="noreferrer">Git workflows with sandboxes</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes-cli/workflows/development/" target="_blank" rel="noreferrer">Develop and test locally</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes/security/" target="_blank" rel="noreferrer">Security model</a></li>
                     <li><a href="https://docs.docker.com/sandboxes/security/defaults/" target="_blank" rel="noreferrer">Default security posture</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes/architecture/" target="_blank" rel="noreferrer">Local sandbox architecture</a></li>
                     <li><a href="https://docs.docker.com/ai-governance/local/approvals/" target="_blank" rel="noreferrer">Respond to approval requests</a></li>
                     </ul>
                 </div>
@@ -261,7 +250,7 @@ sbx rm my-project             # delete the sandbox
                 <header class="post-header">
                     <p class="post-meta">2026-12-22 · <a href="https://emi-dm.github.io">Emi</a></p>
                     <h1 class="post-title">Docker Sandboxes: suelta al agente sin entregarle tu portátil</h1>
-                    <p class="post-description">Cómo usar Docker Sandboxes y la CLI sbx para desarrollo local: carpetas de trabajo, puertos, reglas de red y secretos.</p>
+                    <p class="post-description">Hasta dónde llega de verdad un agente dentro de un sandbox de Docker, con pruebas reales, y cómo montar el tuyo en cinco minutos.</p>
                     <div class="post-tags">
                         <span class="post-tag">docker</span>
                         <span class="post-tag">sandboxes</span>
@@ -271,179 +260,168 @@ sbx rm my-project             # delete the sandbox
                     </div>
                 </header>
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> Docker Sandboxes ejecuta un agente de programación dentro de una máquina virtual ligera, con su propio sistema de archivos, su red y su Docker. Instalas la CLI <code>sbx</code>, ejecutas <code>sbx run claude</code> en tu proyecto y el agente puede instalar paquetes y levantar contenedores sin tocar el resto de tu equipo. La excepción es la carpeta del proyecto: por defecto se comparte con permiso de escritura, así que usa <code>--clone</code> cuando quieras revisar los cambios antes.</p>
-                    <h2>El problema: aceptar, aceptar, aceptar</h2>
-                    <p>Un agente de programación en tu equipo te deja dos opciones. O apruebas cada comando, y a la vigésima pregunta ya estás aceptando sin leer. O desactivas las preguntas y confías en que a nadie se le ocurra un <code>rm -rf</code> con espíritu aventurero.</p>
-                    <p>Un sandbox cambia la pregunta. En lugar de decidir si cada comando es seguro, decides una sola vez <strong>a qué puede acceder el agente</strong>.</p>
-                    <h2>Qué aísla un sandbox</h2>
-                    <p>Cada sandbox local es una <em>microVM</em>: una máquina virtual pequeña, no un contenedor más en tu equipo. Dentro, el agente tiene <code>sudo</code>, puede instalar lo que necesite y usar Docker Compose. Esos contenedores no aparecen en tu <code>docker ps</code> y desaparecen al eliminar el sandbox.</p>
-                    <p>La diferencia se nota cuando algo sale mal: una instrucción mal entendida, un paquete malicioso o una página web que le dice al agente lo que tiene que hacer.</p>
+                    <p><strong>TL;DR:</strong> Un agente dentro de un sandbox de Docker trabaja en su propia máquina virtual. Puede instalar paquetes y arrancar contenedores, pero no ve el resto de tu equipo y solo se conecta adonde tú permites. La web que estás leyendo se ha hecho así, de modo que este artículo cuenta lo que pasó de verdad y cómo montar el tuyo en cinco minutos.</p>
+                    <h2>«No puedo ver tu escritorio»</h2>
+                    <p>Mientras rediseñábamos esta web, le pedí a mi agente que mirara una captura de pantalla de mi escritorio. Pegué la ruta y esperé. No pudo abrirla. Esto es lo que encontró al buscarla:</p>
+                    <pre><code class="language-text">$ ls /Users/emi/Desktop
+emi-dm.github.io
+</code></pre>
+                    <p>La captura estaba en mi escritorio de verdad, pero no en este. El agente estaba en un sandbox, y la única carpeta que yo había compartido era la del proyecto. Para él, lo demás no existía.</p>
+                    <p>Fue una pequeña molestia y, a la vez, la mejor demostración que podía pedir. Yo no había prohibido nada. No había leído un aviso ni pulsado «no». El archivo, sencillamente, estaba <strong>fuera de su alcance</strong>.</p>
+                    <h2>Cambia la pregunta</h2>
+                    <p>Un agente de programación en tu portátil te deja dos malas opciones. O apruebas cada comando, y al vigésimo aviso ya aceptas sin leer. O quitas los avisos y confías en que a nadie se le ocurra un <code>rm -rf</code> aventurero.</p>
+                    <p>Un sandbox cambia «¿es seguro este comando?» por una pregunta que respondes una sola vez: <strong>¿hasta dónde puede llegar el agente?</strong></p>
+                    <p>Cada sandbox local es una <em>microVM</em>, una máquina virtual pequeña con su propio sistema, su propia red y su propio Docker. Pulsa el botón para ver qué queda expuesto cuando un agente se equivoca:</p>
                     <figure class="fig" data-figure="blast">
-                    <figcaption>A qué llega un agente cuando se ejecuta con tu usuario, sin confirmaciones, y cuando lo hace en un sandbox con las opciones por defecto.</figcaption>
+                    <figcaption>Hasta dónde llega un agente cuando se ejecuta con tu usuario, sin confirmaciones, y cuando se ejecuta en un sandbox con las opciones por defecto.</figcaption>
                     </figure>
 
-                    <p>La carpeta del proyecto queda expuesta en los dos casos, y es a propósito: el agente tiene que trabajar sobre algo. Más abajo verás cómo protegerla.</p>
-                    <h2>Sigue el tráfico de red</h2>
-                    <p>Todas las conexiones TCP salientes pasan por un proxy en tu equipo, fuera de la máquina virtual. El proxy mira el destino, aplica tus reglas y decide. Elige una petición y compara qué ocurre con sandbox y sin él:</p>
+                    <h2>Tres pruebas desde dentro</h2>
+                    <p>Escribir «aislado» en un artículo es fácil. Preferí pedirle al agente que intentara salir. Estas son las respuestas, desde el sandbox en el que estaba haciendo esta página.</p>
+                    <p><strong>1. Conectarse a una web sin regla.</strong> La petición no llega a salir. Contesta el proxy y me deja la decisión a mí:</p>
+                    <pre><code class="language-text">$ curl https://example.com
+Approval required for example.com:443.
+
+Review and respond with:
+  sbx policy approval ls
+</code></pre>
+                    <p>El registro de paquetes, que mis reglas sí permiten, respondió con un <code>200</code>, como siempre.</p>
+                    <p><strong>2. Leer mi clave de GitHub.</strong> El agente puede subir cambios a mis repositorios, así que en algún sitio habrá un token. Lo hay, pero es un señuelo:</p>
+                    <pre><code class="language-text">$ echo $GH_TOKEN
+gho_sbxproxymana…
+</code></pre>
+                    <p>La clave de verdad se queda en mi equipo. El proxy la añade cuando la petición ya está fuera de la máquina virtual.</p>
+                    <p><strong>3. Salir por otra puerta.</strong> No funcionó ni <code>ping</code> ni una consulta DNS directa por UDP a un servidor de fuera:</p>
+                    <pre><code class="language-text">$ ping 1.1.1.1
+ping: socket: Operation not permitted
+</code></pre>
+                    <p>Puedes repetir las pruebas aquí. Elige una petición y compara los dos lados:</p>
                     <figure class="fig" data-figure="flow">
-                    <figcaption>El recorrido de una petición. El lado del sandbox supone la política Balanced y una clave de API guardada con <code>sbx secret set</code>.</figcaption>
+                    <figcaption>El camino de una petición. El lado del sandbox supone la política Balanced y una clave de API guardada con <code>sbx secret set</code>.</figcaption>
                     </figure>
 
-                    <table>
-                    <thead>
-                    <tr>
-                    <th scope="col">El agente intenta</th>
-                    <th scope="col">Sin sandbox</th>
-                    <th scope="col">Con sandbox</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                    <td>Instalar un paquete de npm</td>
-                    <td>Los scripts de instalación pueden ejecutarse en tu equipo</td>
-                    <td>Se ejecutan dentro de la máquina virtual</td>
-                    </tr>
-                    <tr>
-                    <td>Usar una clave de API</td>
-                    <td>Puede leer la clave</td>
-                    <td>Envía un marcador y el proxy añade la clave</td>
-                    </tr>
-                    <tr>
-                    <td>Enviar datos a un destino desconocido</td>
-                    <td>Por defecto, nada lo detiene</td>
-                    <td>Se bloquea hasta que apruebes el destino</td>
-                    </tr>
-                    <tr>
-                    <td>Usar ICMP o UDP</td>
-                    <td>Sin restricciones</td>
-                    <td>Se bloquea por defecto</td>
-                    </tr>
-                    </tbody>
-                    </table>
-                    <p>Hay un límite importante: el proxy decide por destino, no por intención. Si permites un destino, el agente también puede enviarle algo que no debería. Por eso funcionan mejor las listas de reglas cortas que las generosas.</p>
-                    <h2>Instalación</h2>
-                    <p>Necesitas macOS 14 o posterior con Apple silicon, Windows 11 con un procesador Intel o AMD de 64 bits, o Ubuntu 24.04 o posterior con KVM. No hace falta Docker Desktop.</p>
-                    <p>En macOS:</p>
+                    <p>Hay un límite que conviene recordar: el proxy decide por destino, no por intención. Si permites un servidor, el agente también puede enviarle algo que no debería. Las listas de reglas cortas funcionan mejor que las generosas.</p>
+                    <h2>El tuyo, en cinco minutos</h2>
+                    <p>Necesitas macOS 14 o posterior con Apple silicon, Windows 11 con un procesador Intel o AMD de 64 bits, o Ubuntu 24.04 o posterior con KVM. No hace falta Docker Desktop. En macOS:</p>
                     <pre><code class="language-bash">brew trust docker/tap
 brew install docker/tap/sbx
 sbx login
 </code></pre>
-                    <p>En Windows, ejecuta <code>winget install -h Docker.sbx</code>. Para Ubuntu y los ajustes de virtualización, sigue la <a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">guía oficial de instalación</a>.</p>
-                    <h2>Tu primer sandbox</h2>
-                    <p>Entra en un proyecto que no te importe compartir y arranca un agente:</p>
+                    <p>En Windows, ejecuta <code>winget install -h Docker.sbx</code>. Para Ubuntu, sigue la <a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">guía de instalación</a>.</p>
+                    <p>Ahora ve a tu proyecto y arranca un agente:</p>
                     <pre><code class="language-bash">cd ~/my-project
 sbx run --name my-project claude
 </code></pre>
-                    <p>La primera vez, <code>sbx</code> te pide una política de red inicial. <strong>Balanced</strong> es un buen punto de partida: permite servicios de desarrollo habituales, como registros de paquetes y plataformas de código, y bloquea lo demás hasta que lo apruebes.</p>
-                    <p>Para iniciar sesión en Claude Code, escribe <code>/login</code> si tienes una suscripción compatible, o guarda una clave de API con <code>sbx secret set anthropic</code> antes de empezar. También funciona con otros agentes, como <code>codex</code>.</p>
-                    <p>Un detalle importante: dentro del sandbox, Claude Code arranca con <code>--dangerously-skip-permissions</code>. En tu portátil, la opción hace honor a su nombre. Aquí los límites los pone la máquina virtual.</p>
-                    <h2>Elige cómo compartir el código</h2>
-                    <p>Es la decisión más importante, y se toma al crear el sandbox.</p>
+                    <p>La primera vez, <code>sbx</code> te pide una política de red. Elige <strong>Balanced</strong>: permite los servicios habituales de desarrollo, como los registros de paquetes y los alojamientos de código, y bloquea lo demás hasta que lo apruebes. Después inicia sesión con <code>/login</code>, o guarda antes una clave de API con <code>sbx secret set anthropic</code>.</p>
+                    <p>Hay un detalle que puede sorprenderte: Claude Code arranca con <code>--dangerously-skip-permissions</code>. En tu portátil, esa opción se merece el nombre. Aquí, los límites los pone la máquina virtual.</p>
+                    <h2>La decisión que importa: cómo compartes el código</h2>
+                    <p>Se elige al crear el sandbox y no se puede cambiar después.</p>
                     <table>
                     <thead>
                     <tr>
                     <th scope="col">Modo</th>
-                    <th scope="col">Comando</th>
-                    <th scope="col">Qué puede cambiar el agente</th>
+                    <th scope="col">Qué cambia el agente</th>
+                    <th scope="col">Úsalo cuando</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr>
                     <td>Directo (por defecto)</td>
-                    <td><code>sbx run claude</code></td>
-                    <td>Tu carpeta de trabajo, al momento</td>
+                    <td>Tu carpeta, al momento</td>
+                    <td>Estás mirando y quieres ver cada cambio en tu editor</td>
                     </tr>
                     <tr>
                     <td>Clon</td>
-                    <td><code>sbx run --clone claude .</code></td>
-                    <td>Un clon privado de Git, hasta que lo traigas</td>
+                    <td>Su propia copia del repositorio</td>
+                    <td>La tarea es larga y la revisarás al final</td>
                     </tr>
                     <tr>
-                    <td>Sin carpeta compartida</td>
-                    <td><code>sbx create --name scratch claude</code></td>
+                    <td>Sin compartir nada</td>
                     <td>Solo archivos dentro del sandbox</td>
+                    <td>Quieres probar algo de lo que no te fías</td>
                     </tr>
                     </tbody>
                     </table>
-                    <p><strong>El modo directo</strong> encaja cuando trabajas a la vez que el agente: ves los cambios en tu editor y los revisas con <code>git diff</code>. Recuerda que el agente también puede borrar archivos y leer los ocultos, como <code>.env</code>.</p>
-                    <p><strong>El modo clon</strong> encaja en tareas más largas. Tu repositorio se monta en solo lectura, el agente trabaja en su copia y tú recoges el resultado como si viniera de otra persona del equipo:</p>
-                    <pre><code class="language-bash">sbx run --clone --name feature claude .
+                    <p>Monta aquí tu comando:</p>
+                    <figure class="fig" data-figure="builder">
+                    <figcaption>Cambia las opciones y copia el resultado. Sustituye <code>my-project</code> por el nombre que prefieras.</figcaption>
+                    </figure>
 
-# En otra terminal, cuando el agente haya hecho commit en su rama
-git fetch sandbox-feature
-git diff main..sandbox-feature/feat/my-feature
+                    <p>Esta web se ha hecho en modo directo, así que cada cambio aparecía al momento en mi carpeta. Tiene un precio: el agente podría haber borrado este artículo, o haber leído un <code>.env</code> olvidado en la carpeta. Trabaja en una rama limpia y haz un commit antes de empezar.</p>
+                    <p>Con <code>--clone</code>, recoges el trabajo como si viniera de alguien de tu equipo:</p>
+                    <pre><code class="language-bash">git fetch sandbox-my-project
+git diff main..sandbox-my-project/feat/cart
 </code></pre>
-                    <p>Solo lectura sigue siendo lectura: el agente puede ver los archivos ignorados y los que no están en Git. Y trae o sube tus commits antes de eliminar el sandbox, porque el clon se va con él.</p>
-                    <h2>Abre tu aplicación en el navegador</h2>
-                    <p>Tu navegador no puede acceder a un servidor del sandbox hasta que publiques su puerto. Para un sitio estático como este, arranca el servidor dentro del sandbox:</p>
-                    <pre><code class="language-bash">python3 -m http.server 8080 --bind 0.0.0.0
+                    <p>Hazlo antes de borrar el sandbox, porque la copia se va con él. Y recuerda que tu carpeta original se puede leer igualmente, incluidos los archivos ignorados.</p>
+                    <h2>Las tres piedras del camino</h2>
+                    <p>Estos son los problemas que te vas a encontrar la primera semana.</p>
+                    <p><strong>«La página no carga».</strong> Un servidor dentro del sandbox no se ve hasta que publicas su puerto. Además, tiene que escuchar en <code>0.0.0.0</code>, y muchos usan <code>127.0.0.1</code> por defecto:</p>
+                    <pre><code class="language-bash"># Dentro del sandbox
+python3 -m http.server 8080 --bind 0.0.0.0
+
+# En tu equipo
+sbx port publish my-project 8080:8080
 </code></pre>
-                    <p>Después publica el puerto desde tu equipo:</p>
-                    <pre><code class="language-bash">sbx port publish my-project 8080:8080
-</code></pre>
-                    <p>Ya puedes abrir <code>http://localhost:8080</code>. Si la página no carga, comprueba en qué dirección escucha el servidor. Muchos servidores de desarrollo usan <code>127.0.0.1</code> por defecto, y en un sandbox necesitan <code>0.0.0.0</code>.</p>
-                    <p>También funciona en el otro sentido. Para que el agente use un servicio de tu equipo, como un modelo local en el puerto 11434, permite ese puerto:</p>
-                    <pre><code class="language-bash">sbx policy allow network localhost:11434
-</code></pre>
-                    <p>Desde dentro del sandbox, la dirección es <code>http://host.docker.internal:11434</code>.</p>
-                    <h2>Controla la red y los secretos</h2>
-                    <p>Con la política Balanced, un destino sin regla se bloquea y se convierte en una aprobación pendiente. Revísala desde tu equipo:</p>
+                    <p><strong>«El agente dice que no hay internet».</strong> Lo más probable es que haya pedido un servidor sin regla. Mira la petición y decide:</p>
                     <pre><code class="language-bash">sbx policy approval ls
 sbx policy approval respond &lt;approval-id&gt; --option allow
 </code></pre>
-                    <p>La aprobación vale para ese destino y ese puerto, y solo en ese sandbox. La petición original ya ha fallado, así que el agente tiene que volver a intentarlo.</p>
-                    <p>Cuando algo no conecte, mira el registro antes de culpar al agente:</p>
-                    <pre><code class="language-bash">sbx policy log my-project
-sbx policy allow network --sandbox my-project api.example.com
+                    <p>La aprobación vale para ese servidor y ese puerto, y solo en ese sandbox. La petición original ya ha fallado, así que dile al agente que lo intente otra vez. Para ver todo lo que se ha bloqueado, usa <code>sbx policy log my-project</code>.</p>
+                    <p><strong>«No encuentra mi base de datos».</strong> Para el sandbox, <code>localhost</code> es él mismo. Un servicio de tu equipo está en <code>host.docker.internal</code>, y tienes que permitir su puerto:</p>
+                    <pre><code class="language-bash">sbx policy allow network --sandbox my-project localhost:5432
 </code></pre>
-                    <p>La opción <code>--sandbox</code> limita la regla a ese sandbox, en lugar de abrir el destino para todos.</p>
-                    <p>Para GitHub, evita copiar un token dentro del sandbox. Este comando lo obtiene de tu <code>gh</code> ya autenticado cuando hace falta:</p>
-                    <pre><code class="language-bash">sbx secret set github --command 'gh auth token'
-</code></pre>
-                    <h2>Un ejemplo completo</h2>
-                    <p>Así encargaría yo una tarea mediana en un proyecto web, sin dejar que el agente toque mi carpeta:</p>
-                    <pre><code class="language-bash"># 1. Crea el sandbox con su propio clon y el puerto ya publicado
-sbx run --clone --publish 8080:3000 --name shop claude .
-</code></pre>
-                    <p>Pide al agente que cree una rama, levante la base de datos con Docker Compose, ejecute los tests y deje el servidor escuchando en <code>0.0.0.0:3000</code>. Mientras su sesión siga abierta, puedes probar el resultado en <code>http://localhost:8080</code>.</p>
-                    <pre><code class="language-bash"># 2. Revisa su trabajo desde tu repositorio
-git fetch sandbox-shop
-git diff main..sandbox-shop/feat/cart
-
-# 3. Si te convence, quédate con la rama y elimina lo demás
-git checkout -b feat/cart sandbox-shop/feat/cart
-sbx rm shop
-</code></pre>
-                    <p>La base de datos, las imágenes y los paquetes desaparecen con el sandbox. En tu equipo queda una rama.</p>
-                    <h2>Para, retoma y limpia</h2>
-                    <pre><code class="language-bash">sbx ls                        # lista tus sandboxes
-sbx stop my-project           # lo para y conserva lo instalado
-sbx run --name my-project     # continúa donde lo dejaste
-sbx rm my-project             # elimina el sandbox
-</code></pre>
-                    <p>Al eliminar un sandbox se borran sus paquetes, imágenes y contenedores. En modo directo, la carpeta del proyecto se queda como la dejó el agente.</p>
                     <h2>De qué no te protege</h2>
-                    <p>Un sandbox reduce el daño que puede causar un agente. No revisa su código.</p>
+                    <p>Un sandbox reduce el daño que puede hacer un agente. No hace que su código sea bueno.</p>
                     <ul>
-                    <li><strong>La carpeta compartida sigue expuesta.</strong> Haz commit antes de empezar o usa <code>--clone</code>.</li>
-                    <li><strong>El código generado puede ejecutarse después en tu equipo.</strong> Revisa los scripts de compilación, la configuración de CI y las tareas del editor antes de ejecutarlos. Revisa <code>.git/hooks</code> aparte, porque sus cambios no aparecen en <code>git diff</code>.</li>
-                    <li><strong>Las reglas de red amplias debilitan el aislamiento.</strong> Permite el destino que necesitas y evita los comodines.</li>
-                    <li><strong>Tu agente SSH se comparte por defecto.</strong> Las claves privadas se quedan en tu equipo, pero si tu agente SSH está activo, el sandbox puede pedirle que se autentique con ellas.</li>
+                    <li><strong>La carpeta compartida la puedes perder igual.</strong> En modo directo, borrar es borrar.</li>
+                    <li><strong>El código puede ejecutarse después en tu equipo.</strong> Lee los scripts de compilación, los archivos de CI y las tareas del editor antes de lanzarlos. Mira también <code>.git/hooks</code>: lo que cambia ahí no aparece en <code>git diff</code>.</li>
+                    <li><strong>Tu agente SSH viene incluido por defecto.</strong> Las claves privadas no salen de tu equipo, pero un proceso del sandbox puede pedir que lo autentiquen con ellas. En el sandbox de esta web estaba conectado.</li>
+                    <li><strong>Una variable de entorno no es un secreto.</strong> El señuelo solo funciona con las claves guardadas con <code>sbx secret set</code>. Si pasas una con <code>-e</code>, el agente puede leerla.</li>
                     </ul>
-                    <h2>Conclusión</h2>
-                    <p>Mi recomendación es empezar con el modo directo, en una rama limpia y con la política Balanced. Pasa a <code>--clone</code> cuando la tarea sea tan larga que dejes de mirar. Tendrás que seguir revisando el código, pero al menos podrás dejar de aprobar <code>npm install</code>.</p>
-                    <p><em>Este artículo lo redactó un agente dentro de un sandbox de Docker, con la documentación oficial de Docker como fuente de los comandos.</em></p>
+                    <h2>Chuleta</h2>
+                    <table>
+                    <thead>
+                    <tr>
+                    <th scope="col">Quiero</th>
+                    <th scope="col">Comando</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                    <td>Ver mis sandboxes</td>
+                    <td><code>sbx ls</code></td>
+                    </tr>
+                    <tr>
+                    <td>Parar uno y conservar lo instalado</td>
+                    <td><code>sbx stop my-project</code></td>
+                    </tr>
+                    <tr>
+                    <td>Seguir donde lo dejé</td>
+                    <td><code>sbx run --name my-project</code></td>
+                    </tr>
+                    <tr>
+                    <td>Abrir una terminal dentro</td>
+                    <td><code>sbx exec -it my-project bash</code></td>
+                    </tr>
+                    <tr>
+                    <td>Borrarlo con todo lo que instaló</td>
+                    <td><code>sbx rm my-project</code></td>
+                    </tr>
+                    </tbody>
+                    </table>
+                    <h2>Entonces, ¿merece la pena?</h2>
+                    <p>Sí, y no solo por seguridad. Cuando el agente no puede romper tu equipo, dejas de vigilarlo. Le dejas instalar, probar y equivocarse, y dedicas la atención a lo único que un sandbox no puede hacer por ti: leer el resultado.</p>
+                    <p>Empieza con el modo directo, una rama limpia y la política Balanced. Pásate a <code>--clone</code> el día en que notes que has dejado de mirar.</p>
+                    <p>Después puedes entrenar el ojo en <a href="/arcade/#proxy">Proxy Inspector</a>, un juego pequeño sobre decidir qué conexiones permites. O descubrir en <a href="/arcade/#yolo">YOLO Deploy</a> qué pasa cuando nadie lee la pull request.</p>
+                    <p><em>Este artículo lo ha redactado un agente dentro de un sandbox de Docker. La salida de las tres pruebas es real, recortada para que quepa. Los comandos salen de la documentación de Docker.</em></p>
                     <h2>Fuentes y referencias</h2>
                     <ul>
                     <li><a href="https://docs.docker.com/sandboxes/" target="_blank" rel="noreferrer">Documentación de Docker Sandboxes</a></li>
                     <li><a href="https://docs.docker.com/sandboxes-cli/install/" target="_blank" rel="noreferrer">Instalar la CLI sbx</a></li>
                     <li><a href="https://docs.docker.com/sandboxes-cli/usage/" target="_blank" rel="noreferrer">Guía de uso de la CLI</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes-cli/workflows/git/" target="_blank" rel="noreferrer">Flujos de Git con sandboxes</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes-cli/workflows/development/" target="_blank" rel="noreferrer">Desarrollar y probar en local</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes/security/" target="_blank" rel="noreferrer">Modelo de seguridad</a></li>
+                    <li><a href="https://docs.docker.com/sandboxes-cli/workflows/git/" target="_blank" rel="noreferrer">Git con sandboxes</a></li>
                     <li><a href="https://docs.docker.com/sandboxes/security/defaults/" target="_blank" rel="noreferrer">Seguridad por defecto</a></li>
-                    <li><a href="https://docs.docker.com/sandboxes/architecture/" target="_blank" rel="noreferrer">Arquitectura de un sandbox local</a></li>
-                    <li><a href="https://docs.docker.com/ai-governance/local/approvals/" target="_blank" rel="noreferrer">Responder a solicitudes de aprobación</a></li>
+                    <li><a href="https://docs.docker.com/ai-governance/local/approvals/" target="_blank" rel="noreferrer">Responder a las aprobaciones</a></li>
                     </ul>
                 </div>
             </section>
