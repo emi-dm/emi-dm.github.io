@@ -1,5 +1,6 @@
 // Shared by all the machines: the active boosts and whether Clanky is at the controls.
 // arcade.js sells the boosts and starts Clanky; each game asks here what applies to it.
+// What the boosts look like is in boost-effects.js.
 window.Arcade = (function () {
     const until = { slow: 0, double: 0 };
     const LENGTH = { slow: 8000, double: 15000 };
@@ -36,7 +37,11 @@ window.Arcade = (function () {
         absorb() {
             const had = shield;
             shield = false;
+            // boost-effects.js breaks the dome
+            if (had) window.dispatchEvent(new CustomEvent('arcade:absorb'));
             return had;
         },
+        // How much of the boost remains, from 1 to 0
+        share: (kind) => (kind === 'shield' ? Number(shield) : left(kind) / LENGTH[kind]),
     };
 })();

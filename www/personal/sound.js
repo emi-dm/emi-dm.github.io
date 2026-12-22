@@ -12,6 +12,10 @@ const SOUNDS = {
     flip: [[620, 760, 0, 0.05, 'triangle']],
     right: [[660, 660, 0, 0.07], [880, 880, 0.07, 0.12]],
     wrong: [[220, 220, 0, 0.1], [165, 165, 0.12, 0.2]],
+    slow: [[880, 110, 0, 0.7, 'sine'], [660, 82, 0.06, 0.8, 'triangle']],
+    shield: [[180, 720, 0, 0.35, 'triangle'], [1440, 1440, 0.28, 0.4, 'sine'], [2160, 2160, 0.32, 0.3, 'sine']],
+    double: [[110, 440, 0, 0.3, 'sawtooth'], [659, 659, 0.3, 0.08], [988, 988, 0.38, 0.2]],
+    shatter: [[2600, 1900, 0, 0.12, 'triangle'], [3300, 2100, 0.03, 0.16, 'triangle'], [1700, 900, 0.07, 0.22, 'triangle'], [140, 50, 0, 0.25, 'sawtooth']],
     ship: [[300, 1200, 0, 0.4, 'triangle']],
     boom: [[200, 30, 0, 0.7, 'sawtooth'], [90, 25, 0.05, 0.8, 'square']],
     over: [[392, 392, 0, 0.14], [330, 330, 0.15, 0.14], [262, 262, 0.3, 0.3]],
@@ -91,8 +95,8 @@ const TUNES = {
 };
 // Each machine plays its tune in its own key and at its own speed: semitones and tempo
 const STYLE = {
-    patchman: ['action', 0, 1], runner: ['action', 2, 1.08], invaders: ['action', -4, 0.92], tetris: ['action', 5, 1], snake: ['action', -2, 0.88], breaker: ['action', 3, 1.04],
-    memory: ['calm', 0, 1], proxy: ['calm', 2, 1.08], yolo: ['calm', -3, 1.2],
+    patchman: ['action', 0, 1], invaders: ['action', -4, 0.92], tetris: ['action', 5, 1],
+    sqli: ['calm', 0, 1.12], proxy: ['calm', 2, 1.08], yolo: ['calm', -3, 1.2],
 };
 const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const pitch = (name) => NAMES[name[0]] + (name[1] === '#' ? 1 : 0);

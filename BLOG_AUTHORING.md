@@ -335,6 +335,14 @@ Versión española:
 
 Mantén el orden cronológico descendente: lo más reciente va primero.
 
+La primera entrada se muestra sola como tarjeta grande destacada; al publicar otra, la anterior pasa a ser una fila normal. El logo es opcional y se añade a mano, antes del enlace, en los dos idiomas:
+
+```html
+<span class="blog-list__logo" role="img" aria-label="Nombre" style="--logo: url('/personal/logo.svg')"></span>
+```
+
+El SVG se pinta en blanco. Sin `--logo` se usa el de Docker. El logo solo se ve mientras la entrada es la primera.
+
 ## Copia opcional en Markdown
 
 Si se crea `content/blog/<slug>.md`, usa frontmatter compatible con los artículos actuales:

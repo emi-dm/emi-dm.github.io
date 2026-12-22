@@ -67,28 +67,6 @@ const DEMOS = {
             stamp(ctx, tint(BUG[frame], back ? 'L' : color), place, 17);
         });
     },
-    runner(ctx, time) {
-        [0, 1, 2].forEach((i) => rect(ctx, i % 2 ? '#0d2b63' : '#0a2352', 0, 6 + i * 11, 52, 10));
-        const lane = [1, 0, 1, 2][Math.floor(time * 0.8) % 4];
-        const shift = time * 26;
-        [[0, 70, 'R'], [1, 105, 'R'], [2, 38, 'R'], [1, 45, 'Y'], [0, 20, 'Y'], [2, 88, 'Y']].forEach(([row, offset, color]) => {
-            const x = Math.round((((offset - shift) % 110) + 110) % 110) - 20;
-            if (color === 'Y') [0, 5, 10].forEach((dx) => rect(ctx, 'Y', x + dx, 10 + row * 11, 2, 2));
-            else {
-                rect(ctx, 'R', x, 8 + row * 11, 17, 6);
-                [2, 6, 11].forEach((dx) => rect(ctx, 'W', x + dx, 10 + row * 11, 3, 1));
-            }
-        });
-        const step = Math.floor(time * 8) % 2;
-        const y = 7 + lane * 11;
-        rect(ctx, 'W', 6, y, 8, 6);
-        rect(ctx, 'K', 7, y + 1, 6, 4);
-        rect(ctx, 'C', 9, y + 2, 1, 2);
-        rect(ctx, 'C', 11, y + 2, 1, 2);
-        rect(ctx, 'O', 7 + step, y + 6, 2, 2);
-        rect(ctx, 'O', 11 - step, y + 6, 2, 2);
-        rect(ctx, 'G', 2, 2, Math.floor((time * 6) % 48), 2);
-    },
     invaders(ctx, time) {
         const frame = Math.floor(time * 2) % 2;
         const shift = Math.round(wave(Math.floor(time * 3), 8));
@@ -118,53 +96,23 @@ const DEMOS = {
         } else if (Math.floor(t * 8) % 2 && t < 4.3) rect(ctx, 'W', 6, 24, 40, 16);
         else if (t >= 4.3) write(ctx, 'SPEC OK', 26, 17, 'G');
     },
-    snake(ctx, time) {
-        const path = [];
-        for (let x = 1; x < 12; x += 1) path.push([x, 1]);
-        for (let y = 2; y < 5; y += 1) path.push([11, y]);
-        for (let x = 10; x > 4; x -= 1) path.push([x, 4]);
-        for (let y = 5; y < 9; y += 1) path.push([5, y]);
-        for (let x = 4; x > 0; x -= 1) path.push([x, 8]);
-        for (let y = 7; y > 1; y -= 1) path.push([1, y]);
-        const head = Math.floor(time * 7);
-        [8, 22].forEach((spot, i) => {
-            const [x, y] = path[spot];
-            if ((head + i * 3) % path.length < spot) rect(ctx, 'Y', x * 4 + 1, y * 4 + 1, 2, 2);
+    sqli(ctx, time) {
+        const t = time % 5;
+        const inside = t > 3;
+        // A login: the text is typed, and its last two dashes hide the password
+        rect(ctx, 'L', 3, 4, 26, 32);
+        rect(ctx, 'W', 5, 8, 22, 7);
+        rect(ctx, t > 2.2 ? 'd' : 'W', 5, 19, 22, 7);
+        const typed = Math.min(6, Math.floor(t * 3));
+        for (let i = 0; i < typed; i += 1) rect(ctx, i < 3 ? 'K' : 'R', 7 + i * 3, i === 3 ? 9 : 11, i === 3 ? 1 : 2, i === 3 ? 3 : 1);
+        if (t <= 2.2) [0, 1, 2, 3].forEach((i) => rect(ctx, 'K', 7 + i * 4, 22, 2, 2));
+        rect(ctx, inside ? 'G' : 'Y', 5, 29, 22, 4);
+        // The database, which opens
+        [0, 1, 2].forEach((i) => {
+            rect(ctx, inside ? 'G' : 'c', 34, 9 + i * 9, 15, 7);
+            rect(ctx, 'W', 36, 11 + i * 9, inside && Math.floor(time * 8 + i) % 2 ? 11 : 2, 1);
         });
-        for (let i = 9; i >= 0; i -= 1) {
-            const [x, y] = path[(head - i + path.length * 10) % path.length];
-            rect(ctx, i === 0 ? 'C' : i % 2 ? 'c' : 'L', x * 4, y * 4, 4, 4);
-        }
-    },
-    breaker(ctx, time) {
-        const gone = Math.floor(time * 1.5) % 16;
-        ['R', 'O', 'Y'].forEach((color, row) => [0, 1, 2, 3, 4].forEach((col) => {
-            if ((row * 5 + col * 7) % 15 >= gone) rect(ctx, color, 1 + col * 10, 3 + row * 5, 9, 4);
-        }));
-        const x = Math.round(wave(time * 26, 48));
-        const y = 17 + Math.round(wave(time * 22, 16));
-        rect(ctx, 'C', x + 1, y, 2, 2);
-        rect(ctx, 'W', Math.max(0, Math.min(40, x - 4)), 36, 12, 2);
-    },
-    memory(ctx, time) {
-        const turn = Math.floor(time * 1.2);
-        [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => {
-            const x = 3 + (i % 4) * 12;
-            const y = i < 4 ? 3 : 21;
-            const pair = i % 4;
-            const open = pair === turn % 4 || pair === (turn + 1) % 4;
-            const turning = pair === turn % 4 && time * 1.2 - turn > 0.8;
-            const w = turning ? 4 : 10;
-            rect(ctx, open ? 'I' : 'L', x + (10 - w) / 2, y, w, 16);
-            if (turning) return;
-            if (open) rect(ctx, ['R', 'G', 'V', 'O'][pair], x + 3, y + 5, 4, 5);
-            else {
-                rect(ctx, 'Y', x + 3, y + 4, 4, 1);
-                rect(ctx, 'Y', x + 6, y + 5, 1, 2);
-                rect(ctx, 'Y', x + 4, y + 7, 2, 2);
-                rect(ctx, 'Y', x + 4, y + 11, 2, 1);
-            }
-        });
+        if (inside) [0, 1, 2].forEach((i) => rect(ctx, 'Y', 33 - Math.floor((time * 22 + i * 9) % 28), 12 + i * 9, 3, 2));
     },
     yolo(ctx, time) {
         const t = time % 5;
@@ -299,7 +247,8 @@ function paintRoom(page) {
 }
 
 export function startCabinets() {
-    paintRoom(document.querySelector('.arcade-page'));
+    // The hall, or the three machines at its door on the home page
+    paintRoom(document.querySelector('.arcade-page, .arcade-hall--teaser'));
     const cabinets = [...document.querySelectorAll('.cabinet')].map((link) => {
         const canvas = link.querySelector('canvas');
         canvas.width = WIDTH;
