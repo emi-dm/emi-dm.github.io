@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Tokens & Typography — Modern Dev / Research aesthetic (Cursor-inspired)
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Figtree';
+    src: url('/personal/fonts/figtree.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Figtree';
+    src: url('/personal/fonts/figtree-italic.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 400 800;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('/personal/fonts/jetbrains-mono.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Archivo';
+    src: url('/personal/fonts/archivo.woff2') format('woff2');
+    font-weight: 500 800;
+    font-stretch: 100% 125%;
+    font-display: swap;
+}
+
+/* Light theme (refined alabaster & obsidian ink) -------------------------- */
+:root {
+    color-scheme: light;
+
+    --font-display: 'Archivo', 'Figtree', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --page: #fafafa;
+    --tint: #f3f4f7;
+    --chip: #edeff4;
+    --surface: #ffffff;
+    --surface-hover: #f8f9fb;
+    --text: #111318;
+    --muted: #586070;
+    --faint: #7c8496;
+    --border: #e4e6ec;
+    --border-strong: #cdd2dc;
+    --control-border: #c5cbd6;
+
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --docker-blue: #2563eb;
+    --navy: #0e1015;
+    --sky: #e8f0fe;
+
+    --link: #1d5fd6;
+    --link-hover: #103ea3;
+    --action: #111318;
+    --action-hover: #252933;
+    --on-action: #ffffff;
+    --focus: #2563eb;
+
+    --blue-tile: #e6efff;
+    --blue-ink: #1d5fd6;
+    --aqua-tile: #dcf6f2;
+    --aqua-ink: #0f766e;
+    --violet-tile: #efe9ff;
+    --violet-ink: #6d28d9;
+    --amber-tile: #fef3d6;
+    --amber-ink: #925400;
+
+    --code-bg: #111318;
+    --code-text: #e6ebf4;
+    --code-border: #232731;
+
+    --grid-line: rgba(17, 19, 24, 0.045);
+    --hero-glow: radial-gradient(60% 55% at 50% 0%, rgba(37, 99, 235, 0.08), transparent 72%);
+
+    --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04), 0 2px 6px rgba(17, 19, 24, 0.03);
+    --shadow-md: 0 2px 6px rgba(17, 19, 24, 0.05), 0 10px 28px rgba(17, 19, 24, 0.07);
+    --shadow-lg: 0 16px 48px rgba(17, 19, 24, 0.12);
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-slab: 20px;
+
+    --container: 1140px;
+    --reading: 68ch;
+    --gutter: clamp(1.1rem, 4vw, 2.25rem);
+    --header-height: 4.25rem;
+    --site-header-offset: 5.5rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dark theme (Cursor-inspired deep obsidian & crisp hairlines) ------------ */
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    --page: #0a0b0d;
+    --tint: #0f1115;
+    --chip: #181b21;
+    --surface: #13151a;
+    --surface-hover: #191c23;
+    --text: #ededef;
+    --muted: #8f96a3;
+    --faint: #636976;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --control-border: rgba(255, 255, 255, 0.14);
+
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.12);
+    --docker-blue: #60a5fa;
+    --navy: #0a0b0d;
+    --sky: #1e2430;
+
+    --link: #7cb4ff;
+    --link-hover: #b8d7ff;
+    --action: #ededef;
+    --action-hover: #ffffff;
+    --on-action: #0a0b0d;
+    --focus: #7cb4ff;
+
+    --blue-tile: rgba(96, 165, 250, 0.13);
+    --blue-ink: #93c5fd;
+    --aqua-tile: rgba(45, 212, 191, 0.12);
+    --aqua-ink: #5eead4;
+    --violet-tile: rgba(167, 139, 250, 0.14);
+    --violet-ink: #c4b5fd;
+    --amber-tile: rgba(251, 191, 36, 0.13);
+    --amber-ink: #fcd34d;
+
+    --code-bg: #0e1014;
+    --code-text: #e2e8f0;
+    --code-border: rgba(255, 255, 255, 0.09);
+
+    --grid-line: rgba(255, 255, 255, 0.032);
+    --hero-glow: radial-gradient(62% 50% at 50% -6%, rgba(96, 165, 250, 0.13), transparent 70%);
+
+    --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 8px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 24px 64px rgba(0, 0, 0, 0.65);
+}

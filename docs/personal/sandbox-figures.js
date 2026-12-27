@@ -326,11 +326,17 @@ function buildFlow(figure, t) {
 
     figure.prepend(modes, requests, track, el('div', 'flow-footer', result, replay));
 
-    // Position of a node's center inside the track, in both layouts (row or column)
+    // Position of a node's anchor inside the track: sits cleanly below the node on desktop, centered in mobile column
     const center = (node) => {
         const box = node.getBoundingClientRect();
         const frame = track.getBoundingClientRect();
-        return { x: box.left - frame.left + box.width / 2, y: box.top - frame.top + box.height / 2 };
+        const stacked = track.clientWidth < 520;
+        return {
+            x: box.left - frame.left + box.width / 2,
+            y: stacked
+                ? box.top - frame.top + box.height - 14
+                : box.bottom - frame.top + 18,
+        };
     };
     const at = ({ x, y }) => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
 
@@ -522,10 +528,10 @@ function buildSecret(figure, { secret: t }) {
         const frame = track.getBoundingClientRect();
         return { x: box.left - frame.left + box.width / 2, y: box.top - frame.top + box.height / 2 };
     };
-    // The packet travels on the lower part of each place, so that it does not cover the drawings
+    // The packet rests cleanly in the lower tray of each station
     const at = (node) => {
         const { x, y } = spot(node);
-        return `translate(${x}px, ${y + node.offsetHeight / 2 - 30}px) translate(-50%, -50%)`;
+        return `translate(${x}px, ${y + node.offsetHeight / 2 - 26}px) translate(-50%, -50%)`;
     };
     let where = vm;
     async function travel(node, id) {

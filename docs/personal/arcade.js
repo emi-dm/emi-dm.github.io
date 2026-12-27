@@ -12,7 +12,7 @@ const WELCOME = 15;
 const BONUS = { daily: 10, first: 10, record: 5, clanky: 5, clankyWin: 5 };
 // Points needed for each token, paid during the game. They come from measuring Clanky's points
 // per minute: the action games give some sixteen tokens. Tetris, sqli and proxy give him more, because people play them more slowly.
-const RATE = { patchman: 90, sqli: 11, invaders: 90, tetris: 120, proxy: 13, yolo: 10 };
+const RATE = { pacman: 90, tetris: 120, pinball: 220 };
 // Prizes with the same slot replace each other. Their icons, and how Emi and Clanky wear them, are in pixel-art.js.
 const PRIZES = {
     coffee: { cost: 5, slot: 'hand', en: 'Endless coffee', es: 'Café infinito' },
@@ -25,7 +25,7 @@ const PRIZES = {
     propeller: { cost: 25, slot: 'head', en: 'Propeller cap', es: 'Gorra de hélice' },
     wizard: { cost: 30, slot: 'head', en: 'Prompt wizard hat', es: 'Gorro de mago del prompt' },
     labcoat: { cost: 35, slot: 'body', en: 'Lab coat', es: 'Bata de laboratorio' },
-    neon: { cost: 35, slot: 'container', en: 'Pink container', es: 'Contenedor rosa' },
+    neon: { cost: 35, slot: 'container', en: 'Neon monitor', es: 'Monitor neón' },
     medal: { cost: 40, slot: 'neck', en: 'Bug bounty medal', es: 'Medalla bug bounty' },
     cat: { cost: 42, slot: 'pet', en: 'Office cat', es: 'Gato de oficina' },
     vr: { cost: 45, slot: 'eye', en: 'VR headset', es: 'Gafas de VR' },
@@ -35,7 +35,7 @@ const PRIZES = {
     lasersword: { cost: 65, slot: 'hand', en: 'Laser sword', es: 'Espada láser' },
     whale: { cost: 70, slot: 'sky', en: 'Flying whale', es: 'Ballena voladora' },
     crown: { cost: 80, slot: 'head', en: 'Zero-day crown', es: 'Corona zero-day' },
-    goldbox: { cost: 90, slot: 'container', en: 'Golden container', es: 'Contenedor de oro' },
+    goldbox: { cost: 90, slot: 'container', en: 'Golden monitor', es: 'Monitor de oro' },
     jetpack: { cost: 100, slot: 'back', en: 'Jetpack', es: 'Jetpack' },
     matrix: { cost: 137, slot: 'room', en: 'Code rain', es: 'Lluvia de código' },
     // For Clanky, the octopus
@@ -79,12 +79,9 @@ const EGG_REWARD = 5;
 const EGGS = {
     konami: { en: 'Konami code: party in the arcade!', es: 'Código Konami: ¡fiesta en el salón!' },
     poke: { en: 'Ten pokes: mini Emi files an issue', es: 'Diez toques: mini Emi abre una issue' },
-    patchday: { en: 'Patch Tuesday: four bugs, one patch', es: 'Martes de parches: cuatro bugs, un parche' },
-    zeroday: { en: '0-day hunter', es: 'Cazador de 0-days' },
-    leet: { en: '1337: speaks fluent leet', es: '1337: habla leet con fluidez' },
-    bobby: { en: 'Little Bobby Tables: no misses, no hints', es: 'El pequeño Bobby Tables: sin errores ni pistas' },
-    zerotrust: { en: 'Zero trust: twelve out of twelve', es: 'Zero trust: doce de doce' },
-    friday: { en: 'Friday deploy, and nobody was called', es: 'Deploy de viernes y nadie llamó' },
+    ghostsweep: { en: 'Ghost sweep: four ghosts, one pellet', es: 'Barrido fantasma: cuatro fantasmas, una bola' },
+    leet: { en: '1337: Tetris grandmaster', es: '1337: gran maestro del Tetris' },
+    wizard: { en: 'Pinball wizard: 5,000 pts or 4x combo', es: 'Mago del pinball: 5.000 pts o combo 4x' },
 };
 const COPY = {
     en: {
@@ -502,7 +499,7 @@ const TOPICS = {
     network: { href: SANDBOX, en: ['A sandbox also decides where your agent can connect.', 'Docker Sandboxes'], es: ['Un sandbox también decide adónde puede conectarse tu agente.', 'Docker Sandboxes'] },
     cwe: { href: SECURITY, en: ['Does more detail about CWEs give safer code? We study it.', 'Our paper'], es: ['¿Más detalle sobre los CWE da código más seguro? Lo investigamos.', 'Nuestro artículo'] },
 };
-const TOPIC = { yolo: 'spec', tetris: 'spec', proxy: 'network', patchman: 'cwe', invaders: 'cwe', sqli: 'cwe' };
+const TOPIC = { pacman: 'cwe', tetris: 'spec', pinball: 'network' };
 const after = document.getElementById('arcade-after');
 const [afterText, afterLink, afterShare, payList, goalBox, readyLink] = ['.after-topic', '.after-link', 'button', '.payout', '.goal', '.after-ready'].map((name) => after.querySelector(name));
 let last = null;
@@ -562,8 +559,8 @@ const pixelButton = (className) => {
     button.className = className;
     return button;
 };
-const START = { invaders: 'harness-start-btn' };
-const SCORE = { invaders: 'harness-score' };
+const START = {};
+const SCORE = {};
 const controls = [...document.querySelectorAll('[data-machine]')].map((machine) => {
     const id = machine.dataset.machine;
     const bar = document.createElement('div');
@@ -603,7 +600,7 @@ const controls = [...document.querySelectorAll('[data-machine]')].map((machine) 
 
     const overlay = machine.querySelector('.harness-overlay');
     if (overlay) new MutationObserver(renderControls).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    return { id, machine, overlay, boosts, call, text, cost, bubble, start: document.getElementById(START[id] || `${id}-start-btn`), paid: 0, before: 0, score: document.getElementById(SCORE[id] || `${id}-score`), best: document.getElementById(id === 'invaders' ? 'harness-best' : `${id}-best`) };
+    return { id, machine, overlay, boosts, call, text, cost, bubble, start: document.getElementById(START[id] || `${id}-start-btn`), paid: 0, before: 0, score: document.getElementById(SCORE[id] || `${id}-score`), best: document.getElementById(`${id}-best`) };
 });
 controls.forEach((control) => new MutationObserver(() => payLive(control)).observe(control.score, { childList: true, characterData: true, subtree: true }));
 const current = () => controls.find(({ id }) => id === playing);

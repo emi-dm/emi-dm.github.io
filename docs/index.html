@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Emilio Delgado | PhD Student</title>
     <meta name="description" content="PhD student at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking." />
-    <link rel="icon" type="image/svg+xml" href="/personal/logo.svg" />
-    <link rel="apple-touch-icon" href="/personal/logo-180.png" />
+    <link rel="icon" type="image/svg+xml" href="/personal/logo.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/personal/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/personal/logo-180.png?v=2" />
     <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
     <script>
         // Apply the saved theme and language before first paint
@@ -88,14 +89,18 @@
                     </a>
                 </div>
             </div>
-            <div class="hero-meta">
-                <div class="container hero-meta__inner">
-                    <div class="mascot" id="mascot" hidden>
-                        <button type="button" class="mascot__button" aria-label="Mini Emi: ask for another reading suggestion" data-i18n-aria="mascot.label">
-                            <canvas aria-hidden="true"></canvas>
-                        </button>
+            <div class="container hero-companion">
+                <div class="mascot mascot--hero" id="mascot" hidden>
+                    <button type="button" class="mascot__button" aria-label="Mini Emi: ask for another reading suggestion" data-i18n-aria="mascot.label">
+                        <canvas aria-hidden="true"></canvas>
+                    </button>
+                    <div class="mascot__dialog">
                         <p class="mascot__bubble"></p>
                     </div>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <div class="container hero-meta__inner">
                     <div class="hero-meta__cell">
                         <span class="hero-meta__label" data-i18n="hero.metaRole">Role</span>
                         <p class="hero-meta-line" data-i18n="hero.label">PhD Student at INTIA</p>
@@ -124,7 +129,7 @@
             <div class="container">
                 <div class="section-about-layout">
                     <div class="section-about-main">
-                        <h2 class="section-title" id="about-heading" data-i18n="about.title">About</h2>
+                        <h2 class="section-title" id="about-heading"><span class="px-badge" data-px="terminal" aria-hidden="true"></span><span data-i18n="about.title">About</span></h2>
                         <div class="text-block">
                             <p class="lead-text" data-i18n-html="about.p1">I'm a PhD student at <a href="https://intia.unex.es/" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (University of Extremadura), spending my days asking language models an awkward question: if they've already read half the internet, why do they still ship security bugs?</p>
                             <p data-i18n-html="about.p2">My main research line is <strong>exploiting the latent knowledge of LLMs alongside security taxonomies like CWE</strong>. Instead of lecturing models with giant rulebooks, I study which level of abstraction actually unlocks what they already know about weaknesses—backed by <strong>Specification-Driven Development (SDD)</strong> so we can verify the code instead of taking their word for it.</p>
@@ -132,30 +137,37 @@
                         </div>
                     </div>
                     <div class="section-about-aside">
-                        <div class="info-card">
-                            <h3 class="card-title" data-i18n="about.skills">Expertise</h3>
-                            <div class="skill-list">
-                                <span class="skill-tag">LLM Code Quality</span>
-                                <span class="skill-tag">Specification-Driven Dev (SDD)</span>
-                                <span class="skill-tag">Latent Knowledge &amp; CWE</span>
-                                <span class="skill-tag">Agent Benchmarking</span>
-                                <span class="skill-tag">SLM Evaluation</span>
-                                <span class="skill-tag">Multi-Agent Systems</span>
-                                <span class="skill-tag">Python &amp; TUIs</span>
-                                <span class="skill-tag">Medical Imaging</span>
+                        <div class="expertise-panel">
+                            <div class="expertise-panel__bar" aria-hidden="true">
+                                <span class="expertise-panel__dots"><i></i><i></i><i></i></span>
+                                <span class="expertise-panel__file">emi@intia:~/expertise.toml</span>
+                                <span class="px-badge px-badge--sm" data-px="duck"></span>
                             </div>
-                            <div class="stack-block">
-                                <h4 class="stack-title" data-i18n="about.stack">Languages &amp; tools</h4>
-                                <div class="tech-badges">
-                                    <span class="tech-badge" style="--badge: #3776ab"><span class="tech-badge__mark">Py</span>Python</span>
-                                    <span class="tech-badge" style="--badge: #f7df1e"><span class="tech-badge__mark">JS</span>JavaScript</span>
-                                    <span class="tech-badge" style="--badge: #3178c6"><span class="tech-badge__mark">TS</span>TypeScript</span>
-                                    <span class="tech-badge" style="--badge: #f05032"><span class="tech-badge__mark">G</span>Git</span>
-                                    <span class="tech-badge" style="--badge: #8b949e"><span class="tech-badge__mark">GH</span>GitHub</span>
-                                    <span class="tech-badge" style="--badge: #2496ed"><span class="tech-badge__mark">D</span>Docker</span>
-                                    <span class="tech-badge" style="--badge: #89e051"><span class="tech-badge__mark">$_</span>Shell</span>
-                                    <span class="tech-badge" style="--badge: #ee4c2c"><span class="tech-badge__mark">Pt</span>PyTorch</span>
-                                    <span class="tech-badge" style="--badge: #5fd6c3"><span class="tech-badge__mark">LC</span>LangChain</span>
+                            <div class="expertise-panel__body">
+                                <h3 class="card-title" data-i18n="about.skills">Expertise</h3>
+                                <div class="skill-list">
+                                    <span class="skill-tag" style="--tag: #38bdf8"><i class="skill-dot"></i>LLM Code Quality</span>
+                                    <span class="skill-tag" style="--tag: #a78bfa"><i class="skill-dot"></i>Specification-Driven Dev (SDD)</span>
+                                    <span class="skill-tag" style="--tag: #f472b6"><i class="skill-dot"></i>Latent Knowledge &amp; CWE</span>
+                                    <span class="skill-tag" style="--tag: #34d399"><i class="skill-dot"></i>Agent Benchmarking</span>
+                                    <span class="skill-tag" style="--tag: #fbbf24"><i class="skill-dot"></i>SLM Evaluation</span>
+                                    <span class="skill-tag" style="--tag: #60a5fa"><i class="skill-dot"></i>Multi-Agent Systems</span>
+                                    <span class="skill-tag" style="--tag: #38bdf8"><i class="skill-dot"></i>Python &amp; TUIs</span>
+                                    <span class="skill-tag" style="--tag: #34d399"><i class="skill-dot"></i>Medical Imaging</span>
+                                </div>
+                                <div class="stack-block">
+                                    <h4 class="stack-title" data-i18n="about.stack">Languages &amp; tools</h4>
+                                    <div class="tech-badges">
+                                        <span class="tech-badge" style="--badge: #3776ab"><span class="tech-badge__mark">Py</span><span>Python</span></span>
+                                        <span class="tech-badge" style="--badge: #f7df1e"><span class="tech-badge__mark">JS</span><span>JavaScript</span></span>
+                                        <span class="tech-badge" style="--badge: #3178c6"><span class="tech-badge__mark">TS</span><span>TypeScript</span></span>
+                                        <span class="tech-badge" style="--badge: #f05032"><span class="tech-badge__mark">G</span><span>Git</span></span>
+                                        <span class="tech-badge" style="--badge: #9ca3af"><span class="tech-badge__mark">GH</span><span>GitHub</span></span>
+                                        <span class="tech-badge" style="--badge: #2496ed"><span class="tech-badge__mark">D</span><span>Docker</span></span>
+                                        <span class="tech-badge" style="--badge: #89e051"><span class="tech-badge__mark">$_</span><span>Shell</span></span>
+                                        <span class="tech-badge" style="--badge: #ee4c2c"><span class="tech-badge__mark">Pt</span><span>PyTorch</span></span>
+                                        <span class="tech-badge" style="--badge: #5fd6c3"><span class="tech-badge__mark">LC</span><span>LangChain</span></span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -166,36 +178,48 @@
 
         <section id="timeline" class="section" aria-labelledby="timeline-heading">
             <div class="container">
-                <h2 class="section-title" id="timeline-heading" data-i18n="nav.timeline">Journey</h2>
+                <h2 class="section-title" id="timeline-heading"><span class="px-badge" data-px="path" aria-hidden="true"></span><span data-i18n="nav.timeline">Journey</span></h2>
                 <ol class="timeline-compact">
                     <li class="timeline-item-compact">
-                        <span class="year-label">2022</span>
                         <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
+                            <div class="item-info__top">
+                                <span class="px-badge px-badge--tile" data-px="code" aria-hidden="true"></span>
+                                <span class="year-label">2022</span>
+                            </div>
                             <strong>B.Sc. Software Engineering</strong>
                             <span>University of Extremadura</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact">
-                        <span class="year-label">2023</span>
                         <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
+                            <div class="item-info__top">
+                                <span class="px-badge px-badge--tile" data-px="brain" aria-hidden="true"></span>
+                                <span class="year-label">2023</span>
+                            </div>
                             <strong>M.Sc. Artificial Intelligence</strong>
                             <span>UNIR + Data Analyst</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact">
-                        <span class="year-label">2024</span>
                         <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
+                            <div class="item-info__top">
+                                <span class="px-badge px-badge--tile" data-px="flask" aria-hidden="true"></span>
+                                <span class="year-label">2024</span>
+                            </div>
                             <strong>Research Position</strong>
                             <span>INTIA &amp; i3Lab</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact active">
-                        <span class="year-label">2024</span>
                         <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
+                            <div class="item-info__top">
+                                <span class="px-badge px-badge--tile" data-px="gradcap" aria-hidden="true"></span>
+                                <span class="year-label year-label--now"><i class="live-dot" aria-hidden="true"></i>2024 — NOW</span>
+                            </div>
                             <strong>PhD Student</strong>
                             <span>INTIA, University of Extremadura</span>
                         </div>
@@ -206,7 +230,7 @@
 
         <section id="research" class="section section-alt" aria-labelledby="research-heading">
             <div class="container">
-                <h2 class="section-title" id="research-heading" data-i18n="interests.title">Research</h2>
+                <h2 class="section-title" id="research-heading"><span class="px-badge" data-px="flask" aria-hidden="true"></span><span data-i18n="interests.title">Research</span></h2>
                 <div class="dual-grid">
                     <div class="info-card">
                         <h3 class="card-title" data-i18n="education.title">Education</h3>
@@ -257,7 +281,7 @@
 
         <section id="projects" class="section" aria-labelledby="projects-heading">
             <div class="container">
-                <h2 class="section-title" id="projects-heading" data-i18n="projects.title">Projects</h2>
+                <h2 class="section-title" id="projects-heading"><span class="px-badge" data-px="rocket" aria-hidden="true"></span><span data-i18n="projects.title">Projects</span></h2>
                 <div class="project-grid">
                     <a href="https://i3lab.unex.es/project/musicgenia/" target="_blank" rel="noreferrer" class="project-card">
                         <h3 class="project-title">MusicGenia</h3>
@@ -274,7 +298,7 @@
         <section id="repositories" class="section section-alt" aria-labelledby="repos-heading">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title" id="repos-heading" data-i18n="repositories.title">Open Source &amp; Tools</h2>
+                    <h2 class="section-title" id="repos-heading"><span class="px-badge" data-px="chip" aria-hidden="true"></span><span data-i18n="repositories.title">Open Source &amp; Tools</span></h2>
                     <p class="section-subtitle" data-i18n="repositories.subtitle">Libraries, benchmarking suites, and MCP servers built for AI &amp; software engineering research.</p>
                 </div>
                 <div class="repo-grid" id="tools-showcase">
@@ -381,22 +405,22 @@
             <div class="container">
                 <div class="arcade-hall__header">
                     <div>
-                        <h2 class="section-title" id="arena-heading"><span data-lang="en">Arcade</span><span data-lang="es" lang="es">Salón arcade</span></h2>
-                        <p class="arcade-intro"><span data-lang="en">Six machines about agents and vulnerabilities, and a stand where tokens become prizes for mini Emi.</span><span data-lang="es" lang="es">Seis máquinas sobre agentes y vulnerabilidades, y un puesto donde las fichas se convierten en premios para mini Emi.</span></p>
+                        <h2 class="section-title" id="arena-heading"><span class="px-badge" data-px="gamepad" aria-hidden="true"></span><span data-lang="en">Arcade</span><span data-lang="es" lang="es">Salón arcade</span></h2>
+                        <p class="arcade-intro"><span data-lang="en">Three classic machines — Pac-Man, Tetris and Neon Pinball — plus a prize stand for mini Emi.</span><span data-lang="es" lang="es">Tres máquinas clásicas — Pac-Man, Tetris y Neon Pinball — y un puesto de premios para mini Emi.</span></p>
                         <a class="btn-primary" href="/arcade/"><span data-lang="en">Enter the arcade</span><span data-lang="es" lang="es">Entrar en el salón</span></a>
                     </div>
                     <ul class="arcade-door">
-                        <li><a class="cabinet" style="--cabinet: #1d63ed" href="/arcade/#patchman">
-                            <canvas class="cabinet__art" data-sign="Patch-Man" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">Patch-Man</strong>
+                        <li><a class="cabinet" style="--cabinet: #3b82f6" href="/arcade/#pacman">
+                            <canvas class="cabinet__art" data-sign="Pac-Man" width="48" height="72" aria-hidden="true"></canvas>
+                            <strong class="cabinet__name">Pac-Man</strong>
                         </a></li>
-                        <li><a class="cabinet" style="--cabinet: #8c2f45" href="/arcade/#yolo">
-                            <canvas class="cabinet__art" data-sign="YOLO Deploy" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">YOLO Deploy</strong>
+                        <li><a class="cabinet" style="--cabinet: #8b5cf6" href="/arcade/#tetris">
+                            <canvas class="cabinet__art" data-sign="Tetris" width="48" height="72" aria-hidden="true"></canvas>
+                            <strong class="cabinet__name">Tetris</strong>
                         </a></li>
-                        <li><a class="cabinet" style="--cabinet: #0b7f8f" href="/arcade/#sqli">
-                            <canvas class="cabinet__art" data-sign="SQL Heist" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">SQL Heist</strong>
+                        <li><a class="cabinet" style="--cabinet: #06b6d4" href="/arcade/#pinball">
+                            <canvas class="cabinet__art" data-sign="Neon Pinball" width="48" height="72" aria-hidden="true"></canvas>
+                            <strong class="cabinet__name">Neon Pinball</strong>
                         </a></li>
                     </ul>
                 </div>
@@ -405,7 +429,7 @@
 
         <section id="publications" class="section section-alt" aria-labelledby="pub-heading">
             <div class="container">
-                <h2 class="section-title" id="pub-heading" data-i18n="publications.title">Publications</h2>
+                <h2 class="section-title" id="pub-heading"><span class="px-badge" data-px="scroll" aria-hidden="true"></span><span data-i18n="publications.title">Publications</span></h2>
                 <ul class="publications-list">
                     <li><a href="https://biblioteca.sistedes.es/entities/art%C3%ADculo/bcfadec8-8dd4-47b1-9c3e-a303e89bc4e2" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2026</div>
@@ -478,6 +502,7 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
+    <script src="/personal/pixel-sprites.js" defer></script>
     <script type="module" src="/personal/mascot.js"></script>
     <script type="module">
         import { startCabinets } from '/personal/cabinets.js';
