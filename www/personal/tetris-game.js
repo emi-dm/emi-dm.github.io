@@ -1,7 +1,7 @@
 /**
- * Spec Tetris — Arcade Mini-Game with Score-Triggered Easter Eggs
- * Classic 10x20 retro tetrominoes, ghost piece, next preview, hard drop,
- * and hidden AI/CWE/hacker Easter eggs unlocked by score milestones.
+ * Classic Tetris — Arcade Mini-Game
+ * 10x20 retro tetrominoes, ghost piece, next preview, hard drop,
+ * particle effects, and score milestones.
  */
 (function () {
     const canvas = document.getElementById('tetris-canvas');
@@ -15,7 +15,7 @@
     const scoreEl = document.getElementById('tetris-score');
     const bestEl = document.getElementById('tetris-best');
     const linesEl = document.getElementById('tetris-lines');
-    const eggsEl = document.getElementById('tetris-eggs');
+    const levelEl = document.getElementById('tetris-level');
     const toastEl = document.getElementById('tetris-egg-toast');
     const cabinetEl = document.getElementById('tetris-cabinet');
 
@@ -27,76 +27,40 @@
     const COLS = 10;
     const ROWS = 20;
 
-    // Retro neon-blueprint tetrominoes
     const SHAPES = [
-        { id: 'I', color: '#2dd4bf', hi: '#99f6e4', matrix: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]] },
+        { id: 'I', color: '#22d3ee', hi: '#a5f3fc', matrix: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]] },
         { id: 'O', color: '#facc15', hi: '#fef08a', matrix: [[1, 1], [1, 1]] },
-        { id: 'T', color: '#a855f7', hi: '#d8b4fe', matrix: [[0, 1, 0], [1, 1, 1], [0, 0, 0]] },
-        { id: 'S', color: '#10b981', hi: '#6ee7b7', matrix: [[0, 1, 1], [1, 1, 0], [0, 0, 0]] },
-        { id: 'Z', color: '#ef4444', hi: '#fca5a5', matrix: [[1, 1, 0], [0, 1, 1], [0, 0, 0]] },
-        { id: 'J', color: '#3b82f6', hi: '#93c5fd', matrix: [[1, 0, 0], [1, 1, 1], [0, 0, 0]] },
-        { id: 'L', color: '#f97316', hi: '#fdba74', matrix: [[0, 0, 1], [1, 1, 1], [0, 0, 0]] },
+        { id: 'T', color: '#a855f7', hi: '#e9d5ff', matrix: [[0, 1, 0], [1, 1, 1], [0, 0, 0]] },
+        { id: 'S', color: '#10b981', hi: '#a7f3d0', matrix: [[0, 1, 1], [1, 1, 0], [0, 0, 0]] },
+        { id: 'Z', color: '#f43f5e', hi: '#fda4af', matrix: [[1, 1, 0], [0, 1, 1], [0, 0, 0]] },
+        { id: 'J', color: '#3b82f6', hi: '#bfdbfe', matrix: [[1, 0, 0], [1, 1, 1], [0, 0, 0]] },
+        { id: 'L', color: '#f97316', hi: '#fed7aa', matrix: [[0, 0, 1], [1, 1, 1], [0, 0, 0]] },
     ];
 
-    // Score-triggered Easter Eggs!
-    const EASTER_EGGS = [
-        {
-            id: 'sqli',
-            threshold: 100,
-            en: "🥚 CWE-89 UNLOCKED: '); DROP TABLE blocks;--",
-            es: "🥚 CWE-89 DESBLOQUEADO: '); DROP TABLE blocks;--",
-            effect: 'egg-sqli',
-        },
-        {
-            id: 'notfound',
-            threshold: 300,
-            en: '🥚 404 EASTER EGG: Bug Not Found · Overdrive Glow!',
-            es: '🥚 404 EASTER EGG: Bug Not Found · ¡Brillo Overdrive!',
-            effect: 'egg-overdrive',
-        },
-        {
-            id: 'slm',
-            threshold: 600,
-            en: '🥚 SLM-7B MODE: Small Model, Massive Context!',
-            es: '🥚 MODO SLM-7B: ¡Modelo pequeño, puntuación gigante!',
-            effect: 'egg-slm',
-        },
-        {
-            id: 'spec',
-            threshold: 1000,
-            en: '🏆 SPEC MASTER: Formally Verified 1000+ pts!',
-            es: '🏆 SPEC MASTER: ¡Verificado formalmente con 1000+ pts!',
-            effect: 'egg-gold',
-        },
-        {
-            id: 'leet',
-            threshold: 1337,
-            en: '👑 1337 0-DAY GRANDMASTER: Retro Rainbow Mode!',
-            es: '👑 1337 GRANDMASTER 0-DAY: ¡Modo Arcoíris Retro!',
-            effect: 'egg-leet',
-        },
+    const MILESTONES = [
+        { id: 'm1', threshold: 200, en: '★ NICE STACK · 200+ pts', es: '★ BUEN RITMO · 200+ pts', effect: 'egg-overdrive' },
+        { id: 'm2', threshold: 600, en: '🔥 ON FIRE · 600+ pts!', es: '🔥 EN RACHA · ¡600+ pts!', effect: 'egg-gold' },
+        { id: 'leet', threshold: 1337, en: '👑 1337 GRANDMASTER · Rainbow Glow!', es: '👑 1337 MAESTRO · ¡Brillo Arcoíris!', effect: 'egg-leet' },
     ];
 
     const COPY = {
         en: {
-            readyTitle: 'Spec Tetris',
-            readySub: 'Stack clean specs! Move ← →, rotate ↑, soft drop ↓, hard drop Space. Hit score milestones to unlock hidden Easter eggs.',
+            readyTitle: 'Tetris',
+            readySub: 'Stack blocks and clear lines! Move ← →, rotate ↑, soft drop ↓, hard drop Space.',
             start: 'Play Tetris',
             restart: 'Play Again',
-            overTitle: 'Stack Overflow!',
-            overSub: (score, lines, eggs) => `Score: ${score} · Lines: ${lines} · Eggs: ${eggs}/${EASTER_EGGS.length}`,
-            tetrisClear: '⚡ SDD TETRIS! ZERO DRIFT (+800)',
-            paused: 'Paused',
+            overTitle: 'Game Over',
+            overSub: (score, lines, level) => `Score: ${score} · Lines: ${lines} · Level: ${level}`,
+            tetrisClear: '⚡ TETRIS! (+800)',
         },
         es: {
-            readyTitle: 'Spec Tetris',
-            readySub: '¡Apila especificaciones! Mueve ← →, gira ↑, baja ↓, caída rápida Espacio. Alcanza hitos de puntos para desbloquear Easter eggs.',
+            readyTitle: 'Tetris',
+            readySub: '¡Encaja piezas y completa líneas! Mueve ← →, gira ↑, baja ↓, caída rápida Espacio.',
             start: 'Jugar Tetris',
             restart: 'Jugar de nuevo',
-            overTitle: '¡Stack Overflow!',
-            overSub: (score, lines, eggs) => `Puntos: ${score} · Líneas: ${lines} · Eggs: ${eggs}/${EASTER_EGGS.length}`,
-            tetrisClear: '⚡ ¡TETRIS SDD! CERO DRIFT (+800)',
-            paused: 'Pausado',
+            overTitle: 'Fin de partida',
+            overSub: (score, lines, level) => `Puntos: ${score} · Líneas: ${lines} · Nivel: ${level}`,
+            tetrisClear: '⚡ ¡TETRIS! (+800)',
         },
     };
 
@@ -117,7 +81,7 @@
         width: 340,
         height: 430,
         dpr: 1,
-        unlockedEggs: new Set(),
+        unlocked: new Set(),
         toastTimer: null,
         flashTimer: 0,
         particles: [],
@@ -168,32 +132,31 @@
         if (state.toastTimer) clearTimeout(state.toastTimer);
         state.toastTimer = setTimeout(() => {
             toastEl.classList.remove('is-visible');
-        }, 3200);
+        }, 2800);
     }
 
-    function checkEasterEggs() {
+    function checkMilestones() {
         const lang = getLang();
-        for (const egg of EASTER_EGGS) {
-            if (state.score >= egg.threshold && !state.unlockedEggs.has(egg.id)) {
-                state.unlockedEggs.add(egg.id);
-                showToast(egg[lang]);
-                state.flashTimer = 0.45;
-                if (cabinetEl) cabinetEl.classList.add(egg.effect);
+        for (const m of MILESTONES) {
+            if (state.score >= m.threshold && !state.unlocked.has(m.id)) {
+                state.unlocked.add(m.id);
+                showToast(m[lang]);
+                state.flashTimer = 0.4;
+                if (cabinetEl) cabinetEl.classList.add(m.effect);
                 spawnCelebration();
-                if (egg.id === 'leet') window.Arcade.egg('leet');
+                if (m.id === 'leet') window.Arcade.egg('leet');
             }
         }
-        if (eggsEl) eggsEl.textContent = `${state.unlockedEggs.size}/${EASTER_EGGS.length}`;
     }
 
     function spawnCelebration() {
-        const colors = ['#2dd4bf', '#60a5fa', '#facc15', '#a855f7', '#fb7185'];
-        for (let i = 0; i < 22; i++) {
+        const colors = ['#22d3ee', '#60a5fa', '#facc15', '#a855f7', '#fb7185'];
+        for (let i = 0; i < 24; i++) {
             state.particles.push({
                 x: state.width * 0.5 + (Math.random() - 0.5) * 140,
                 y: state.height * 0.35 + (Math.random() - 0.5) * 60,
-                vx: (Math.random() - 0.5) * 180,
-                vy: -60 - Math.random() * 110,
+                vx: (Math.random() - 0.5) * 190,
+                vy: -60 - Math.random() * 115,
                 life: 0.7 + Math.random() * 0.4,
                 maxLife: 1.1,
                 size: 3 + Math.random() * 2.5,
@@ -208,7 +171,7 @@
             state.best = state.score;
             localStorage.setItem('retro_tetris_best', String(state.best));
         }
-        checkEasterEggs();
+        checkMilestones();
         updateHud();
     }
 
@@ -216,7 +179,7 @@
         if (scoreEl) scoreEl.textContent = String(state.score);
         if (bestEl) bestEl.textContent = String(state.best);
         if (linesEl) linesEl.textContent = String(state.lines);
-        if (eggsEl) eggsEl.textContent = `${state.unlockedEggs.size}/${EASTER_EGGS.length}`;
+        if (levelEl) levelEl.textContent = String(state.level);
     }
 
     function mergePiece() {
@@ -232,11 +195,9 @@
             }
         }
 
-        // Clear full lines
         let cleared = 0;
         for (let r = ROWS - 1; r >= 0; r--) {
             if (state.board[r].every((cell) => cell !== null)) {
-                // The rows above have already moved down once for each line
                 if (!still.matches) state.beams.push({ row: r - cleared, at: performance.now(), length: 380 });
                 state.board.splice(r, 1);
                 state.board.unshift(Array(COLS).fill(null));
@@ -260,11 +221,9 @@
             addScore(10);
         }
 
-        // Spawn next
         state.current = state.next || randomPiece();
         state.next = randomPiece();
         if (collides(state.current) && window.Arcade.absorb()) {
-            // The shield clears the upper half of the board
             for (let r = 0; r < ROWS / 2; r++) state.board[r] = Array(COLS).fill(null);
         }
         if (collides(state.current)) {
@@ -274,9 +233,7 @@
 
     function move(dx) {
         if (!state.running || !state.current) return;
-        if (!collides(state.current, dx, 0)) {
-            state.current.x += dx;
-        }
+        if (!collides(state.current, dx, 0)) state.current.x += dx;
     }
 
     function softDrop() {
@@ -307,7 +264,6 @@
     function rotate() {
         if (!state.running || !state.current) return;
         const rotated = rotateMatrix(state.current.matrix);
-        // Basic wall-kick offsets
         for (const kick of [0, -1, 1, -2, 2]) {
             if (!collides(state.current, kick, 0, rotated)) {
                 state.current.matrix = rotated;
@@ -331,12 +287,9 @@
         state.flashTimer = 0;
         state.particles = [];
         state.beams = [];
-        state.unlockedEggs.clear();
+        state.unlocked.clear();
 
-        if (cabinetEl) {
-            EASTER_EGGS.forEach((e) => cabinetEl.classList.remove(e.effect));
-        }
-
+        if (cabinetEl) MILESTONES.forEach((m) => cabinetEl.classList.remove(m.effect));
         if (overlay) overlay.hidden = true;
         canvas.focus({ preventScroll: true });
         updateHud();
@@ -348,7 +301,7 @@
         state.running = false;
         const t = COPY[getLang()];
         if (overlayTitle) overlayTitle.textContent = t.overTitle;
-        if (overlaySub) overlaySub.textContent = t.overSub(state.score, state.lines, state.unlockedEggs.size);
+        if (overlaySub) overlaySub.textContent = t.overSub(state.score, state.lines, state.level);
         if (startBtn) startBtn.textContent = t.restart;
         if (overlay) overlay.hidden = false;
         updateHud();
@@ -366,7 +319,6 @@
         if (!state.running) drawFrame();
     }
 
-    // A block of polished resin: four bevels, a lighter face and a reflection
     function drawBlock(x, y, size, color, hi, alpha = 1) {
         const edge = Math.max(2, size * 0.16);
         const [l, t, r, b] = [x + 0.5, y + 0.5, x + size - 0.5, y + size - 0.5];
@@ -382,14 +334,13 @@
         };
         side('rgba(255, 255, 255, 0.55)', [l, t], [r, t], [r - edge, t + edge], [l + edge, t + edge]);
         side('rgba(255, 255, 255, 0.22)', [l, t], [l + edge, t + edge], [l + edge, b - edge], [l, b]);
-        side('rgba(0, 8, 30, 0.22)', [r, t], [r, b], [r - edge, b - edge], [r - edge, t + edge]);
-        side('rgba(0, 8, 30, 0.42)', [l, b], [l + edge, b - edge], [r - edge, b - edge], [r, b]);
-        ctx.globalAlpha = alpha * 0.5;
+        side('rgba(0, 8, 24, 0.24)', [r, t], [r, b], [r - edge, b - edge], [r - edge, t + edge]);
+        side('rgba(0, 8, 24, 0.45)', [l, b], [l + edge, b - edge], [r - edge, b - edge], [r, b]);
+        ctx.globalAlpha = alpha * 0.45;
         side(hi, [l + edge, t + edge], [r - edge, t + edge], [l + edge, b - edge]);
         ctx.restore();
     }
 
-    // From the window of the game to the page, for the effects over the glass
     const locate = ({ x, y }) => {
         const rect = canvas.getBoundingClientRect();
         return { x: rect.left + (x * rect.width) / state.width, y: rect.top + (y * rect.height) / state.height };
@@ -399,14 +350,12 @@
         const w = state.width;
         const h = state.height;
 
-        // Deep retro cabinet background
         const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, '#040814');
-        bg.addColorStop(1, '#0b1830');
+        bg.addColorStop(0, '#07090f');
+        bg.addColorStop(1, '#0d111a');
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Compute centered 10x20 board geometry leaving room for top HUD and Next box
         const topBarH = 28;
         const pad = 12;
         const availH = h - topBarH - pad * 2;
@@ -417,11 +366,10 @@
         const boardX = Math.max(pad, Math.floor((w - 82 - boardW) / 2));
         const boardY = topBarH + Math.floor((h - topBarH - boardH) / 2);
 
-        // Board frame & grid
-        ctx.fillStyle = 'rgba(8, 16, 34, 0.92)';
+        ctx.fillStyle = '#090c14';
         ctx.fillRect(boardX, boardY, boardW, boardH);
 
-        ctx.strokeStyle = 'rgba(96, 165, 250, 0.1)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
         ctx.lineWidth = 1;
         for (let c = 1; c < COLS; c++) {
             ctx.beginPath();
@@ -436,62 +384,38 @@
             ctx.stroke();
         }
 
-        // Border glow (turns gold/rainbow with Easter eggs!)
-        ctx.strokeStyle = state.unlockedEggs.has('leet')
+        ctx.strokeStyle = state.unlocked.has('leet')
             ? '#facc15'
-            : state.unlockedEggs.has('notfound')
-              ? '#2dd4bf'
-              : 'rgba(96, 165, 250, 0.42)';
-        ctx.lineWidth = 1.8;
+            : state.unlocked.has('m2')
+              ? '#a855f7'
+              : 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(boardX - 1, boardY - 1, boardW + 2, boardH + 2);
 
-        // Locked cells
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
                 const cellData = state.board[r]?.[c];
-                if (cellData) {
-                    drawBlock(boardX + c * cell, boardY + r * cell, cell, cellData.color, cellData.hi);
-                }
+                if (cellData) drawBlock(boardX + c * cell, boardY + r * cell, cell, cellData.color, cellData.hi);
             }
         }
 
-        // Ghost piece & active piece
         if (state.current) {
             let ghostY = state.current.y;
-            while (!collides(state.current, 0, ghostY - state.current.y + 1)) {
-                ghostY++;
-            }
+            while (!collides(state.current, 0, ghostY - state.current.y + 1)) ghostY++;
             const m = state.current.matrix;
             for (let r = 0; r < m.length; r++) {
                 for (let c = 0; c < m[r].length; c++) {
                     if (!m[r][c]) continue;
-                    // Ghost
                     if (ghostY + r >= 0) {
-                        drawBlock(
-                            boardX + (state.current.x + c) * cell,
-                            boardY + (ghostY + r) * cell,
-                            cell,
-                            state.current.color,
-                            state.current.hi,
-                            0.2,
-                        );
+                        drawBlock(boardX + (state.current.x + c) * cell, boardY + (ghostY + r) * cell, cell, state.current.color, state.current.hi, 0.18);
                     }
-                    // Current
                     if (state.current.y + r >= 0) {
-                        drawBlock(
-                            boardX + (state.current.x + c) * cell,
-                            boardY + (state.current.y + r) * cell,
-                            cell,
-                            state.current.color,
-                            state.current.hi,
-                            1,
-                        );
+                        drawBlock(boardX + (state.current.x + c) * cell, boardY + (state.current.y + r) * cell, cell, state.current.color, state.current.hi, 1);
                     }
                 }
             }
         }
 
-        // Hard drop: a column of light that fades. Full lines: a flash that opens from the center.
         state.beams = state.beams.filter((beam) => {
             const age = (performance.now() - beam.at) / beam.length;
             if (age >= 1) return false;
@@ -500,7 +424,7 @@
             if (beam.row === undefined) {
                 const light = ctx.createLinearGradient(0, boardY + beam.top * cell, 0, boardY + beam.bottom * cell);
                 light.addColorStop(0, 'rgba(160, 200, 255, 0)');
-                light.addColorStop(1, `rgba(190, 220, 255, ${0.42 * (1 - age)})`);
+                light.addColorStop(1, `rgba(190, 220, 255, ${0.4 * (1 - age)})`);
                 ctx.fillStyle = light;
                 beam.columns.forEach((c) => ctx.fillRect(boardX + c * cell, boardY + beam.top * cell, cell, (beam.bottom - beam.top) * cell));
             } else {
@@ -521,18 +445,18 @@
             window.Arcade.locate = locate;
         }
 
-        // Side panel: NEXT piece + EGGS unlocked
+        // Side panel: NEXT piece & Level
         const sideX = boardX + boardW + 12;
         const sideW = Math.min(72, w - sideX - 8);
         if (sideW >= 48) {
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.fillStyle = '#111520';
             ctx.fillRect(sideX, boardY, sideW, 74);
-            ctx.strokeStyle = 'rgba(96, 165, 250, 0.28)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
             ctx.lineWidth = 1;
             ctx.strokeRect(sideX, boardY, sideW, 74);
 
             ctx.fillStyle = '#94a3b8';
-            ctx.font = '700 9px "IBM Plex Mono", monospace';
+            ctx.font = '700 9px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText('NEXT', sideX + sideW / 2, boardY + 13);
 
@@ -543,39 +467,33 @@
                 const oy = boardY + 24 + (40 - nm.length * pSize) / 2;
                 for (let r = 0; r < nm.length; r++) {
                     for (let c = 0; c < nm[r].length; c++) {
-                        if (nm[r][c]) {
-                            drawBlock(ox + c * pSize, oy + r * pSize, pSize, state.next.color, state.next.hi);
-                        }
+                        if (nm[r][c]) drawBlock(ox + c * pSize, oy + r * pSize, pSize, state.next.color, state.next.hi);
                     }
                 }
             }
 
-            // Easter Egg milestone mini-tracker
-            const eggY = boardY + 86;
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-            ctx.fillRect(sideX, eggY, sideW, 114);
-            ctx.strokeStyle = 'rgba(45, 212, 191, 0.25)';
-            ctx.strokeRect(sideX, eggY, sideW, 114);
+            const statY = boardY + 86;
+            ctx.fillStyle = '#111520';
+            ctx.fillRect(sideX, statY, sideW, 66);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.strokeRect(sideX, statY, sideW, 66);
 
-            ctx.fillStyle = '#5eead4';
-            ctx.font = '700 8.5px "IBM Plex Mono", monospace';
-            ctx.fillText('EGGS', sideX + sideW / 2, eggY + 14);
-
-            EASTER_EGGS.forEach((egg, idx) => {
-                const unlocked = state.unlockedEggs.has(egg.id);
-                ctx.fillStyle = unlocked ? '#facc15' : '#475569';
-                ctx.font = '600 8.5px "IBM Plex Mono", monospace';
-                ctx.fillText(unlocked ? `★ ${egg.threshold}` : `· ${egg.threshold}`, sideX + sideW / 2, eggY + 32 + idx * 17);
-            });
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.fillText('LINES', sideX + sideW / 2, statY + 16);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '700 13px "JetBrains Mono", monospace';
+            ctx.fillText(String(state.lines), sideX + sideW / 2, statY + 34);
+            ctx.fillStyle = '#60a5fa';
+            ctx.font = '600 8.5px "JetBrains Mono", monospace';
+            ctx.fillText(`LVL ${state.level}`, sideX + sideW / 2, statY + 53);
         }
 
-        // Flash effect on Easter egg / Tetris
         if (state.flashTimer > 0) {
-            ctx.fillStyle = `rgba(45, 212, 191, ${state.flashTimer * 0.28})`;
+            ctx.fillStyle = `rgba(96, 165, 250, ${state.flashTimer * 0.25})`;
             ctx.fillRect(0, topBarH, w, h - topBarH);
         }
 
-        // Particles
         for (const pt of state.particles) {
             ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
             ctx.fillStyle = pt.color;
@@ -583,31 +501,25 @@
         }
         ctx.globalAlpha = 1;
 
-        // Subtle CRT scanlines
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-        for (let sy = 0; sy < h; sy += 4) {
-            ctx.fillRect(0, sy, w, 1);
-        }
-
-        // Top Arcade Score Bar
-        ctx.fillStyle = 'rgba(4, 8, 20, 0.78)';
+        // Top Bar
+        ctx.fillStyle = 'rgba(7, 9, 15, 0.88)';
         ctx.fillRect(0, 0, w, topBarH);
-        ctx.strokeStyle = 'rgba(96, 165, 250, 0.22)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
         ctx.beginPath();
         ctx.moveTo(0, topBarH + 0.5);
         ctx.lineTo(w, topBarH + 0.5);
         ctx.stroke();
 
-        ctx.font = '700 11px "IBM Plex Mono", monospace';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#94a3b8';
         ctx.fillText('SCORE', 12, 14);
-        ctx.fillStyle = '#5eead4';
+        ctx.fillStyle = '#38bdf8';
         ctx.fillText(String(state.score).padStart(6, '0'), 56, 14);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#93c5fd';
+        ctx.fillStyle = '#94a3b8';
         ctx.fillText(`LVL ${String(state.level).padStart(2, '0')}`, w - 12, 14);
     }
 
@@ -630,7 +542,6 @@
         }
     }
 
-    // Clanky tries every place for the piece and keeps the one that leaves the flattest board without holes
     let plan = null;
     let patience = 0;
 
@@ -698,10 +609,8 @@
         if (state.running) requestAnimationFrame(loop);
     }
 
-    // Keyboard controls (active only when Tetris is focused/running)
     window.addEventListener('keydown', (e) => {
         if (!state.running || !state.active) return;
-        // Leave Space and arrows to the focused control, or the page cannot be used mid-game
         if (e.target instanceof Element && e.target.closest('a, button, input, textarea, [tabindex="0"]')) return;
 
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
@@ -722,7 +631,6 @@
         }
     });
 
-    // Coordinate focus with Agent Invaders so keyboard never conflicts
     window.addEventListener('arcade:focus', (e) => {
         if (e.detail === 'tetris') {
             resize();

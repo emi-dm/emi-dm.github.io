@@ -1,4 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Emilio Delgado">
-  <rect width="64" height="64" rx="15" fill="#1d63ed"/>
-  <path d="M18 19h28M18 32h18M18 45h28" stroke="#fff" stroke-width="8"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1c1e24"/>
+      <stop offset="100%" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="8" y1="2" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="62%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#bg)" stroke="url(#rim)" stroke-width="1.5"/>
+  <!-- Continuous rounded signature-stroke E -->
+  <path
+    d="M44.5 18.5C38 13.2 23 14.5 21.5 23.8C20.4 30.2 27.2 33.4 36.2 31.8C39.2 31.2 39.2 28.8 35.4 29.2C25.2 30.2 17.6 36.2 19.2 43.8C20.7 50.8 34.5 52.2 46.5 44.2"
+    fill="none"
+    stroke="url(#ink)"
+    stroke-width="5.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

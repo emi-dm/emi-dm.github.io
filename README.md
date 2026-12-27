@@ -26,22 +26,24 @@ He also wears the prizes from the arcade.
 
 ## Arcade
 
-`www/arcade/index.html` is a hall with six machines and a prize stand. `/arcade/` shows the hall and `/arcade/#sqli` opens that machine.
+`www/arcade/index.html` is a hall with three classic machines and a prize stand. `/arcade/` shows the hall and `/arcade/#pinball` opens that machine.
 
 - `cabinets.js` draws the cabinets in pixel art, with a demo of each game (`DEMOS`).
-- `arcade-games.js` contains Patch-Man, Proxy Inspector and YOLO Deploy. `harness-game.js`, `tetris-game.js` and `sqli-game.js` are the other three.
-- In SQL Heist the player writes real injections. `tiny-sql.js` runs them on tables in memory, and a level checks the result, not the text. To add a level, add an entry to `LEVELS` (`sqli-game.js`).
+- `arcade-games.js` contains Pac-Man. `tetris-game.js` and `pinball-game.js` are the other two machines.
 - Each game sends an `arcade:over` event with its score. `arcade.js` turns it into tokens and runs the stand; rates and prices are at the top of the file.
-- `boost-effects.js` draws the boosts: `Arcade.aura` around the character of each game, and a layer of light over the screen. A game sets `Arcade.locate` in every frame so that the layer knows where the character is.
+- `boost-effects.js` draws the boosts: `Arcade.aura` around the character/ball of each game, and a layer of light over the screen. A game sets `Arcade.locate` in every frame so that the layer knows where the character is.
 - `boosts.js` holds the state that all games share: active boosts and whether Clanky is playing. Prices and Clanky's spending are in `arcade.js`; how he plays is in the `pilot` or `autopilot` function of each game.
 - Secrets are listed in `EGGS` (`arcade.js`). A game unlocks one with `Arcade.egg(id)`.
 - What Clanky says is in `clanky.js`. He only speaks when something happens in the game. A game reports it with `Arcade.moment(name)`, which also plays the sound of that name (`sound.js`).
-- `/arcade/#sqli=150` opens SQL Heist with a challenge of 150 points.
+- `/arcade/#pinball=1500` opens Neon Pinball with a challenge of 1500 points.
 - People get tokens during the game, one for every `RATE` points (`arcade.js`), plus the extras in `BONUS`. `sound.js` holds the music and the effects.
-- `RATE` sets the points for each token. Measure the points per minute before changing it, so that all machines pay about the same.
 - A new prize needs an entry in `PRIZES` (`arcade.js`) and an icon and a way to wear it in `pixel-art.js` (`WORN`, `HELD`, `BACK` or `SHIRTS` for Emi, `CLANKY_WEAR` for Clanky), all with the same id.
 
 Tokens, prizes and records are stored in `localStorage`, only in the visitor's browser.
+
+## Styles
+
+`www/personal/style.css` imports modular stylesheets under `www/personal/css/` (`tokens.css`, `base.css`, `layout.css`, `home.css`, `blog.css`, `figures.css`, and `arcade.css`).
 
 ## Logo
 

@@ -6,7 +6,6 @@ const WIDTH = 72;
 const HEIGHT = 108;
 const SCREEN = { x: 10, y: 28, w: 52, h: 40 };
 
-// Capital letters, 5 × 5 pixels: each row is a number whose bits are the pixels
 const FONT = {
     A: [14, 17, 31, 17, 17], B: [30, 17, 30, 17, 30], C: [15, 16, 16, 16, 15], D: [30, 17, 17, 17, 30], E: [31, 16, 30, 16, 31],
     F: [31, 16, 30, 16, 16], G: [15, 16, 19, 17, 15], H: [17, 17, 31, 17, 17], I: [31, 4, 4, 4, 31], J: [1, 1, 1, 17, 14],
@@ -26,7 +25,6 @@ function write(ctx, text, center, y, color) {
     });
 }
 
-// Light bulbs around a sign; one in three is off and the gap runs along the edge
 function bulbs(ctx, x, y, w, h, time) {
     const spots = [];
     for (let i = 0; i <= w - 2; i += 4) spots.push([x + i, y]);
@@ -38,53 +36,37 @@ function bulbs(ctx, x, y, w, h, time) {
 }
 
 /* Demos --------------------------------------------------------------------- */
-// Each one draws on its screen, 52 × 40, and depends only on the time
-const BUG = [
-    ['..X...X..', '...XXX...', '.XXXXXXX.', 'XXWKXWKXX', '.XXXXXXX.', 'XXXXXXXXX', '.X.X.X.X.'],
-    ['.X.....X.', '...XXX...', 'XXXXXXXXX', '.XWKXWKX.', 'XXXXXXXXX', '.XXXXXXX.', 'X..X.X..X'],
+const GHOST = [
+    ['..XXXXX..', '.XXXXXXX.', 'XXWKXWKXX', 'XXXXXXXXX', 'XXXXXXXXX', 'X.XX.XX.X'],
+    ['..XXXXX..', '.XXXXXXX.', 'XWKXWKXXX', 'XXXXXXXXX', 'XXXXXXXXX', 'XX.XXX.XX'],
 ];
-const AGENT = [
+const PAC = [
     ['..YYYY..', '.YYYYYY.', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', 'YYYYYYYY', '.YYYYYY.', '..YYYY..'],
     ['..YYYY..', '.YYYYYY.', 'YYYYYY..', 'YYYY....', 'YYYY....', 'YYYYYY..', '.YYYYYY.', '..YYYY..'],
 ];
 const flip = (rows) => rows.map((row) => [...row].reverse().join(''));
 const tint = (rows, letter) => rows.map((row) => row.replaceAll('X', letter));
-const wave = (value, size) => Math.abs((value % (size * 2)) - size);
 
 const DEMOS = {
-    patchman(ctx, time) {
+    pacman(ctx, time) {
         rect(ctx, 'L', 0, 7, 52, 2);
         rect(ctx, 'L', 0, 31, 52, 2);
         const frame = Math.floor(time * 6) % 2;
-        // First the bugs chase the agent; then he comes back with the patch
         const x = Math.floor(time * 20) % 200;
         const back = x >= 100;
         const at = back ? 160 - x : x - 16;
         for (let i = 2; i < 52; i += 6) if (back || i > at + 6) rect(ctx, 'Y', i, 19, 2, 2);
-        stamp(ctx, back ? flip(AGENT[frame]) : AGENT[frame], at, 16);
-        ['R', 'P', 'V'].forEach((color, i) => {
+        stamp(ctx, back ? flip(PAC[frame]) : PAC[frame], at, 16);
+        ['R', 'P', 'C'].forEach((color, i) => {
             const place = back ? at - 16 - i * 12 : at - 14 - i * 12;
-            stamp(ctx, tint(BUG[frame], back ? 'L' : color), place, 17);
+            stamp(ctx, tint(GHOST[frame], back ? 'L' : color), place, 17);
         });
-    },
-    invaders(ctx, time) {
-        const frame = Math.floor(time * 2) % 2;
-        const shift = Math.round(wave(Math.floor(time * 3), 8));
-        ['R', 'O', 'V'].forEach((color, row) => [0, 1, 2].forEach((col) => {
-            if ((Math.floor(time / 1.4) + row * 2 + col) % 9 === 0) return;
-            stamp(ctx, tint(BUG[frame], color).slice(1), 3 + shift + col * 13, 2 + row * 8);
-        }));
-        const x = 6 + Math.round(wave(time * 14, 34));
-        rect(ctx, 'C', x, 36, 9, 3);
-        rect(ctx, 'C', x + 3, 34, 3, 2);
-        rect(ctx, 'W', 6 + Math.round(wave(Math.floor(time * 1.4) * 10, 34)) + 4, 33 - Math.floor((time * 40) % 32), 1, 4);
     },
     tetris(ctx, time) {
         const cell = (color, x, y) => {
             rect(ctx, color, x * 4 + 6, y * 4, 4, 4);
             rect(ctx, 'rgb(0 0 0 / 0.35)', x * 4 + 6, y * 4 + 3, 4, 1);
         };
-        // The bar drops into the gap and the four full lines flash
         const t = time % 5;
         const drop = Math.min(6, Math.floor(t * 2.4));
         const clear = t > 3.2;
@@ -94,62 +76,38 @@ const DEMOS = {
             }));
             [0, 1, 2, 3].forEach((i) => cell('C', 4, drop + i));
         } else if (Math.floor(t * 8) % 2 && t < 4.3) rect(ctx, 'W', 6, 24, 40, 16);
-        else if (t >= 4.3) write(ctx, 'SPEC OK', 26, 17, 'G');
+        else if (t >= 4.3) write(ctx, 'TETRIS', 26, 17, 'C');
     },
-    sqli(ctx, time) {
-        const t = time % 5;
-        const inside = t > 3;
-        // A login: the text is typed, and its last two dashes hide the password
-        rect(ctx, 'L', 3, 4, 26, 32);
-        rect(ctx, 'W', 5, 8, 22, 7);
-        rect(ctx, t > 2.2 ? 'd' : 'W', 5, 19, 22, 7);
-        const typed = Math.min(6, Math.floor(t * 3));
-        for (let i = 0; i < typed; i += 1) rect(ctx, i < 3 ? 'K' : 'R', 7 + i * 3, i === 3 ? 9 : 11, i === 3 ? 1 : 2, i === 3 ? 3 : 1);
-        if (t <= 2.2) [0, 1, 2, 3].forEach((i) => rect(ctx, 'K', 7 + i * 4, 22, 2, 2));
-        rect(ctx, inside ? 'G' : 'Y', 5, 29, 22, 4);
-        // The database, which opens
-        [0, 1, 2].forEach((i) => {
-            rect(ctx, inside ? 'G' : 'c', 34, 9 + i * 9, 15, 7);
-            rect(ctx, 'W', 36, 11 + i * 9, inside && Math.floor(time * 8 + i) % 2 ? 11 : 2, 1);
+    pinball(ctx, time) {
+        // Neon rails
+        rect(ctx, 'd', 4, 2, 2, 36);
+        rect(ctx, 'd', 46, 2, 2, 36);
+        rect(ctx, 'd', 6, 2, 40, 2);
+        // Three pulsing neon bumpers
+        const hit = Math.floor(time * 4) % 3;
+        const bumpers = [[16, 11, 'C'], [34, 11, 'P'], [25, 20, 'V']];
+        bumpers.forEach(([bx, by, col], i) => {
+            rect(ctx, hit === i ? 'W' : col, bx - 2, by - 2, 5, 5);
+            rect(ctx, col, bx - 1, by - 3, 3, 7);
+            rect(ctx, col, bx - 3, by - 1, 7, 3);
         });
-        if (inside) [0, 1, 2].forEach((i) => rect(ctx, 'Y', 33 - Math.floor((time * 22 + i * 9) % 28), 12 + i * 9, 3, 2));
-    },
-    yolo(ctx, time) {
-        const t = time % 5;
-        const broken = t > 3;
-        stamp(ctx, ['.OOOOOO.', '.OKOOKO.', 'OOKOOKOO', '.OOOOOO.', '.O.OO.O.'], 2, 30 - (Math.floor(time * 8) % 2));
-        // The pile of code grows, falls on the server and everything burns
-        const sheets = Math.min(28, Math.floor(t * 11));
-        const x = 15 + Math.max(0, Math.min(1, (t - 2.6) * 2.5)) * 14;
-        if (!broken) for (let i = 0; i < sheets; i += 1) rect(ctx, i % 4 ? 'W' : 'G', x + Math.round(Math.sin(time * 4 + i / 5) * (i / 14)), 34 - i, 10, 1);
-        const shake = broken && t < 3.8 ? Math.floor(time * 20) % 2 : 0;
-        rect(ctx, 'k', 34 + shake, 12, 16, 24);
-        [0, 1, 2].forEach((row) => [0, 1, 2].forEach((i) => rect(ctx, broken ? (Math.floor(time * 6) % 2 ? 'R' : 'r') : (Math.floor(time * 4) + row + i) % 4 ? 'G' : 'W', 37 + shake + i * 4, 15 + row * 7, 2, 2)));
-        if (broken) [34, 39, 44].forEach((fx, i) => stamp(ctx, (Math.floor(time * 8) + i) % 2 ? ['..R...', '.RO...', '.ROOR.', 'ROYYOR'] : ['...R..', '..OR..', '.ROOR.', 'ROYYOR'], fx, 8));
-    },
-    proxy(ctx, time) {
-        const t = time % 2.4;
-        const bad = Math.floor(time / 2.4) % 2;
-        // A packet reaches the gate: green goes through, red bounces back
-        rect(ctx, 'd', 26, 4, 4, 9);
-        rect(ctx, 'd', 26, 27, 4, 9);
-        const open = !bad && t > 0.9 && t < 2;
-        rect(ctx, open ? 'G' : 'R', 27, open ? 6 : 13, 2, open ? 4 : 14);
-        const x = bad ? (t < 1 ? t * 16 : 16 - (t - 1) * 18) : t * 24 - 4;
-        rect(ctx, bad ? 'R' : 'G', Math.round(x), 16, 9, 8);
-        rect(ctx, 'W', Math.round(x) + 2, 18, 5, 1);
-        rect(ctx, 'W', Math.round(x) + 2, 21, 3, 1);
-        if (t > 1) {
-            if (bad) stamp(ctx, ['R...R', '.R.R.', '..R..', '.R.R.', 'R...R'], 38, 17);
-            else stamp(ctx, ['......G', '.....G.', 'G...G..', '.G.G...', '..G....'], 40, 5);
-        }
+        // Animated chrome ball bouncing around the table
+        const bx = 25 + Math.round(Math.sin(time * 5.2) * 14);
+        const by = 18 + Math.round(Math.cos(time * 3.7) * 12);
+        rect(ctx, 'C', bx - 1, by, 2, 2);
+        rect(ctx, 'W', bx, by, 2, 2);
+        // Flippers snapping up and down
+        const upL = Math.floor(time * 4) % 4 === 1;
+        const upR = Math.floor(time * 4) % 4 === 3;
+        rect(ctx, 'L', 11, upL ? 32 : 34, 10, 2);
+        rect(ctx, 'L', 31, upR ? 32 : 34, 10, 2);
     },
 };
 
 /* Cabinets ------------------------------------------------------------------- */
 function drawCabinet(ctx, { id, title, color }, time) {
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
-    const dark = 'rgb(0 0 0 / 0.32)';
+    const dark = 'rgb(0 0 0 / 0.34)';
     // Sign
     rect(ctx, color, 3, 0, 66, 24);
     rect(ctx, color, 2, 1, 68, 23);
@@ -161,39 +119,38 @@ function drawCabinet(ctx, { id, title, color }, time) {
     rect(ctx, dark, 4, 24, 3, 80);
     rect(ctx, dark, 65, 24, 3, 80);
     rect(ctx, 'rgb(255 255 255 / 0.25)', 7, 24, 1, 80);
-    rect(ctx, '#0d1322', SCREEN.x - 2, SCREEN.y - 2, SCREEN.w + 4, SCREEN.h + 4);
+    rect(ctx, '#0d111a', SCREEN.x - 2, SCREEN.y - 2, SCREEN.w + 4, SCREEN.h + 4);
     ctx.save();
     ctx.translate(SCREEN.x, SCREEN.y);
     ctx.beginPath();
     ctx.rect(0, 0, SCREEN.w, SCREEN.h);
     ctx.clip();
-    rect(ctx, '#040814', 0, 0, SCREEN.w, SCREEN.h);
-    DEMOS[id](ctx, time);
-    // Scan lines
+    rect(ctx, '#050811', 0, 0, SCREEN.w, SCREEN.h);
+    if (DEMOS[id]) DEMOS[id](ctx, time);
     for (let y = 1; y < SCREEN.h; y += 2) rect(ctx, 'rgb(0 0 0 / 0.16)', 0, y, SCREEN.w, 1);
     ctx.restore();
-    // Control deck, with a joystick that moves by itself
-    rect(ctx, '#3a4a70', 1, 73, 70, 2);
-    rect(ctx, '#1f2a45', 1, 75, 70, 8);
-    rect(ctx, '#0a101f', 1, 83, 70, 2);
+    // Control deck
+    rect(ctx, '#334155', 1, 73, 70, 2);
+    rect(ctx, '#182032', 1, 75, 70, 8);
+    rect(ctx, '#0a0e18', 1, 83, 70, 2);
     const lean = [0, 1, 0, -1][Math.floor(time * 2.5) % 4];
-    rect(ctx, '#0a101f', 14, 79, 8, 2);
+    rect(ctx, '#0a0e18', 14, 79, 8, 2);
     rect(ctx, 'D', 17 + lean, 73, 2, 7);
     rect(ctx, 'R', 16 + lean * 2, 69, 4, 4);
     rect(ctx, '#ff9b91', 16 + lean * 2, 69, 2, 1);
     ['Y', 'G', 'C'].forEach((button, i) => {
         const down = Math.floor(time * 4) % 5 === i ? 1 : 0;
-        rect(ctx, '#0a101f', 37 + i * 9, 80, 6, 2);
+        rect(ctx, '#0a0e18', 37 + i * 9, 80, 6, 2);
         rect(ctx, button, 37 + i * 9, 77 + down, 6, 4 - down);
     });
     // Coin door
     rect(ctx, dark, 4, 85, 64, 3);
-    rect(ctx, '#0d1322', 25, 90, 22, 12);
+    rect(ctx, '#0d111a', 25, 90, 22, 12);
     [30, 40].forEach((x) => {
-        rect(ctx, '#2b3654', x - 2, 92, 6, 8);
+        rect(ctx, '#273046', x - 2, 92, 6, 8);
         rect(ctx, Math.floor(time * 1.5) % 2 ? 'Y' : 'y', x, 93, 2, 5);
     });
-    rect(ctx, '#0a101f', 6, 104, 60, 3);
+    rect(ctx, '#0a0e18', 6, 104, 60, 3);
 }
 
 function drawSign(canvas, time) {
@@ -204,51 +161,7 @@ function drawSign(canvas, time) {
     bulbs(ctx, 0, 0, width, height, time);
 }
 
-/* Room ----------------------------------------------------------------------- */
-// Two tiles that repeat as backgrounds: the brick wall and the carpet
-function paintRoom(page) {
-    const tile = (width, height, draw) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        draw(canvas.getContext('2d'));
-        return `url(${canvas.toDataURL()})`;
-    };
-    page.style.setProperty('--wall', tile(48, 32, (ctx) => {
-        rect(ctx, '#150a31', 0, 0, 48, 32);
-        for (let row = 0; row < 4; row += 1) {
-            for (let col = -1; col < 3; col += 1) {
-                const x = col * 16 + (row % 2) * 8;
-                // The brick cut by the edge has to match on both sides
-                const shade = ((col + 3) % 3 + row * 2) % 5;
-                rect(ctx, ['#24134f', '#201047', '#271657', '#201047', '#22124b'][shade], x, row * 8, 15, 7);
-                rect(ctx, '#2e1b64', x, row * 8, 15, 1);
-            }
-        }
-    }));
-    page.style.setProperty('--carpet', tile(64, 64, (ctx) => {
-        rect(ctx, '#170d36', 0, 0, 64, 64);
-        const shape = (color, rows, x, y) => stamp(ctx, tint(rows, color), x, y, 2);
-        const RING = ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'];
-        const ZIG = ['X...X...', '.X.X.X.X', '..X...X.'];
-        const STAR = ['..X..', '..X..', 'XXXXX', '..X..', '..X..'];
-        const WEDGE = ['X....', 'XX...', 'XXX..', 'XXXX.', 'XXXXX'];
-        ctx.globalAlpha = 0.6;
-        shape('p', RING, 4, 6);
-        shape('c', ZIG, 28, 4);
-        shape('y', WEDGE, 50, 16);
-        shape('v', STAR, 24, 24);
-        shape('c', RING, 44, 40);
-        shape('p', ZIG, 4, 36);
-        shape('y', STAR, 6, 50);
-        shape('v', WEDGE, 28, 50);
-        [[20, 16], [44, 12], [40, 32], [20, 46], [58, 58], [58, 4]].forEach(([x, y]) => rect(ctx, 'D', x, y, 2, 2));
-    }));
-}
-
 export function startCabinets() {
-    // The hall, or the three machines at its door on the home page
-    paintRoom(document.querySelector('.arcade-page, .arcade-hall--teaser'));
     const cabinets = [...document.querySelectorAll('.cabinet')].map((link) => {
         const canvas = link.querySelector('canvas');
         canvas.width = WIDTH;
@@ -271,7 +184,6 @@ export function startCabinets() {
     const visible = new Set();
     let frameId = 0;
     let last = -Infinity;
-    // Every machine starts at a different moment
     const paint = (time) => {
         cabinets.forEach((cabinet, i) => {
             if (visible.has(cabinet.canvas) || time === null) drawCabinet(cabinet.ctx, cabinet, (time ?? 1.6) + i * 1.7);
@@ -282,7 +194,6 @@ export function startCabinets() {
     };
     function loop(now) {
         frameId = 0;
-        // 12 frames a second: enough for pixel art, light for the battery
         if (now - last > 80) {
             last = now;
             paint(now / 1000);
