@@ -64,7 +64,7 @@ La URL resultante será:
 3. Traduce y adapta la segunda versión.
 4. Crea `www/blog/<slug>/index.html` copiando el artículo publicado más reciente.
 5. Sustituye títulos, descripciones, fecha, etiquetas y contenido en ambos idiomas.
-6. Añade la nueva entrada, también en ambos idiomas, al inicio de `www/blog/index.html`.
+6. Añade la nueva entrada, también en ambos idiomas, al inicio de `www/blog/index.html`. Actualiza también las tres tarjetas de «Lo último del blog» (`#writing`) en `www/index.html`.
 7. Si se desea una fuente en Markdown, crea `content/blog/<slug>.md`.
 8. Comprueba el artículo localmente antes de publicar.
 
