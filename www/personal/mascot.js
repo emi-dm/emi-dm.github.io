@@ -8,12 +8,14 @@ const root = document.getElementById('mascot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Add new recommendations here. The first one appears when he arrives.
+const KITS = '/blog/2027-01-02-docker-sandboxes-kits-pi-skills/';
 const SANDBOX = '/blog/2026-12-22-docker-sandboxes-local-development/';
 const SDD = '/blog/2026-02-04-sdd-didactico/';
 const SECURITY = '/blog/2026-09-02-security-knowledge-code-generation/';
 const LINES = {
     en: [
         { text: 'Hi! I am Emi, compressed to 8-bit so I fit in context.', link: 'Read the blog', href: '/blog/' },
+        { text: 'Tired of re-teaching your agent the same skills? Pack them once as a mixin.', link: 'Sandboxes Kits v3', href: KITS },
         { text: 'I lock my agents in a sandbox before they refactor my laptop into a toaster.', link: 'Docker Sandboxes', href: SANDBOX },
         { text: 'Without a spec, an agent hallucinates a microservice and calls it a day.', link: 'Read about SDD', href: SDD },
         { text: 'My LLM swore the SQL query was safe. Narrator: it was not.', link: 'See the paper', href: SECURITY },
@@ -28,6 +30,7 @@ const LINES = {
     ],
     es: [
         { text: '¡Hola! Soy Emi, cuantizado a 8 bits para caber en la ventana de contexto.', link: 'Leer el blog', href: '/blog/' },
+        { text: '¿Harto de reconfigurar tus skills en cada sandbox? Empaquétalas en un mixin.', link: 'Sandboxes Kits v3', href: KITS },
         { text: 'Meto a mis agentes en un sandbox antes de que me hagan un rm -rf con cariño.', link: 'Docker Sandboxes', href: SANDBOX },
         { text: 'Sin especificación, un agente te inventa tres microservicios para centrar un div.', link: 'Leer sobre SDD', href: SDD },
         { text: 'Mi LLM juró que ese SQL era seguro. Spoiler: tenía más agujeros que un colador.', link: 'Ver el paper', href: SECURITY },
