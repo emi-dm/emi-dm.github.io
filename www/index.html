@@ -210,7 +210,7 @@
                 <div class="cwe-explorer">
                     <p class="cwe-explorer__question"><span data-lang="en">How specific should security advice be for a model to write safer code?</span><span data-lang="es">¿Cómo de concreto debe ser un consejo de seguridad para que un modelo escriba código más seguro?</span></p>
                     <p class="cwe-explorer__intro cwe-explorer__static"><span data-lang="en">CWE describes the same weakness at several levels of abstraction. Open each one to see how the advice changes.</span><span data-lang="es">CWE describe una misma debilidad en varios niveles de abstracción. Abre cada uno para ver cómo cambia el consejo.</span></p>
-                    <p class="cwe-explorer__intro cwe-explorer__live"><span data-lang="en">Each dot is a type of software weakness in MITRE's CWE catalog. The closer to the centre, the more general. Pick one to follow its lineage, from the broad idea to the concrete bug.</span><span data-lang="es">Cada punto es un tipo de debilidad del catálogo CWE de MITRE. Cuanto más cerca del centro, más general. Elige uno y sigue su linaje, de la idea amplia al fallo concreto.</span></p>
+                    <p class="cwe-explorer__intro cwe-explorer__live"><span data-lang="en">Each dot is a type of software weakness in MITRE's CWE catalog. The closer to the centre, the more general. Pick one to follow its lineage, from the broad idea to the concrete bug. Or press play to see how many real vulnerabilities each one caused, year by year.</span><span data-lang="es">Cada punto es un tipo de debilidad del catálogo CWE de MITRE. Cuanto más cerca del centro, más general. Elige uno y sigue su linaje, de la idea amplia al fallo concreto. O dale a reproducir y mira cuántas vulnerabilidades reales causó cada uno, año a año.</span></p>
                     <ol class="cwe-levels">
                         <li>
                             <details class="cwe-level" name="cwe-level">
@@ -269,9 +269,20 @@
                         <button type="button" data-zoom="in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                         <button type="button" data-zoom="whole"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
                     </div>
+                    <div class="cwe-map__timeline" hidden>
+                        <div class="cwe-map__controls">
+                            <button type="button" class="cwe-map__play" data-play><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="icon-play" d="M7 4.5v15l12.5-7.5z"/><path class="icon-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><span></span></button>
+                            <button type="button" class="cwe-map__close" data-close hidden></button>
+                            <p class="cwe-map__now"><strong class="cwe-map__year"></strong> <span class="cwe-map__published"></span></p>
+                        </div>
+                        <div class="cwe-map__track">
+                            <div class="cwe-map__bars"></div>
+                            <input type="range" min="0" max="0" step="1" />
+                        </div>
+                    </div>
                     <div class="cwe-map__panel"></div>
                 </div>
-                <p class="cwe-explorer__credit"><a class="text-link" href="/blog/2026-09-02-security-knowledge-code-generation/"><span data-lang="en">Read about the study</span><span data-lang="es">Lee sobre el estudio</span></a> · <span data-lang="en">Engine written in</span><span data-lang="es">Motor escrito en</span> <a class="text-link" href="https://github.com/emi-dm/emi-dm.github.io/tree/main/tools/cwe-map" target="_blank" rel="noreferrer">Blood</a> · <span data-lang="en">Hierarchy from my package</span><span data-lang="es">Jerarquía extraída con mi paquete</span> <a class="text-link" href="https://pypi.org/project/cwe-explorer/" target="_blank" rel="noreferrer">cwe-explorer</a> · CWE 4.15, © The MITRE Corporation</p>
+                <p class="cwe-explorer__credit"><a class="text-link" href="/blog/2026-09-02-security-knowledge-code-generation/"><span data-lang="en">Read about the study</span><span data-lang="es">Lee sobre el estudio</span></a> · <span data-lang="en">Engine written in</span><span data-lang="es">Motor escrito en</span> <a class="text-link" href="https://github.com/emi-dm/emi-dm.github.io/tree/main/tools/cwe-map" target="_blank" rel="noreferrer">Blood</a> · <span data-lang="en">Hierarchy from my package</span><span data-lang="es">Jerarquía extraída con mi paquete</span> <a class="text-link" href="https://pypi.org/project/cwe-explorer/" target="_blank" rel="noreferrer">cwe-explorer</a> · CWE 4.15, © The MITRE Corporation · <span data-lang="en">CVEs from the NVD, 2 January 2027, 2008 to 2026</span><span data-lang="es">CVE de la NVD, 2 de enero de 2027, de 2008 a 2026</span></p>
             </div>
         </section>
 
@@ -283,7 +294,7 @@
                 </div>
                 <div class="repo-grid" id="tools-showcase">
                     <article class="repo-card repo-card--pypi">
-                        <div>
+                        <div class="repo-card__intro">
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg>
@@ -300,6 +311,18 @@
                         <div class="repo-card__footer">
                             <code class="repo-install">pip install cwe-explorer</code>
                             <button type="button" class="repo-copy-btn" data-copy="pip install cwe-explorer" data-i18n="repositories.copy">Copy</button>
+                        </div>
+                        <div class="cwex" id="cwex" hidden>
+                            <div class="cwex__screen" tabindex="0" role="log" aria-label="cwex" lang="en"></div>
+                            <form class="cwex__prompt">
+                                <label for="cwex-input"><span aria-hidden="true">$</span><span class="sr-only" data-lang="en">Command</span><span class="sr-only" data-lang="es">Comando</span></label>
+                                <input id="cwex-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="cwex 79" />
+                            </form>
+                            <p class="cwex__examples"><span data-lang="en">Try it here:</span><span data-lang="es">Pruébalo aquí:</span>
+                                <button type="button">cwex 79</button>
+                                <button type="button">cwex --search overflow</button>
+                                <button type="button">cwex --ancestors -d all 564</button>
+                            </p>
                         </div>
                     </article>
 
@@ -491,7 +514,9 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
+    <script src="/personal/hero-name/hero-name.js" type="module"></script>
     <script src="/personal/cwe-map/cwe-map.js" type="module"></script>
+    <script src="/personal/cwe-map/cwex.js" type="module"></script>
     <script>
         document.getElementById('footer-year').textContent = String(new Date().getFullYear());
     </script>

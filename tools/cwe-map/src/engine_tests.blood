@@ -40,3 +40,35 @@ test "the map comes to rest at home" {
     assert std.f32.abs(e.x[3u64] - e.home_x[3u64]) < 0.5f32
     assert hit(e, out[12u64], out[13u64], 5.0f32) == 3u32
 }
+
+test "the chosen year decides the ranking and the size" {
+    let e = sample()
+    let counts: [u32; 10] = [0u32, 0u32, 1u32, 2u32, 90u32, 10u32, 5u32, 80u32, 0u32, 0u32]
+    load_counts(mut e, counts, 2u32)
+    let best: [u32; 4] = [0u32; 4]
+    set_year(mut e, 0u32)
+    top(e, mut best)
+    assert best[0u64] == 2u32
+    set_year(mut e, 1u32)
+    top(e, mut best)
+    assert best[0u64] == 3u32
+    assert best[1u64] == 2u32
+    assert best[3u64] == NONE
+    resize(mut e, 800.0f32, 600.0f32, 0.0f32, 0.0f32)
+    let out: [f32; 20] = [0.0f32; 20]
+    for _ in 0u32..900u32 { let _ = step(mut e, 0.016f32, 0.0f32, 0.0f32, false, mut out) }
+    assert out[14u64] > out[10u64]
+    assert hit(e, out[12u64], out[13u64], 5.0f32) == 3u32
+}
+
+test "crowded bubbles come to rest" {
+    let e = sample()
+    let counts: [u32; 5] = [900u32, 800u32, 1000u32, 950u32, 700u32]
+    load_counts(mut e, counts, 1u32)
+    set_year(mut e, 0u32)
+    resize(mut e, 300.0f32, 300.0f32, 0.0f32, 0.0f32)
+    let out: [f32; 20] = [0.0f32; 20]
+    let moving: f32 = 1.0f32
+    for _ in 0u32..360u32 { moving = step(mut e, 0.016f32, 0.0f32, 0.0f32, false, mut out) }
+    assert moving == 0.0f32
+}

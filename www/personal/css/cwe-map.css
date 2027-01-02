@@ -14,6 +14,7 @@
 }
 
 .cwe-map {
+    --timeline: 0rem;
     position: relative;
     grid-column: 1 / -1;
     overflow: hidden;
@@ -109,7 +110,7 @@
 /* Legend and zoom --------------------------------------------------------- */
 .cwe-map__legend {
     position: absolute;
-    bottom: 1rem;
+    bottom: calc(var(--timeline) + 1rem);
     left: 1rem;
     display: flex;
     flex-wrap: wrap;
@@ -136,7 +137,7 @@
 .cwe-map__zoom {
     position: absolute;
     right: calc(22rem + 2rem);
-    bottom: 1rem;
+    bottom: calc(var(--timeline) + 1rem);
     display: flex;
     gap: 0.35rem;
 }
@@ -225,6 +226,207 @@
     color: var(--leaf);
 }
 
+/* CVEs by year ------------------------------------------------------------- */
+.cwe-map:has(.cwe-map__timeline:not([hidden])) {
+    --timeline: 9.5rem;
+}
+
+@media (max-width: 1180px) {
+    .cwe-map:has(.cwe-map__timeline:not([hidden])) {
+        --timeline: 13.6rem;
+    }
+}
+
+.cwe-map__timeline {
+    display: grid;
+    box-sizing: border-box;
+    align-content: space-between;
+    height: var(--timeline);
+    margin-right: 23rem;
+    padding: 1rem;
+    border-top: 1px solid var(--night-line);
+}
+
+.cwe-map__timeline[hidden] {
+    display: none;
+}
+
+.cwe-map__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+}
+
+.cwe-map__play,
+.cwe-map__close,
+.cwe-map__back {
+    min-height: 2.6rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.97rem;
+    font-weight: 650;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.cwe-map__play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--leaf-ink);
+    background: var(--leaf);
+}
+
+.cwe-map__play:hover {
+    background: #ffffff;
+}
+
+.cwe-map__play:not(.is-playing) .icon-pause,
+.cwe-map__play.is-playing .icon-play {
+    display: none;
+}
+
+.cwe-map__close,
+.cwe-map__back {
+    color: inherit;
+    background: var(--night-raised);
+}
+
+.cwe-map__back {
+    min-height: 2.2rem;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.cwe-map__close:hover,
+.cwe-map__back:hover {
+    color: var(--leaf-ink);
+    background: var(--leaf);
+}
+
+.cwe-map__close[hidden] {
+    display: none;
+}
+
+.cwe-map__now {
+    margin: 0 0 0 auto;
+    color: var(--night-muted);
+}
+
+.cwe-map__year {
+    margin-right: 0.3rem;
+    font-size: 1.7rem;
+    font-weight: 780;
+    font-stretch: 118%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--night-text);
+}
+
+.cwe-map__track {
+    position: relative;
+    height: 3.4rem;
+}
+
+.cwe-map__bars,
+.cwe-map__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 100%;
+}
+
+.cwe-map__bars {
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.cwe-map__bars i,
+.cwe-map__chart i {
+    flex: 1;
+    min-height: 2px;
+    background: #4a5f8c;
+    border-radius: 2px 2px 0 0;
+}
+
+.cwe-map__bars i.is-past,
+.cwe-map__chart i.is-current {
+    background: var(--leaf);
+}
+
+/* The bars take the pointer; the slider, the keyboard */
+.cwe-map__track input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cwe-map__track:has(:focus-visible) {
+    outline: 3px solid var(--leaf);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.cwe-map__chart {
+    height: 4.5rem;
+}
+
+.cwe-map__axis {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--night-muted);
+}
+
+.cwe-map__axis b {
+    color: var(--leaf);
+}
+
+.cwe-map__note {
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--night-muted);
+}
+
+.cwe-map__ranking .cwe-map__node {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.7rem;
+    padding-block: 0.4rem 0.75rem;
+    background-image:
+        radial-gradient(circle at 0.8rem 1rem, var(--level) 0.25rem, transparent 0.29rem),
+        linear-gradient(var(--level), var(--level));
+    background-repeat: no-repeat;
+    background-position: 0 0, 1.6rem calc(100% - 0.35rem);
+    background-size: 100% 100%, calc((100% - 2.2rem) * var(--share)) 3px;
+}
+
+.cwe-map__ranking .cwe-map__node b {
+    grid-column: 1;
+}
+
+.cwe-map__ranking .cwe-map__node span {
+    grid-column: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cwe-map__ranking .cwe-map__node em {
+    grid-column: 2;
+    grid-row: 1;
+    font-style: normal;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
 .cwe-explorer__credit {
     grid-column: 1 / -1;
     margin: -1rem 0 0;
@@ -249,6 +451,19 @@
         padding: 1.2rem;
     }
 
+    .cwe-map {
+        --timeline: 14.5rem !important;
+    }
+
+    .cwe-map__timeline {
+        margin: 0;
+        padding: 1rem 0.9rem;
+    }
+
+    .cwe-map__now {
+        margin: 0;
+    }
+
     /* The list of children can be long: keep the section short on a phone */
     .cwe-map__children {
         max-height: 15rem;
@@ -271,5 +486,149 @@
 @media (max-width: 380px) {
     .cwe-map__legend {
         top: 23.2rem;
+    }
+}
+
+/* cwex in the browser ------------------------------------------------------ */
+.repo-card:has(.cwex:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+    grid-template-rows: 1fr auto;
+    gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.cwex {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    height: 31rem;
+    color: #e8eefb;
+    background: #0c182f;
+    border-radius: 10px;
+}
+
+.cwex[hidden] {
+    display: none;
+}
+
+.repo-card .cwex :focus-visible {
+    outline-color: var(--leaf);
+    outline-offset: -3px;
+}
+
+.cwex__screen {
+    overflow: auto;
+    min-height: 0;
+    padding: 1rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+    scrollbar-color: #42557f transparent;
+    border-radius: 10px 10px 0 0;
+}
+
+.cwex-line {
+    white-space: pre;
+}
+
+.cwex-dim { color: #9fb0cf; }
+.cwex-bold { font-weight: 700; }
+.cwex-focus { font-weight: 700; color: var(--leaf); }
+.cwex-prompt { color: var(--leaf); }
+.cwex-warn { color: #ffc27a; }
+.cwex-badge { font-weight: 700; }
+.cwex-level-0 { color: var(--level-0); }
+.cwex-level-1 { color: var(--level-1); }
+.cwex-level-2 { color: var(--level-2); }
+.cwex-level-3 { color: var(--level-3); }
+.cwex-level-4 { color: var(--level-4); }
+
+.cwex-id {
+    cursor: pointer;
+}
+
+.cwex-id:hover {
+    text-decoration: underline;
+}
+
+.cwex__prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0 1.1rem;
+    font-family: var(--font-mono);
+    color: var(--leaf);
+    border-top: 1px solid #2b3c61;
+}
+
+.cwex__prompt input {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    color: #ffffff;
+    caret-color: var(--leaf);
+    background: none;
+    border: 0;
+    outline: 0;
+}
+
+.cwex__prompt:focus-within {
+    box-shadow: inset 0 0 0 2px var(--leaf);
+}
+
+.cwex__prompt input::placeholder {
+    color: #8b9dbf;
+    opacity: 1;
+}
+
+.cwex__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    margin: 0;
+    padding: 0.7rem 1.1rem 0.9rem;
+    font-size: 0.92rem;
+    color: #b3c1da;
+    border-top: 1px solid #2b3c61;
+}
+
+.cwex__examples button {
+    min-height: 2rem;
+    padding: 0 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #e8eefb;
+    background: #1e3054;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cwex__examples button:hover {
+    color: var(--leaf-ink);
+    background: var(--leaf);
+}
+
+@media (max-width: 1000px) {
+    .repo-card:has(.cwex:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+    }
+
+    .cwex {
+        grid-column: 1;
+        grid-row: auto;
+        height: 27rem;
     }
 }

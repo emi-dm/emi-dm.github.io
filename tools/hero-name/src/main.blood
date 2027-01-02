@@ -1,0 +1,30 @@
+/// The functions the browser calls.
+namespace hero_name
+
+@export("name_open")
+pub fn name_open(points: [f32]) -> u64 {
+    std.hot.box_new<Swarm>(swarm_new(points))
+}
+
+@export("name_close")
+pub fn name_close(h: u64) {
+    let _ = std.hot.try_box_take<Swarm>(h)
+}
+
+@export("name_burst")
+pub fn name_burst(h: u64, px: f32, py: f32) {
+    let .Some(s) = std.hot.try_box_take<Swarm>(h) else { return }
+    burst(mut s, px, py)
+    let _ = std.hot.try_box_put<Swarm>(h, move s)
+}
+
+@export("name_step")
+pub fn name_step(h: u64, dt: f32, px: f32, py: f32, speed: f32, mut out: [f32]) -> f32 {
+    let .Some(s) = std.hot.try_box_take<Swarm>(h) else { return 0.0f32 }
+    let moving: f32 = step(mut s, dt, px, py, speed, mut out)
+    let _ = std.hot.try_box_put<Swarm>(h, move s)
+    return moving
+}
+
+@export("name_root")
+pub fn root(version: u32) -> u32 { return version }

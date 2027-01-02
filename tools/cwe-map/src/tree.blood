@@ -1,0 +1,135 @@
+/// The tree that cwe-explorer prints for a weakness: every lineage from the
+/// pillars down to it, merged, and its descendants below.
+namespace cwe_map
+
+// Each row is node, flags, hidden children, level and a mask with the levels
+// whose vertical line goes on.
+pub const ROW: u64 = 5u64
+pub const R_FOCUS: u32 = 1u32
+pub const R_ANCESTOR: u32 = 2u32
+pub const R_LAST: u32 = 4u32
+pub const R_BRANCH: u32 = 8u32
+pub const R_SEEN: u32 = 16u32
+pub const R_DRAWN: u32 = 32u32
+
+struct Trie {
+    node: Vec<u32>
+    parent: Vec<u32>
+}
+
+pub fn load_links(mut e: Engine, up: [u32], up_offs: [u32], down: [u32], down_offs: [u32]) {
+    e.up = up.to_vec()
+    e.up_offs = up_offs.to_vec()
+    e.down = down.to_vec()
+    e.down_offs = down_offs.to_vec()
+}
+
+fn row(mut rows: Vec<u32>, node: u32, flags: u32, hidden: u32, level: u32, mask: u32) {
+    rows.push(node)
+    rows.push(flags)
+    rows.push(hidden)
+    rows.push(level)
+    rows.push(mask)
+}
+
+/// Adds the paths from the roots to `path`'s last element, which is stored
+/// from the focus upwards.
+fn lineages(e: Engine, mut path: Vec<u32>, mut trie: Trie) {
+    let node: u64 = path[path.len() - 1u64].to_u64()
+    let from: u32 = e.up_offs[node]
+    let to: u32 = e.up_offs[node + 1u64]
+    if from == to {
+        let at: u32 = NONE
+        for k in 0u64..path.len() {
+            let want: u32 = path[path.len() - 1u64 - k]
+            let found: u32 = NONE
+            for t in 0u64..trie.node.len() {
+                if trie.node[t] == want && trie.parent[t] == at { found = t.to_u32() }
+            }
+            if found == NONE {
+                found = trie.node.len().to_u32()
+                trie.node.push(want)
+                trie.parent.push(at)
+            }
+            at = found
+        }
+        return ()
+    }
+    for k in from..to {
+        path.push(e.up[k.to_u64()])
+        lineages(e, mut path, mut trie)
+        let _ = path.pop() ?? 0u32
+    }
+}
+
+fn descend(e: Engine, mut rows: Vec<u32>, mut seen: Vec<bool>, node: u32, depth: u32, below: u32, level: u32, mask: u32) {
+    let from: u32 = e.down_offs[node.to_u64()]
+    let to: u32 = e.down_offs[node.to_u64() + 1u64]
+    for k in from..to {
+        let kid: u32 = e.down[k.to_u64()]
+        let last: bool = k + 1u32 == to
+        let flags: u32 = if last { R_BRANCH | R_LAST } else { R_BRANCH }
+        let inner: u32 = e.down_offs[kid.to_u64() + 1u64] - e.down_offs[kid.to_u64()]
+        if seen[kid.to_u64()] {
+            row(mut rows, kid, flags | R_SEEN, 0u32, level, mask)
+        } else {
+            seen[kid.to_u64()] = true
+            if inner > 0u32 && below + 1u32 >= depth {
+                row(mut rows, kid, flags, inner, level, mask)
+            } else {
+                row(mut rows, kid, flags, 0u32, level, mask)
+                let next: u32 = if last { mask } else { mask | (1u32 << level) }
+                descend(e, mut rows, mut seen, kid, depth, below + 1u32, level + 1u32, next)
+            }
+        }
+    }
+}
+
+fn walk(e: Engine, mut rows: Vec<u32>, mut seen: Vec<bool>, mut drawn: bool, trie: Trie, at: u32, focus: u32, depth: u32, level: u32, mask: u32) {
+    let left: u32 = 0u32
+    for t in 0u64..trie.node.len() {
+        if trie.parent[t] == at { left += 1u32 }
+    }
+    for t in 0u64..trie.node.len() {
+        if trie.parent[t] == at {
+            left -= 1u32
+            let node: u32 = trie.node[t]
+            let root: bool = at == NONE
+            let last: bool = left == 0u32
+            let flags: u32 = if root { 0u32 } else { if last { R_BRANCH | R_LAST } else { R_BRANCH } }
+            let next: u32 = if root || last { mask } else { mask | (1u32 << level) }
+            let deeper: u32 = if root { 0u32 } else { level + 1u32 }
+            if node == focus {
+                let kids: u32 = e.down_offs[node.to_u64() + 1u64] - e.down_offs[node.to_u64()]
+                if drawn {
+                    row(mut rows, node, flags | R_FOCUS | R_DRAWN, 0u32, level, mask)
+                } else if kids > 0u32 && depth == 0u32 {
+                    row(mut rows, node, flags | R_FOCUS, kids, level, mask)
+                } else {
+                    drawn = true
+                    row(mut rows, node, flags | R_FOCUS, 0u32, level, mask)
+                    descend(e, mut rows, mut seen, node, depth, 0u32, deeper, next)
+                }
+            } else {
+                row(mut rows, node, flags | R_ANCESTOR, 0u32, level, mask)
+                walk(e, mut rows, mut seen, mut drawn, trie, t.to_u32(), focus, depth, deeper, next)
+            }
+        }
+    }
+}
+
+/// Writes as many rows as fit in `out` and returns how many there are.
+pub fn tree(e: Engine, focus: u32, depth: u32, mut out: [u32]) -> u32 {
+    if focus.to_u64() >= e.n || e.up_offs.len() != e.n + 1u64 { return 0u32 }
+    let trie: Trie = Trie { node: [], parent: [] }
+    let path: Vec<u32> = [focus]
+    lineages(e, mut path, mut trie)
+    let rows: Vec<u32> = []
+    let seen: Vec<bool> = Vec.filled<bool>(e.n, false)
+    let drawn: bool = false
+    walk(e, mut rows, mut seen, mut drawn, trie, NONE, focus, depth, 0u32, 0u32)
+    for i in 0u64..out.len() {
+        if i < rows.len() { out[i] = rows[i] }
+    }
+    return (rows.len() / ROW).to_u32()
+}

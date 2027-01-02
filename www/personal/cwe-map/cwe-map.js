@@ -1,14 +1,17 @@
 // Interactive CWE map. The engine (layout, physics, camera, search) is written
 // in Blood: see tools/cwe-map. This file loads it, draws and fills the panel.
+import { COLORS, NONE, loadCves, openEngine } from './engine.js';
+
 const root = document.getElementById('cwe-map');
 const section = document.getElementById('research');
-const NONE = 0xffffffff;
 const STRIDE = 4;
+const BIG = 12; // Radius from which a node is drawn as a bubble
 const MATCH = 3;
 const PATH = 4;
 const SELECTED = 5;
 const RESULTS = 6;
-const COLORS = ['#ffffff', '#cde45f', '#86b0ff', '#f0a3c4', '#f3c67a'];
+const TOP = 10;
+const YEAR_MS = 1100;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const TEXT = {
@@ -23,6 +26,17 @@ const TEXT = {
         children: (n) => (n === 1 ? '1 more specific weakness' : `${n} more specific weaknesses`),
         matches: (n) => (n === 0 ? 'No matches' : n === 1 ? '1 match' : `${n} matches`),
         link: 'Full entry at MITRE',
+        play: 'Play the CVEs year by year',
+        pause: 'Pause',
+        close: 'Back to the hierarchy',
+        slider: 'Year',
+        published: (n) => `${n} CVEs published`,
+        ranking: (year) => `Most common in ${year}`,
+        back: (year) => `Ranking of ${year}`,
+        history: 'CVEs per year',
+        noCves: 'No CVEs assigned directly to this weakness since 2008.',
+        rankingNote: (share, year) => `CVEs assigned to each weakness. ${share} of those published in ${year} have one on this map.`,
+        inYear: (n, year) => `${n} in ${year}`,
     },
     es: {
         levels: ['Pilar', 'Clase', 'Base', 'Variante', 'Compuesta'],
@@ -35,61 +49,40 @@ const TEXT = {
         children: (n) => (n === 1 ? '1 debilidad más concreta' : `${n} debilidades más concretas`),
         matches: (n) => (n === 0 ? 'Sin resultados' : n === 1 ? '1 resultado' : `${n} resultados`),
         link: 'Ficha completa en MITRE',
+        play: 'Reproducir los CVE año a año',
+        pause: 'Pausar',
+        close: 'Volver a la jerarquía',
+        slider: 'Año',
+        published: (n) => `${n} CVE publicados`,
+        ranking: (year) => `Las más frecuentes en ${year}`,
+        back: (year) => `Ranking de ${year}`,
+        history: 'CVE por año',
+        noCves: 'Ningún CVE asignado directamente a esta debilidad desde 2008.',
+        rankingNote: (share, year) => `CVE asignados a cada debilidad. El ${share} de los publicados en ${year} tiene alguna de este mapa.`,
+        inYear: (n, year) => `${n} en ${year}`,
     },
 };
 const text = () => TEXT[document.documentElement.lang] || TEXT.en;
-
-async function load(path) {
-    const response = await fetch(path);
-    if (!response.ok) throw new Error(`${path}: ${response.status}`);
-    return response;
-}
+const number = (n) => n.toLocaleString(document.documentElement.lang === 'es' ? 'es-ES' : 'en-GB', { useGrouping: true });
+const percent = (n) => n.toLocaleString(document.documentElement.lang, { style: 'percent', maximumFractionDigits: 0 });
 
 async function start() {
-    const [wasm, data] = await Promise.all([
-        load('/personal/cwe-map/cwe.wasm').then((r) => r.arrayBuffer()),
-        load('/personal/cwe-map/cwe.json').then((r) => r.json()),
+    const [{ engine, handle: map, nodes, alloc, withLists, encoder }, cves] = await Promise.all([
+        openEngine(),
+        // Without the CVEs there is still a map
+        loadCves().catch(() => null),
     ]);
-    const { instance } = await WebAssembly.instantiate(wasm, {});
-    const engine = instance.exports;
-    engine.__wasm_call_ctors?.();
-
-    const nodes = data.nodes.map(([id, name, level, parent, search, description]) => ({
-        id, name, level, parent, search, description, children: [],
-        // "… ('SQL Injection')" is better known by the name in brackets
-        short: name.match(/\('(.+?)'\)$/)?.[1] || name,
-    }));
-    nodes.forEach((node, i) => { if (node.parent >= 0) nodes[node.parent].children.push(i); });
-
-    // Memory shared with the engine ---------------------------------------
-    const alloc = (bytes) => {
-        const pointer = engine.blood_alloc(bytes, 16) >>> 0;
-        if (!pointer) throw new Error('out of memory');
-        return pointer;
-    };
-    const copyIn = (Type, values) => {
-        const pointer = alloc(values.length * Type.BYTES_PER_ELEMENT);
-        new Type(engine.memory.buffer, pointer, values.length).set(values);
-        return [pointer, values.length];
-    };
-    const encoder = new TextEncoder();
-    const names = [];
-    const offsets = [0];
-    nodes.forEach((node) => {
-        for (const byte of encoder.encode(node.search)) names.push(byte);
-        offsets.push(names.length);
-    });
-    const inputs = [
-        copyIn(Uint32Array, nodes.map((node) => node.parent >>> 0)),
-        copyIn(Uint32Array, nodes.map((node) => node.id)),
-        copyIn(Uint8Array, names),
-        copyIn(Uint32Array, offsets),
-    ];
-    const map = engine.cwe_open(...inputs.flat());
-    inputs.forEach(([pointer, length], i) => engine.blood_free(pointer, length * (i === 2 ? 1 : 4)));
+    if (cves) {
+        const empty = new Array(cves.years.length).fill(0);
+        withLists(
+            [[Uint32Array, nodes.flatMap((_, i) => cves.counts[i] || empty)]],
+            (pointer, length) => engine.cwe_counts(map, pointer, length, cves.years.length),
+        );
+    }
     const framePointer = alloc(nodes.length * STRIDE * 4);
     const queryPointer = alloc(64);
     const resultPointer = alloc(RESULTS * 4);
+    const topPointer = alloc(TOP * 4);
 
     // Page ----------------------------------------------------------------
     const canvas = root.querySelector('canvas');
@@ -106,6 +99,8 @@ async function start() {
     let selected = NONE;
     let previous = NONE;
     let whole = true;
+    let year = NONE; // Position in cves.years, or NONE for the plain hierarchy
+    let ranking = [];
     let hovered = NONE;
     let pointer = null;
     let running = false;
@@ -158,7 +153,7 @@ async function start() {
                 context.beginPath();
                 nodes.forEach((node, i) => {
                     const k = i * STRIDE;
-                    if (node.level !== level || (frame[k + 3] === 0) !== dim) return;
+                    if (node.level !== level || (frame[k + 3] === 0) !== dim || frame[k + 2] > BIG) return;
                     context.moveTo(frame[k] + frame[k + 2], frame[k + 1]);
                     context.arc(frame[k], frame[k + 1], frame[k + 2], 0, Math.PI * 2);
                 });
@@ -166,6 +161,20 @@ async function start() {
                 context.fill();
             });
         }
+        // Bubbles one by one, the small ones on top
+        nodes.map((_, i) => i).filter((i) => frame[i * STRIDE + 2] > BIG)
+            .sort((a, b) => frame[b * STRIDE + 2] - frame[a * STRIDE + 2])
+            .forEach((i) => {
+                const k = i * STRIDE;
+                context.globalAlpha = frame[k + 3] === 0 ? 0.4 : 0.92;
+                context.beginPath();
+                context.arc(frame[k], frame[k + 1], frame[k + 2], 0, Math.PI * 2);
+                context.fillStyle = COLORS[nodes[i].level];
+                context.fill();
+                context.strokeStyle = '#10203d';
+                context.lineWidth = 1.5;
+                context.stroke();
+            });
         context.globalAlpha = 1;
 
         // Labels: what is pointed at, then the path from the most specific up
@@ -177,6 +186,11 @@ async function start() {
             boxes.push({ x: frame[k] - size / 2, y: frame[k + 1] - size / 2, w: size, h: size });
         }
         if (hovered !== NONE) label(frame, hovered, boxes, true);
+        if (selected === NONE && !input.value) {
+            ranking.slice(0, width < 600 ? 3 : 5).forEach((i, place) => {
+                if (i !== hovered) label(frame, i, boxes, place === 0);
+            });
+        }
         for (let i = selected; i !== NONE && i >= 0; i = nodes[i].parent) {
             const k = i * STRIDE;
             context.beginPath();
@@ -193,7 +207,8 @@ async function start() {
         const node = nodes[i];
         const limit = width < 600 ? 24 : 40;
         const name = node.short.length > limit ? `${node.short.slice(0, limit - 1).trim()}…` : node.short;
-        const caption = `CWE-${node.id} ${name}`;
+        const count = year !== NONE && hovered === i ? `: ${number(cves.counts[i]?.[year] || 0)}` : '';
+        const caption = `CWE-${node.id} ${name}${count}`;
         context.font = `${strong ? 700 : 560} 13px Figtree, system-ui, sans-serif`;
         const w = context.measureText(caption).width + 16;
         const h = 24;
@@ -204,7 +219,9 @@ async function start() {
         const leftwards = node.parent >= 0 && frame[k] < frame[node.parent * STRIDE];
         let x = leftwards ? frame[k] - gap - w : frame[k] + gap;
         if (x < 6) x = frame[k] + gap;
-        if (x + w > limitRight) x = frame[k] - gap - w;
+        // A bubble carries its label on top
+        if (selected === NONE && frame[k + 2] > BIG) x = frame[k] - w / 2;
+        else if (x + w > limitRight) x = frame[k] - gap - w;
         x = Math.max(6, Math.min(limitRight - w, x));
         const y = frame[k + 1] - h / 2;
         // The nearest free row, above or below
@@ -253,7 +270,10 @@ async function start() {
 
     function renderPanel() {
         const t = text();
-        if (selected === NONE) return;
+        if (selected === NONE) {
+            if (year !== NONE) renderRanking();
+            return;
+        }
         const node = nodes[selected];
         const path = [];
         for (let i = selected; i >= 0; i = nodes[i].parent) path.unshift(i);
@@ -274,8 +294,51 @@ async function start() {
         if (node.children.length) {
             body.push(element('h4', '', t.children(node.children.length)), nodeList('cwe-map__children', node.children));
         }
+        if (cves) body.splice(4, 0, ...history(selected));
+        if (year !== NONE) {
+            const back = element('button', 'cwe-map__back', t.back(cves.years[year]));
+            back.type = 'button';
+            back.addEventListener('click', () => select(NONE, true));
+            body.unshift(back);
+        }
         panel.replaceChildren(...body);
         panel.scrollTop = 0;
+    }
+
+    // A weakness through the years, as columns
+    function history(i) {
+        const t = text();
+        const counts = cves.counts[i];
+        if (!counts) return [element('p', 'cwe-map__note', t.noCves)];
+        const at = year === NONE ? cves.years.length - 1 : year;
+        const most = Math.max(...counts);
+        const chart = element('div', 'cwe-map__chart');
+        chart.setAttribute('role', 'img');
+        chart.setAttribute('aria-label', counts.map((n, y) => `${cves.years[y]}: ${number(n)}`).join(', '));
+        counts.forEach((n, y) => {
+            const column = element('i', y === at ? 'is-current' : '');
+            column.style.height = `${(n / most) * 100}%`;
+            column.title = `${cves.years[y]}: ${number(n)}`;
+            chart.append(column);
+        });
+        const axis = element('p', 'cwe-map__axis');
+        axis.append(element('span', '', cves.years[0]), element('b', '', t.inYear(number(counts[at]), cves.years[at])), element('span', '', cves.years[cves.years.length - 1]));
+        return [element('h4', '', t.history), chart, axis];
+    }
+
+    function renderRanking() {
+        const t = text();
+        const counts = ranking.map((i) => cves.counts[i][year]);
+        const list = nodeList('cwe-map__ranking', ranking);
+        list.querySelectorAll('button').forEach((button, place) => {
+            button.style.setProperty('--share', counts[place] / counts[0]);
+            button.append(element('em', '', number(counts[place])));
+        });
+        panel.replaceChildren(
+            element('h3', 'cwe-map__title', t.ranking(cves.years[year])),
+            list,
+            element('p', 'cwe-map__note', t.rankingNote(percent(cves.mapped[year] / cves.published[year]), cves.years[year])),
+        );
     }
 
     function select(i, fromAfar = false) {
@@ -296,6 +359,7 @@ async function start() {
         select(node);
         // The button pressed is gone: keep the keyboard where it was
         if (fromPanel) panel.querySelector('[aria-current]').focus({ preventScroll: true });
+        pause();
     });
 
     // Search ------------------------------------------------------------------
@@ -391,6 +455,7 @@ async function start() {
             if (node !== NONE) {
                 closeResults();
                 select(node);
+                pause();
             }
         }
         touches.delete(event.pointerId);
@@ -414,8 +479,104 @@ async function start() {
     root.querySelector('[data-zoom="out"]').addEventListener('click', () => { engine.cwe_zoom(map, 1 / 1.6, ...centre()); wake(); });
     root.querySelector('[data-zoom="whole"]').addEventListener('click', () => {
         closeResults();
-        select(selected, true);
+        select(year === NONE ? selected : NONE, true);
     });
+
+    // CVEs year by year ----------------------------------------------------------
+    const timeline = root.querySelector('.cwe-map__timeline');
+    const playButton = timeline.querySelector('[data-play]');
+    const closeButton = timeline.querySelector('[data-close]');
+    const slider = timeline.querySelector('input');
+    const bars = timeline.querySelector('.cwe-map__bars');
+    let timer = 0;
+
+    function setYear(next) {
+        const entering = year === NONE && next !== NONE;
+        year = next;
+        engine.cwe_year(map, year);
+        engine.cwe_top(map, topPointer, TOP);
+        ranking = [...new Uint32Array(engine.memory.buffer, topPointer, TOP)].filter((i) => i !== NONE);
+        if (entering) {
+            closeResults();
+            select(NONE, true);
+        }
+        renderPanel();
+        renderTimeline();
+        wake();
+    }
+
+    function renderTimeline() {
+        if (!cves) return;
+        const t = text();
+        const on = year !== NONE;
+        const at = on ? year : cves.years.length - 1;
+        timeline.classList.toggle('is-on', on);
+        timeline.querySelector('.cwe-map__year').textContent = cves.years[at];
+        timeline.querySelector('.cwe-map__published').textContent = t.published(number(cves.published[at]));
+        [...bars.children].forEach((bar, y) => bar.classList.toggle('is-past', on && y <= at));
+        slider.value = at;
+        slider.setAttribute('aria-label', t.slider);
+        slider.setAttribute('aria-valuetext', `${cves.years[at]}: ${t.published(number(cves.published[at]))}`);
+        playButton.classList.toggle('is-playing', timer !== 0);
+        playButton.querySelector('span').textContent = timer ? t.pause : t.play;
+        closeButton.hidden = !on;
+        closeButton.textContent = t.close;
+    }
+
+    function pause() {
+        clearInterval(timer);
+        timer = 0;
+        renderTimeline();
+    }
+
+    function play() {
+        const end = cves.years.length - 1;
+        timer = setInterval(() => {
+            if (year >= end || !visible) {
+                pause();
+                return;
+            }
+            setYear(year + 1);
+            if (year === end) pause();
+        }, YEAR_MS);
+        setYear(year === NONE || year === end ? 0 : year);
+    }
+
+    if (cves) {
+        const most = Math.max(...cves.published);
+        slider.max = cves.years.length - 1;
+        cves.published.forEach((n) => {
+            const bar = element('i');
+            bar.style.height = `${(n / most) * 100}%`;
+            bars.append(bar);
+        });
+        timeline.hidden = false;
+        playButton.addEventListener('click', () => (timer ? pause() : play()));
+        closeButton.addEventListener('click', () => {
+            pause();
+            setYear(NONE);
+            select(nodes.findIndex((node) => node.id === 89), true);
+            playButton.focus({ preventScroll: true });
+        });
+        slider.addEventListener('input', () => {
+            const value = Number(slider.value);
+            pause();
+            setYear(value);
+        });
+        const scrub = (event) => {
+            if (event.type === 'pointermove' && !event.buttons) return;
+            const box = bars.getBoundingClientRect();
+            const at = Math.floor(((event.clientX - box.left) / box.width) * cves.years.length);
+            const next = Math.max(0, Math.min(cves.years.length - 1, at));
+            if (event.type === 'pointerdown') pause();
+            if (next !== year) setYear(next);
+        };
+        bars.addEventListener('pointerdown', (event) => {
+            bars.setPointerCapture(event.pointerId);
+            scrub(event);
+        });
+        bars.addEventListener('pointermove', scrub);
+    }
 
     // Size, language and visibility --------------------------------------------
     // On wide screens the panel covers the right side of the canvas
@@ -446,6 +607,7 @@ async function start() {
         }
         root.querySelectorAll('[data-level]').forEach((el) => { el.textContent = t.levels[el.dataset.level]; });
         renderPanel();
+        renderTimeline();
     }
 
     translate();

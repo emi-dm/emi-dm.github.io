@@ -11,6 +11,9 @@ const STIFFNESS: f32 = 46.0f32
 const DAMPING: f32 = 9.0f32
 const REACH: f32 = 70.0f32
 const PUSH: f32 = 1500.0f32
+const BUBBLE: f32 = 46.0f32
+const CROWD: f32 = 60.0f32
+const CROWD_MIN: f32 = 7.0f32
 
 // Flags written for each node
 pub const F_DIM: f32 = 0.0f32
@@ -24,6 +27,23 @@ pub struct Engine {
     pub n: u64
     pub parent: Vec<u32>
     pub end: Vec<u32>
+    /// Every parent and child, not only the ones drawn: links[offs[i]..offs[i + 1]]
+    pub up: Vec<u32>
+    pub up_offs: Vec<u32>
+    pub down: Vec<u32>
+    pub down_offs: Vec<u32>
+    /// CVEs by weakness and year: counts[node * years + year]
+    pub counts: Vec<u32>
+    pub years: u64
+    pub year: u32
+    pub peak: f32
+    pub shown: Vec<f32>
+    pub heat: f32
+    /// Seconds since something last changed, to bring crowded bubbles to rest
+    pub calm: f32
+    pub last_x: f32
+    pub last_y: f32
+    pub radius: Vec<f32>
     pub depth: Vec<u32>
     pub home_x: Vec<f32>
     pub home_y: Vec<f32>
@@ -112,6 +132,10 @@ pub fn engine_new(parents: [u32], ids: [u32], names: [u8], offs: [u32]) -> Engin
 
     return Engine {
         n: n, parent: parents.to_vec(), end: move end, depth: move depth,
+        up: [], up_offs: [], down: [], down_offs: [],
+        counts: [], years: 0u64, year: NONE, peak: 1.0f32,
+        shown: Vec.filled<f32>(n, 0.0f32), heat: 0.0f32,
+        calm: 0.0f32, last_x: 0.0f32, last_y: 0.0f32, radius: Vec.filled<f32>(n, 0.0f32),
         home_x: move hx, home_y: move hy,
         x: Vec.filled<f32>(n, 0.0f32), y: Vec.filled<f32>(n, 0.0f32),
         vx: Vec.filled<f32>(n, 0.0f32), vy: Vec.filled<f32>(n, 0.0f32),
@@ -131,6 +155,7 @@ fn overview_zoom(e: Engine) -> f32 {
 
 /// Frames the whole map, or the path from a pillar to the selected weakness.
 pub fn frame(mut e: Engine) {
+    e.calm = 0.0f32
     if e.whole || e.selected == NONE {
         e.goal_x = 0.0f32
         e.goal_y = 0.0f32
@@ -201,6 +226,70 @@ pub fn settle(mut e: Engine) {
     e.zoom = e.goal_zoom
 }
 
+/// CVEs of a node in the chosen year.
+pub fn count_of(e: Engine, i: u64) -> u32 {
+    if e.year == NONE { return 0u32 }
+    return e.counts[i * e.years + e.year.to_u64()]
+}
+
+pub fn load_counts(mut e: Engine, counts: [u32], years: u32) {
+    if counts.len() != e.n * years.to_u64() { return () }
+    let peak: u32 = 1u32
+    for c in counts {
+        if c > peak { peak = c }
+    }
+    e.counts = counts.to_vec()
+    e.years = years.to_u64()
+    e.peak = peak.to_f32()
+}
+
+/// Shows the CVEs of a year, or the plain hierarchy with NONE.
+pub fn set_year(mut e: Engine, year: u32) {
+    e.year = if year.to_u64() < e.years { year } else { NONE }
+    e.calm = 0.0f32
+}
+
+/// Writes the nodes with most CVEs in the chosen year, in order.
+pub fn top(e: Engine, mut out: [u32]) {
+    let used: Vec<bool> = Vec.filled<bool>(e.n, false)
+    for k in 0u64..out.len() {
+        let best: u32 = NONE
+        let most: u32 = 0u32
+        for i in 0u64..e.n {
+            let c: u32 = count_of(e, i)
+            if c > most && !used[i] {
+                most = c
+                best = i.to_u32()
+            }
+        }
+        out[k] = best
+        if best != NONE { used[best.to_u64()] = true }
+    }
+}
+
+/// Big bubbles push their neighbours aside, so each one can be seen.
+fn make_room(mut e: Engine, dt: f32) {
+    for b in 0u64..e.n {
+        let big: f32 = e.radius[b] / e.zoom
+        if big > CROWD_MIN {
+            for i in 0u64..e.n {
+                if i != b {
+                    let dx: f32 = e.x[i] - e.x[b]
+                    let dy: f32 = e.y[i] - e.y[b]
+                    let room: f32 = big + e.radius[i] / e.zoom + 1.5f32
+                    let d2: f32 = dx * dx + dy * dy
+                    if d2 < room * room {
+                        let d: f32 = std.f32.sqrt(d2) + 0.01f32
+                        let push: f32 = (room - d) * CROWD * e.heat * dt / d
+                        e.vx[i] += dx * push
+                        e.vy[i] += dy * push
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn on_path(e: Engine, i: u64) -> bool {
     if e.selected == NONE { return false }
     let s: u32 = e.selected
@@ -218,6 +307,7 @@ fn flag(e: Engine, i: u64) -> f32 {
     if e.matches > 0u32 {
         return if e.matched[i] { F_MATCH } else { F_DIM }
     }
+    if e.year != NONE && count_of(e, i) == 0u32 { return F_DIM }
     return if e.selected == NONE { F_PLAIN } else { F_DIM }
 }
 
@@ -235,6 +325,21 @@ pub fn step(mut e: Engine, dt: f32, px: f32, py: f32, pointer: bool, mut out: [f
     let wy: f32 = (py - cy) / e.zoom + e.cam_y
     let reach: f32 = REACH / e.zoom
     let moving: f32 = std.f32.abs(e.goal_zoom - e.zoom) * 100.0f32 + std.f32.abs(e.goal_x - e.cam_x) + std.f32.abs(e.goal_y - e.cam_y)
+
+    let heated: f32 = if e.year == NONE { 0.0f32 } else { 1.0f32 }
+    e.heat += (heated - e.heat) * ease
+    if std.f32.abs(heated - e.heat) < 0.002f32 { e.heat = heated }
+    moving += std.f32.abs(heated - e.heat)
+    if e.heat > 0.0f32 { make_room(mut e, dt) }
+
+    // Bubbles that push each other could go round for ever: friction grows
+    // while nothing changes
+    e.calm += dt
+    if px != e.last_x || py != e.last_y { e.calm = 0.0f32 }
+    e.last_x = px
+    e.last_y = py
+    let friction: f32 = DAMPING + std.f32.max(0.0f32, e.calm - 1.5f32) * 24.0f32
+    let drag: f32 = std.f32.max(0.0f32, 1.0f32 - friction * dt)
 
     for i in 0u64..e.n {
         // The map blooms outwards, one ring after another
@@ -254,8 +359,8 @@ pub fn step(mut e: Engine, dt: f32, px: f32, py: f32, pointer: bool, mut out: [f
                     fy += dy / d * push
                 }
             }
-            e.vx[i] = (e.vx[i] + fx * dt) * std.f32.max(0.0f32, 1.0f32 - DAMPING * dt)
-            e.vy[i] = (e.vy[i] + fy * dt) * std.f32.max(0.0f32, 1.0f32 - DAMPING * dt)
+            e.vx[i] = (e.vx[i] + fx * dt) * drag
+            e.vy[i] = (e.vy[i] + fy * dt) * drag
             e.x[i] += e.vx[i] * dt
             e.y[i] += e.vy[i] * dt
             moving = std.f32.max(moving, std.f32.abs(e.vx[i]) + std.f32.abs(e.vy[i]))
@@ -267,27 +372,37 @@ pub fn step(mut e: Engine, dt: f32, px: f32, py: f32, pointer: bool, mut out: [f
             }
         }
         let f: f32 = flag(e, i)
+        if e.year != NONE {
+            let target: f32 = count_of(e, i).to_f32()
+            e.shown[i] += (target - e.shown[i]) * ease
+            if std.f32.abs(target - e.shown[i]) < 0.5f32 { e.shown[i] = target } else { moving = std.f32.max(moving, 1.0f32) }
+        }
         let base: f32 = std.f32.max(1.9f32, 7.5f32 - e.depth[i].to_f32() * 1.7f32)
         let grow: f32 = if f >= F_MATCH { 1.5f32 } else { 1.0f32 }
+        let bubble: f32 = 1.3f32 + std.f32.sqrt(e.shown[i] / e.peak) * BUBBLE
+        e.radius[i] = (base * grow * (1.0f32 - e.heat) + bubble * e.heat) * std.f32.sqrt(e.zoom)
         let k: u64 = i * STRIDE
         out[k] = (e.x[i] - e.cam_x) * e.zoom + cx
         out[k + 1u64] = (e.y[i] - e.cam_y) * e.zoom + cy
-        out[k + 2u64] = base * grow * std.f32.sqrt(e.zoom)
+        out[k + 2u64] = e.radius[i]
         out[k + 3u64] = f
     }
     return if moving < 0.05f32 { 0.0f32 } else { moving }
 }
 
-/// The node nearest to a point on the screen, or NONE beyond `slack` pixels.
+/// The node under a point of the screen: the smallest bubble that contains it
+/// or the nearest one up to `slack` pixels away. NONE if there is none.
 pub fn hit(e: Engine, px: f32, py: f32, slack: f32) -> u32 {
     let best: u32 = NONE
-    let best_d: f32 = slack * slack
+    let best_d: f32 = slack
     for i in 0u64..e.n {
         let dx: f32 = (e.x[i] - e.cam_x) * e.zoom + centre_x(e) - px
         let dy: f32 = (e.y[i] - e.cam_y) * e.zoom + centre_y(e) - py
-        let d: f32 = dx * dx + dy * dy
-        if d < best_d {
-            best_d = d
+        let r: f32 = e.radius[i]
+        let d: f32 = std.f32.sqrt(dx * dx + dy * dy)
+        let score: f32 = if r > CROWD_MIN && d <= r { r - 1000.0f32 } else { d }
+        if score < best_d {
+            best_d = score
             best = i.to_u32()
         }
     }

@@ -1,0 +1,9 @@
+/// Particles of the name in the home page's header.
+Package {
+    name: "hero_name"
+    src: "src"
+    entry: "hero_name.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["name_*"] }
+}

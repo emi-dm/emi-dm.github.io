@@ -5,6 +5,7 @@
 /* Hero -------------------------------------------------------------------- */
 .hero {
     padding-top: var(--header-height);
+    overflow: clip;
     background: var(--hero);
 }
 
@@ -40,6 +41,34 @@
 
 .hero-name {
     display: block;
+}
+
+:root {
+    --spark: #1f52c7;
+}
+
+[data-theme='dark'] {
+    --spark: #ffffff;
+}
+
+/* The name as particles, while the pointer shakes it (hero-name.js) */
+.hero-title {
+    position: relative;
+}
+
+.hero-particles {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.hero-title.is-loose .hero-name {
+    color: transparent;
+}
+
+.hero-title.is-loose .hero-particles {
+    visibility: visible;
 }
 
 /* The name widens into place along the font's width axis */
@@ -567,12 +596,12 @@
     border-radius: var(--radius-lg);
 }
 
-.repo-card:nth-child(4n + 2),
-.repo-card:nth-child(4n + 3) {
-    grid-column: span 7;
+.repo-card:nth-child(n + 2) {
+    grid-column: span 4;
 }
 
 .repo-card:first-child {
+    grid-column: 1 / -1;
     --card-bg: var(--leaf);
     --card-text: var(--leaf-ink);
     --card-muted: #2c3c58;

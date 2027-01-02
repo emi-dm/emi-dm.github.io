@@ -5,7 +5,8 @@ Usage: build_data.py OUTPUT [CATALOG]
 CATALOG is a local .xml or .zip from MITRE. Without it, cwe-explorer downloads
 the latest one.
 
-Each node is [id, name, level, parent index, search text, description].
+Each node is [id, name, level, parent index, search text, description,
+other parents' indices, status, mapping mark, year of publication].
 Nodes are in depth-first order, so a parent always precedes its children and
 a subtree is a contiguous range. The Blood engine relies on that order.
 """
@@ -21,6 +22,9 @@ source = sys.argv[2] if len(sys.argv) > 2 else None
 # Without a local file, refresh: the cached catalog could be an old one
 catalog = load_catalog(source, refresh=source is None)
 details = load_details(catalog['version'], catalog['date'], source)
+STATUSES = ['Stable', 'Usable', 'Draft', 'Incomplete']
+# The marks cwex prints: whether MITRE advises against using an entry to classify
+MARKS = {'Prohibited': '✗', 'Discouraged': '!', 'Allowed-with-Review': '?'}
 LEVELS = ['Pillar', 'Class', 'Base', 'Variant', 'Compound']
 
 
@@ -36,6 +40,9 @@ weaknesses = {
         'parents': w['parents'],
         'terms': alternate_terms(i),
         'description': w['description'],
+        'status': STATUSES.index(w['status']),
+        'mark': MARKS.get(w['mapping'].get('usage'), ''),
+        'year': int(w['published'][:4] or 0),
     }
     for i, w in catalog['weaknesses'].items() if w['status'] != 'Deprecated'
 }
@@ -57,13 +64,17 @@ def search_text(w):
 def visit(i, parent):
     w = weaknesses[i]
     index[i] = len(nodes)
-    nodes.append([i, w['name'], w['level'], parent, search_text(w), w['description']])
+    nodes.append([i, w['name'], w['level'], parent, search_text(w), w['description'],
+                  None, w['status'], w['mark'], w['year']])
     for c in sorted(children.get(i, [])):
         visit(c, index[i])
 
 
 for top in sorted(children[None]):
     visit(top, -1)
+for i, w in weaknesses.items():
+    # The first parent is the one drawn
+    nodes[index[i]][6] = [index[p] for p in w['parents'] if p in weaknesses][1:]
 assert len(nodes) == len(weaknesses), 'some weaknesses are not reachable from a pillar'
 
 with open(output, 'w', encoding='utf-8') as f:

@@ -68,5 +68,46 @@ pub fn cwe_search(h: u64, query: [u8], mut out: [u32]) -> u32 {
     return count
 }
 
+/// Every parent of each node, the primary one first, and every child.
+@export("cwe_links")
+pub fn cwe_links(h: u64, up: [u32], up_offs: [u32], down: [u32], down_offs: [u32]) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    load_links(mut e, up, up_offs, down, down_offs)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+/// CVEs by node and year.
+@export("cwe_counts")
+pub fn cwe_counts(h: u64, counts: [u32], years: u32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    load_counts(mut e, counts, years)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+/// Turns nodes into bubbles for a year, or back to the hierarchy.
+@export("cwe_year")
+pub fn cwe_year(h: u64, year: u32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    set_year(mut e, year)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+/// The nodes with most CVEs in the current year.
+@export("cwe_top")
+pub fn cwe_top(h: u64, mut out: [u32]) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    top(e, mut out)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+/// Rows of the tree that `cwex ID -d depth` prints. Returns how many.
+@export("cwe_tree")
+pub fn cwe_tree(h: u64, node: u32, depth: u32, mut out: [u32]) -> u32 {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return 0u32 }
+    let rows: u32 = tree(e, node, depth, mut out)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+    return rows
+}
+
 @export("cwe_root")
 pub fn root(version: u32) -> u32 { return version }

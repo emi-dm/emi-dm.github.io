@@ -1,0 +1,89 @@
+/// The letters of the name as particles. Each one is tied by a spring to its
+/// place; the pointer drags and spins those nearby, and they always come back.
+namespace hero_name
+
+pub const STRIDE: u64 = 3u64
+const STIFFNESS: f32 = 42.0f32
+const DAMPING: f32 = 5.5f32
+const REACH: f32 = 110.0f32
+
+pub struct Swarm {
+    pub home: Vec<f32>
+    pub x: Vec<f32>
+    pub y: Vec<f32>
+    pub vx: Vec<f32>
+    pub vy: Vec<f32>
+    pub loose: Vec<f32>
+    /// How hard the pointer pushes. It fades when the pointer stops, so the
+    /// name recomposes even with the pointer on top.
+    pub power: f32
+}
+
+/// `points` holds x, y pairs.
+pub fn swarm_new(points: [f32]) -> Swarm {
+    let n: u64 = points.len() / 2u64
+    let x: Vec<f32> = []
+    let y: Vec<f32> = []
+    let loose: Vec<f32> = []
+    for i in 0u64..n {
+        x.push(points[i * 2u64])
+        y.push(points[i * 2u64 + 1u64])
+        // Uneven springs, so the letters do not come back as a block
+        loose.push(0.55f32 + ((i * 7919u64) % 101u64).to_f32() / 112.0f32)
+    }
+    return Swarm {
+        home: points.to_vec(), x: move x, y: move y,
+        vx: Vec.filled<f32>(n, 0.0f32), vy: Vec.filled<f32>(n, 0.0f32),
+        loose: move loose, power: 0.0f32,
+    }
+}
+
+/// An explosion centred on a click.
+pub fn burst(mut s: Swarm, px: f32, py: f32) {
+    for i in 0u64..s.x.len() {
+        let dx: f32 = s.x[i] - px
+        let dy: f32 = s.y[i] - py
+        let d: f32 = std.f32.sqrt(dx * dx + dy * dy) + 1.0f32
+        let kick: f32 = 1500.0f32 * std.f32.exp(-d / 190.0f32) * s.loose[i]
+        s.vx[i] += (dx - dy * 0.5f32) / d * kick
+        s.vy[i] += (dy + dx * 0.5f32) / d * kick
+    }
+}
+
+/// Advances the particles and writes x, y and distance from home for each one.
+/// `speed` is how fast the pointer moves, in pixels per second.
+/// Returns 0 when every particle is back in place.
+pub fn step(mut s: Swarm, dt: f32, px: f32, py: f32, speed: f32, mut out: [f32]) -> f32 {
+    s.power = std.f32.max(s.power * std.f32.exp(-dt * 4.0f32), std.f32.min(1.0f32, speed / 700.0f32))
+    let moving: f32 = 0.0f32
+    let drag: f32 = std.f32.exp(-DAMPING * dt)
+    for i in 0u64..s.x.len() {
+        let hx: f32 = s.home[i * 2u64]
+        let hy: f32 = s.home[i * 2u64 + 1u64]
+        let fx: f32 = (hx - s.x[i]) * STIFFNESS * s.loose[i]
+        let fy: f32 = (hy - s.y[i]) * STIFFNESS * s.loose[i]
+        if s.power > 0.01f32 {
+            let dx: f32 = s.x[i] - px
+            let dy: f32 = s.y[i] - py
+            let d2: f32 = dx * dx + dy * dy
+            if d2 < REACH * REACH {
+                let d: f32 = std.f32.sqrt(d2) + 1.0f32
+                let t: f32 = 1.0f32 - d / (REACH + 1.0f32)
+                let push: f32 = 9000.0f32 * t * t * s.power * s.loose[i]
+                fx += (dx - dy * 0.7f32) / d * push
+                fy += (dy + dx * 0.7f32) / d * push
+            }
+        }
+        s.vx[i] = (s.vx[i] + fx * dt) * drag
+        s.vy[i] = (s.vy[i] + fy * dt) * drag
+        s.x[i] += s.vx[i] * dt
+        s.y[i] += s.vy[i] * dt
+        let off: f32 = std.f32.abs(s.x[i] - hx) + std.f32.abs(s.y[i] - hy)
+        moving = std.f32.max(moving, off + (std.f32.abs(s.vx[i]) + std.f32.abs(s.vy[i])) * 0.05f32)
+        let k: u64 = i * STRIDE
+        out[k] = s.x[i]
+        out[k + 1u64] = s.y[i]
+        out[k + 2u64] = off
+    }
+    return if moving < 0.4f32 && s.power <= 0.01f32 { 0.0f32 } else { moving + 0.01f32 }
+}
