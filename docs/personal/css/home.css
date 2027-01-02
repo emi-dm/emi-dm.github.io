@@ -608,6 +608,29 @@
     --card-line: rgba(15, 30, 56, 0.22);
 }
 
+/* At night the large card keeps the lime only for its details */
+[data-theme='dark'] .repo-card:first-child {
+    --card-bg: var(--night-raised);
+    --card-text: #edf2fa;
+    --card-muted: #c3cfe4;
+    --card-line: rgba(214, 226, 248, 0.2);
+    box-shadow: inset 0 0 0 1px rgba(185, 202, 108, 0.45);
+}
+
+[data-theme='dark'] .repo-card:first-child :is(.repo-title, .repo-icon, .repo-install) {
+    color: var(--leaf);
+}
+
+[data-theme='dark'] .repo-card:first-child .repo-copy-btn {
+    color: var(--leaf-ink);
+    background: var(--leaf);
+    border-color: var(--leaf);
+}
+
+[data-theme='dark'] .repo-card:first-child :focus-visible {
+    outline-color: var(--leaf);
+}
+
 .repo-card__top {
     display: flex;
     align-items: center;
