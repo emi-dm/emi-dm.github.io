@@ -401,33 +401,7 @@
             </div>
         </section>
 
-        <section id="arena" class="arcade-hall arcade-hall--teaser" aria-labelledby="arena-heading">
-            <div class="container">
-                <div class="arcade-hall__header">
-                    <div>
-                        <h2 class="section-title" id="arena-heading"><span class="px-badge" data-px="gamepad" aria-hidden="true"></span><span data-lang="en">Arcade</span><span data-lang="es" lang="es">Salón arcade</span></h2>
-                        <p class="arcade-intro"><span data-lang="en">Three classic machines — Pac-Man, Tetris and Neon Pinball — plus a prize stand for mini Emi.</span><span data-lang="es" lang="es">Tres máquinas clásicas — Pac-Man, Tetris y Neon Pinball — y un puesto de premios para mini Emi.</span></p>
-                        <a class="btn-primary" href="/arcade/"><span data-lang="en">Enter the arcade</span><span data-lang="es" lang="es">Entrar en el salón</span></a>
-                    </div>
-                    <ul class="arcade-door">
-                        <li><a class="cabinet" style="--cabinet: #3b82f6" href="/arcade/#pacman">
-                            <canvas class="cabinet__art" data-sign="Pac-Man" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">Pac-Man</strong>
-                        </a></li>
-                        <li><a class="cabinet" style="--cabinet: #8b5cf6" href="/arcade/#tetris">
-                            <canvas class="cabinet__art" data-sign="Tetris" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">Tetris</strong>
-                        </a></li>
-                        <li><a class="cabinet" style="--cabinet: #06b6d4" href="/arcade/#pinball">
-                            <canvas class="cabinet__art" data-sign="Neon Pinball" width="48" height="72" aria-hidden="true"></canvas>
-                            <strong class="cabinet__name">Neon Pinball</strong>
-                        </a></li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
-        <section id="publications" class="section section-alt" aria-labelledby="pub-heading">
+        <section id="publications" class="section" aria-labelledby="pub-heading">
             <div class="container">
                 <h2 class="section-title" id="pub-heading"><span class="px-badge" data-px="scroll" aria-hidden="true"></span><span data-i18n="publications.title">Publications</span></h2>
                 <ul class="publications-list">
@@ -504,10 +478,6 @@
     <script src="/personal/script.js" defer></script>
     <script src="/personal/pixel-sprites.js" defer></script>
     <script type="module" src="/personal/mascot.js"></script>
-    <script type="module">
-        import { startCabinets } from '/personal/cabinets.js';
-        startCabinets();
-    </script>
     <script>
         document.getElementById('footer-year').textContent = String(new Date().getFullYear());
     </script>
