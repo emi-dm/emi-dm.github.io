@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Builds www/personal/cwe-map/cwe.json from MITRE's CWE XML catalog.
+"""Builds www/personal/cwe-map/cwe.json with cwe-explorer (pip install cwe-explorer).
 
-Usage: build_data.py cwec_vX.Y.xml cwe.json
+Usage: build_data.py OUTPUT [CATALOG]
+CATALOG is a local .xml or .zip from MITRE. Without it, cwe-explorer downloads
+the latest one.
+
 Each node is [id, name, level, parent index, search text, description].
 Nodes are in depth-first order, so a parent always precedes its children and
 a subtree is a contiguous range. The Blood engine relies on that order.
@@ -9,33 +12,33 @@ a subtree is a contiguous range. The Blood engine relies on that order.
 import json
 import re
 import sys
-import xml.etree.ElementTree as ET
 
-root = ET.parse(sys.argv[1]).getroot()
-ns = {'c': root.tag[1:].split('}')[0]}
+from cwe_explorer.data import load_catalog
+from cwe_explorer.details import load_details
+
+output = sys.argv[1]
+source = sys.argv[2] if len(sys.argv) > 2 else None
+# Without a local file, refresh: the cached catalog could be an old one
+catalog = load_catalog(source, refresh=source is None)
+details = load_details(catalog['version'], catalog['date'], source)
 LEVELS = ['Pillar', 'Class', 'Base', 'Variant', 'Compound']
 
 
-def text(el):
-    return re.sub(r'\s+', ' ', ''.join(el.itertext())).strip() if el is not None else ''
+def alternate_terms(i):
+    return [item['head'] for section in details.get(i, []) if section['key'] == 'Alternate_Terms'
+            for item in section['items']]
 
 
-weaknesses = {}
-for w in root.find('c:Weaknesses', ns):
-    if w.get('Status') == 'Deprecated':
-        continue
-    parents = [
-        (r.get('Ordinal') != 'Primary', int(r.get('CWE_ID')))
-        for r in w.findall('c:Related_Weaknesses/c:Related_Weakness', ns)
-        if r.get('Nature') == 'ChildOf' and r.get('View_ID') == '1000'
-    ]
-    weaknesses[int(w.get('ID'))] = {
-        'name': w.get('Name'),
-        'level': LEVELS.index(w.get('Abstraction')),
-        'parents': [p for _, p in sorted(parents, key=lambda t: t[0])],
-        'terms': [text(t) for t in w.findall('c:Alternate_Terms/c:Alternate_Term/c:Term', ns)],
-        'description': text(w.find('c:Description', ns)),
+weaknesses = {
+    int(i): {
+        'name': w['name'],
+        'level': LEVELS.index(w['abstraction']),
+        'parents': w['parents'],
+        'terms': alternate_terms(i),
+        'description': w['description'],
     }
+    for i, w in catalog['weaknesses'].items() if w['status'] != 'Deprecated'
+}
 
 children = {}
 for i, w in weaknesses.items():
@@ -63,6 +66,6 @@ for top in sorted(children[None]):
     visit(top, -1)
 assert len(nodes) == len(weaknesses), 'some weaknesses are not reachable from a pillar'
 
-with open(sys.argv[2], 'w', encoding='utf-8') as f:
-    json.dump({'version': root.get('Version'), 'nodes': nodes}, f, ensure_ascii=False, separators=(',', ':'))
-print(f"CWE {root.get('Version')}: {len(nodes)} weaknesses")
+with open(output, 'w', encoding='utf-8') as f:
+    json.dump({'version': catalog['version'], 'nodes': nodes}, f, ensure_ascii=False, separators=(',', ':'))
+print(f"CWE {catalog['version']}: {len(nodes)} weaknesses")
