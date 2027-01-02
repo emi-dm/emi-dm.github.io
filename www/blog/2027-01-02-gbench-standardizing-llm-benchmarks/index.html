@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Google DeepMind's gBench, my TUI contribution, and the case for one benchmark standard | Emilio Delgado</title>
+    <meta name="description" content="How Google DeepMind's gBench unifies capability evaluation and serving performance, what went into my merged gbench-tui (PR #230), and why LLM benchmarking needs a single canonical standard." />
+    <link rel="icon" type="image/svg+xml" href="/personal/logo.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/personal/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/personal/logo-180.png?v=2" />
+    <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+        // Apply the saved theme and language before first paint
+        (function (root) {
+            try {
+                root.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                root.lang = localStorage.getItem('language') || 'en';
+            } catch (_) {}
+        })(document.documentElement);
+    </script>
+    <link rel="stylesheet" href="/personal/style.css" />
+</head>
+<body>
+    <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-brand" href="/">
+                <img class="site-brand__mark" src="/personal/logo.svg" alt="" width="40" height="40" />
+                <span class="site-brand__text"><strong>Emilio Delgado</strong><span data-i18n="nav.tagline">AI and software research</span></span>
+            </a>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="nav-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="site-header__panel" id="nav-menu">
+                <nav aria-label="Main" data-i18n-aria="a11y.mainNav">
+                    <ul class="nav-list">
+                        <li><a class="nav-link" href="/#about" data-i18n="nav.about">About</a></li>
+                        <li><a class="nav-link" href="/#timeline" data-i18n="nav.timeline">Journey</a></li>
+                        <li><a class="nav-link" href="/#research" data-i18n="nav.interests">Research</a></li>
+                        <li><a class="nav-link" href="/#projects" data-i18n="nav.projects">Projects</a></li>
+                        <li><a class="nav-link" href="/#repositories" data-i18n="nav.repositories">Repositories</a></li>
+                        <li><a class="nav-link" href="/#publications" data-i18n="nav.publications">Publications</a></li>
+                        <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
+                        <li><a class="nav-link" href="/arcade/" data-i18n="nav.arcade">Arcade</a></li>
+                    </ul>
+                </nav>
+                <div class="nav-controls">
+                    <button type="button" id="lang-toggle" class="control-btn control-btn--lang" lang="es" aria-label="ES, cambiar a español">ES</button>
+                    <button type="button" id="theme-toggle" class="control-btn control-btn--theme" aria-label="Switch to dark theme">
+                        <span class="theme-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="post-page" id="main-content" tabindex="-1">
+        <article
+            class="post-page__inner"
+            data-page-title-en="Google DeepMind's gBench, my TUI contribution, and the case for one benchmark standard | Emilio Delgado"
+            data-page-title-es="gBench de Google DeepMind, mi contribución con la TUI y la idea de estandarizar los benchmarks | Emilio Delgado"
+            data-page-description-en="How Google DeepMind's gBench unifies capability evaluation and serving performance, what went into my merged gbench-tui (PR #230), and why LLM benchmarking needs a single canonical standard."
+            data-page-description-es="Cómo gBench de Google DeepMind unifica evaluación de capacidades y rendimiento de servicio, qué incluye mi PR #230 integrada (gbench-tui) y por qué necesitamos concentrar y estandarizar los benchmarks en una única herramienta."
+        >
+            <section data-lang="en">
+                <a class="post-back" href="/blog/">← Back to blog</a>
+                <header class="post-header">
+                    <p class="post-meta">2027-01-02 · <a href="https://emi-dm.github.io">Emi</a></p>
+                    <h1 class="post-title">Google DeepMind's gBench, my TUI contribution, and the case for one benchmark standard</h1>
+                    <p class="post-description">How Google DeepMind's <code>gBench</code> unifies capability evaluation and serving performance, what went into my merged <code>gbench-tui</code> contribution (PR #230), and why I believe we need a single canonical tool to standardize LLM benchmarking.</p>
+                    <div class="post-tags">
+                        <span class="post-tag">gbench</span>
+                        <span class="post-tag">benchmarking</span>
+                        <span class="post-tag">llm</span>
+                        <span class="post-tag">open-source</span>
+                        <span class="post-tag">tui</span>
+                    </div>
+                    <figure class="sandbox-cover">
+                        <div class="sandbox-cover__scene gbench-cover__scene">
+                            <div class="kits-cover__brand">
+                                <span class="gbench-cover__wordmark">g<span>Bench</span></span>
+                                <span class="gbench-cover__sub">google-deepmind/gbench · Apache 2.0</span>
+                                <span class="kits-cover__tag">PR #230 Merged · gbench-tui / gbt</span>
+                            </div>
+                            <div class="gbench-cover__tui" aria-hidden="true">
+                                <div class="gbench-cover__tui-top">
+                                    <span>gbt --results-dir ./results</span>
+                                    <span>v1</span>
+                                </div>
+                                <div class="gbench-cover__tui-tabs">
+                                    <i>1 Dash</i><i>2 Run</i><i>3 Queue</i><i>4 Diff</i><i>5 Suites</i>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>Golden Set</span><b style="--w: 96%"></b><span>49/49</span>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>9 Pillars</span><b style="--w: 84%"></b><span>canonical</span>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>P99 SLO</span><b style="--w: 91%"></b><span>pass</span>
+                                </div>
+                            </div>
+                        </div>
+                        <figcaption>Personal article about contributing to the open-source <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench</a> project (not affiliated with Google DeepMind).</figcaption>
+                    </figure>
+                </header>
+
+                <div class="post-prose">
+                    <p><strong>TL;DR:</strong> Evaluating an open-weights LLM today usually means gluing together half a dozen incompatible scripts for throughput, academic evals, chat-template checks, and agent loops. Google DeepMind's <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> tackles that fragmentation head-on by unifying serving performance and three capability tiers over one OpenAI-compatible <code>/v1</code> contract. Yesterday my optional Textual terminal interface (<code>gbench-tui</code> / <code>gbt</code>, <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230</a>) was merged upstream—and it reinforced a conviction I have been working toward across both <code>slm-bench</code> and <code>gBench</code>: the ecosystem needs <strong>one canonical, extensible tool</strong> to concentrate and standardize how benchmarks are run, verified, and compared.</p>
+
+                    <h2>The problem: why LLM benchmarking feels broken</h2>
+
+                    <p>Anyone who has tried to evaluate an open-weights model seriously knows the ritual. You grab one script to measure tokens per second on vLLM, a second harness to run GPQA or LiveCodeBench, a third script to test tool calling, and an ad-hoc loop to check whether your chat template breaks multi-turn agents.</p>
+
+                    <p>Even worse, two people running "the same benchmark" on the same checkpoint regularly get wildly different numbers because every harness quietly makes its own choices:</p>
+
+                    <ul>
+                        <li><strong>Disconnected speed and accuracy:</strong> Serving scripts report throughput without checking whether quantization, KV-cache pressure, or speculative decoding silently degraded output quality.</li>
+                        <li><strong>Unpinned protocols:</strong> Different chat templates, system prompts, reasoning-token caps, or response parsers turn small configuration drift into massive score swings.</li>
+                        <li><strong>Silent failure masking:</strong> When an endpoint times out or drops malformed JSON, many ad-hoc scripts score the missing sample as <code>0</code> instead of flagging a harness failure.</li>
+                        <li><strong>Incompatible outputs:</strong> Every tool invents its own CSV/JSON schema, making fair side-by-side comparisons across hardware or model versions painful.</li>
+                    </ul>
+
+                    <p>Switch between a fragmented multi-script setup and a unified canonical harness below to see where comparability breaks down:</p>
+
+                    <figure class="fig" data-figure="gbench-fragmentation">
+                        <figcaption>Comparing disconnected benchmark scripts against a single OpenAI <code>/v1</code> canonical harness with scaffold versioning.</figcaption>
+                    </figure>
+
+                    <h2>What Google DeepMind's <code>gBench</code> gets right</h2>
+
+                    <p>When Google DeepMind open-sourced <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> (Apache 2.0), what caught my eye was not just the size of the catalog—it was the engineering discipline documented in <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Instead of treating serving performance and model capability as separate worlds, <code>gBench</code> tests both through the exact same OpenAI-compatible <code>/v1</code> interface (either launching a local vLLM server or connecting to any remote endpoint such as vLLM, Ollama, or Cloud Run via <code>--remote-endpoint</code>).</p>
+
+                    <p>It organizes evaluation into three capability tiers plus serving and speculative-decoding benchmarks:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Layer</th>
+                                <th scope="col">Flag</th>
+                                <th scope="col">What it measures</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Tier 1: Academic &amp; domain evals</strong></td>
+                                <td><code>--evals</code></td>
+                                <td>Canonical Python suites across <strong>9 pillars</strong> (scientific reasoning, math, coding, long context, tool use, multimodal vision, safety, pretraining base models, and audio/speech), with <code>--thinking</code> / <code>--no-thinking</code> budgets, custom plugins (<code>--eval-plugins-dir</code>), distributed <code>--shard</code>/<code>--merge</code>, and <code>--rescore-only</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tier 2: Golden Set</strong></td>
+                                <td><code>--golden-only</code></td>
+                                <td><strong>49 deterministic checks</strong> across <code>capability</code> (33 cases) and <code>api_contract</code> (16 cases), including 4 paired chat-template sensitivity tests that distinguish a broken template from a weak model.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tier 3: Agentic QA</strong></td>
+                                <td><code>--quality-only</code></td>
+                                <td>Pinned GemmaClaw / OpenClaw multi-turn scenarios (tool calling, session memory, plugin routing) running inside an isolated no-network Docker container where keys stay behind a unix-socket relay.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Serving &amp; SpecDec</strong></td>
+                                <td><code>--stress-test</code> / <code>--specdec</code></td>
+                                <td>TTFT, TPOT, ITL, open-loop Poisson stress sweeps with certified P99 SLO limits, repeatability gates (<code>--max-cv-percent</code>), GPU tier validation, and speculative decoding acceptance length (<code>tau</code>).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>Just as important are its honesty guarantees: every run records a <code>scaffold_id</code> and <code>leaderboard_comparable</code> status so results that deviate from a canonical protocol are clearly flagged, and harness or endpoint failures emit <code>null</code> (<code>withheld</code>) rather than silently logging a fake <code>0</code>.</p>
+
+                    <p>Explore each evaluation layer and its canonical CLI invocation:</p>
+
+                    <figure class="fig" data-figure="gbench-tiers">
+                        <figcaption>Interactive overview of <code>gBench</code>'s three capability tiers and serving performance layer over a single <code>/v1</code> endpoint.</figcaption>
+                    </figure>
+
+                    <h2>My contribution: bringing a keyboard-first TUI to <code>gBench</code> (PR #230)</h2>
+
+                    <p>When I started using <code>gBench</code> on remote GPU machines over SSH, I immediately noticed a workflow gap. The CLI is great for scripted sweeps and CI, and <code>gbench-web</code> is great in a local browser—but when you live inside a terminal over SSH, configuring complex runs, watching live progress, inspecting per-suite traces, and comparing runs side by side shouldn't require forwarding web ports or memorizing twenty flags.</p>
+
+                    <p>I had already felt this firsthand while building my own local benchmarking tool, <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a>. So I forked <code>gBench</code> (<a href="https://github.com/emi-dm/gbench" target="_blank" rel="noreferrer"><code>emi-dm/gbench</code></a>), prototyped an early Terminal User Interface (PRs #90 and #91), iterated on the architecture to meet every upstream constraint, and submitted <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer"><strong>PR #230: <code>feat(tui): add optional Textual UI (gbench-tui)</code></strong></a>—which was merged into <code>google-deepmind/gbench</code> on <strong>January 1, 2027</strong> (<code>d04d9c7</code>, 34 files, backed by 68 headless Textual pilot tests and 0 mypy errors).</p>
+
+                    <h3>Design constraints that mattered most</h3>
+
+                    <p>Contributing to a strict benchmarking harness taught me that a UI must <em>never</em> become a second, slightly different evaluation engine. Every architectural choice in <code>gbench-tui</code> (also exposed as <code>gbt</code>) follows four rules:</p>
+
+                    <ol>
+                        <li><strong>Zero core impact &amp; strict lazy imports:</strong> <code>textual&gt;=3.0.0</code> lives strictly under the optional <code>[tui]</code> extra. Importing <code>gbench</code> or <code>gbench.tui</code> never imports <code>textual</code>; running <code>gbench-tui</code> without the extra installed prints <code>pip install "gbench[tui]"</code> and exits with code <code>2</code>.</li>
+                        <li><strong>Canonical execution only:</strong> The New Run builder generates and validates runs through the exact same <code>JobSpec</code> and <code>JobSpec.to_cli_argv()</code> used by the rest of <code>gBench</code>, displaying the live canonical CLI command before you launch.</li>
+                        <li><strong>Shared queue &amp; safe multi-process locking:</strong> <code>gbt</code> shares <code>.gbench_web.sqlite3</code> and <code>.gbench_web.scheduler.lock</code> with <code>gbench-web</code>. If a web instance or another terminal already owns the lock, <code>gbt</code> automatically opens in <strong>read-only inspect mode</strong> so two schedulers never fight over the same GPU or results folder.</li>
+                        <li><strong>Canonical artifacts &amp; preflight ergonomics:</strong> Every score comes straight from <code>summary.json</code>, <code>metadata.json</code>, <code>eval_summary.csv</code>, and per-suite JSON artifacts—plus built-in <code>Preflight</code> / <code>Dry Run</code> checks and streaming local <code>docker build</code> guidance (including ARM64 <code>--platform linux/amd64</code> detection when suite images require x86 wheels).</li>
+                    </ol>
+
+                    <h3>Try the five views of <code>gbench-tui</code> (<code>gbt</code>)</h3>
+
+                    <p>Click through the five keyboard views (<code>1</code>–<code>5</code>) and toggle the process lock simulation below to see how <code>gbt</code> behaves inside a terminal:</p>
+
+                    <figure class="fig" data-figure="gbench-tui">
+                        <figcaption>Interactive walkthrough of the five views shipped in <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230</a> (<code>gbench/tui/</code>) and cross-process scheduler lock coordination.</figcaption>
+                    </figure>
+
+                    <p>Installing and launching it from <code>google-deepmind/gbench</code> takes two commands:</p>
+
+                    <pre><code class="language-bash">pip install "gbench[tui]"
+gbt --results-dir ./results
+</code></pre>
+
+                    <p>One of the most rewarding moments of open source happened less than 24 hours after the merge: other contributors immediately started refining <code>gbench-tui</code>—fixing metric direction labels for lower-is-better suites (<a href="https://github.com/google-deepmind/gbench/pull/342" target="_blank" rel="noreferrer">#342</a>) and separating per-batch serving rows in comparisons (<a href="https://github.com/google-deepmind/gbench/pull/343" target="_blank" rel="noreferrer">#343</a>). That is when you know a piece of infrastructure is actually alive.</p>
+
+                    <h2>The bigger vision: one tool to concentrate and standardize benchmarks</h2>
+
+                    <p>Building <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> from scratch and then contributing <code>gbench-tui</code> upstream to DeepMind's <code>gBench</code> crystallized an idea I keep coming back to: <strong>we should stop reinventing the benchmarking harness for every model family, lab, or paper, and instead converge on one canonical, modular standard.</strong></p>
+
+                    <p>To be clear, I am <em>not</em> arguing that everyone should only run one fixed list of public benchmarks. Private, domain-specific evaluations remain essential to detect overfitting and <em>benchmaxxing</em>. What needs to be standardized is the <strong>evaluation substrate</strong>—the layer that talks to the model, isolates untrusted code, enforces provenance, schedules jobs, and compares results.</p>
+
+                    <p>In my view, a truly unified benchmark tool rests on four pillars:</p>
+
+                    <ul>
+                        <li><strong>One endpoint contract for speed and quality:</strong> Measure latency/SLO behavior and reasoning accuracy against the exact same OpenAI-compatible <code>/v1</code> server, quantization, and parser flags.</li>
+                        <li><strong>Honest, versioned provenance:</strong> Every result must carry its scaffold version, hardware context, and comparability rules—treating missing or errored samples as <code>withheld</code> rather than silently turning outages into <code>0%</code>.</li>
+                        <li><strong>Open extensibility with real isolation:</strong> Researchers and companies should be able to plug in custom suites (such as security/CWE benchmarks, local SLM suites, or internal agent tasks) via plugins and sandboxed containers without writing a new runner, queue, or report parser.</li>
+                        <li><strong>One core engine, multiple interfaces:</strong> Different workflows need different frontends—CLI for CI/CD, Web UI for teams, TUI for SSH/GPU servers, and MCP so coding agents can inspect and compare runs directly—all reading and writing the <em>exact same</em> canonical artifacts.</li>
+                    </ul>
+
+                    <p>Click each interface below to see how one canonical core eliminates duplicated logic across workflows:</p>
+
+                    <figure class="fig" data-figure="gbench-hub">
+                        <figcaption>One canonical engine (<code>JobSpec</code>, SQLite queue + lock, and versioned artifacts) serving CLI, Web, TUI (<code>gbt</code>), and read-only MCP clients.</figcaption>
+                    </figure>
+
+                    <h2>Conclusion</h2>
+
+                    <p>The fastest way to make LLM evaluations more trustworthy is to remove the accidental variance between harnesses. Google DeepMind's <code>gBench</code> is one of the strongest steps in that direction so far: vendor-neutral over <code>/v1</code>, strict about provenance, honest when something fails, and open to community extensions.</p>
+
+                    <p>Having <code>gbench-tui</code> merged into upstream <code>gBench</code> is a small step toward that vision—making canonical benchmarking just as ergonomic from a terminal as a throwaway script, so nobody has an excuse to roll a sixth incompatible harness.</p>
+
+                    <h2>Sources and references</h2>
+                    <ul>
+                        <li><a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench repository</a></li>
+                        <li><a href="https://google-deepmind.github.io/gbench/" target="_blank" rel="noreferrer">Official gBench documentation</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230: feat(tui): add optional Textual UI (gbench-tui)</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/blob/main/docs/tui.md" target="_blank" rel="noreferrer">gBench Terminal UI documentation (docs/tui.md)</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer">What gBench is and who it is for (docs/GOSPEL.md)</a></li>
+                        <li><a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer">slm-bench: local SLM benchmarking with lighteval, TUI, and Docker Sandboxes</a></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section data-lang="es">
+                <a class="post-back" href="/blog/">← Volver al blog</a>
+                <header class="post-header">
+                    <p class="post-meta">2027-01-02 · <a href="https://emi-dm.github.io">Emi</a></p>
+                    <h1 class="post-title">gBench de Google DeepMind, mi contribución con la TUI y la idea de estandarizar los benchmarks</h1>
+                    <p class="post-description">Cómo <code>gBench</code> de Google DeepMind unifica evaluación de capacidades y rendimiento de servicio, qué incluye mi PR #230 integrada (<code>gbench-tui</code>) y por qué creo que necesitamos una única herramienta canónica para concentrar y estandarizar el benchmarking de LLM.</p>
+                    <div class="post-tags">
+                        <span class="post-tag">gbench</span>
+                        <span class="post-tag">benchmarking</span>
+                        <span class="post-tag">llm</span>
+                        <span class="post-tag">open-source</span>
+                        <span class="post-tag">tui</span>
+                    </div>
+                    <figure class="sandbox-cover">
+                        <div class="sandbox-cover__scene gbench-cover__scene">
+                            <div class="kits-cover__brand">
+                                <span class="gbench-cover__wordmark">g<span>Bench</span></span>
+                                <span class="gbench-cover__sub">google-deepmind/gbench · Apache 2.0</span>
+                                <span class="kits-cover__tag">PR #230 integrada · gbench-tui / gbt</span>
+                            </div>
+                            <div class="gbench-cover__tui" aria-hidden="true">
+                                <div class="gbench-cover__tui-top">
+                                    <span>gbt --results-dir ./results</span>
+                                    <span>v1</span>
+                                </div>
+                                <div class="gbench-cover__tui-tabs">
+                                    <i>1 Dash</i><i>2 Run</i><i>3 Queue</i><i>4 Diff</i><i>5 Suites</i>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>Golden Set</span><b style="--w: 96%"></b><span>49/49</span>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>9 Pilares</span><b style="--w: 84%"></b><span>canónico</span>
+                                </div>
+                                <div class="gbench-cover__meter">
+                                    <span>P99 SLO</span><b style="--w: 91%"></b><span>pass</span>
+                                </div>
+                            </div>
+                        </div>
+                        <figcaption>Artículo personal sobre mi contribución al proyecto open source <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench</a> (sin afiliación con Google DeepMind).</figcaption>
+                    </figure>
+                </header>
+
+                <div class="post-prose">
+                    <p><strong>TL;DR:</strong> Evaluar en serio un LLM de pesos abiertos suele obligarte a pegar con cinta media docena de scripts incompatibles entre sí para latencia, benchmarks académicos, plantillas de chat y agentes. <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a>, el arnés open source de Google DeepMind, ataca esa fragmentación unificando rendimiento de servicio y tres niveles de capacidades sobre un mismo contrato <code>/v1</code> compatible con OpenAI. Ayer se integró en el repositorio oficial mi interfaz de terminal opcional en Textual (<code>gbench-tui</code> / <code>gbt</code>, <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230</a>), un hito que refuerza una idea que llevo tiempo persiguiendo entre <code>slm-bench</code> y <code>gBench</code>: necesitamos <strong>una única herramienta canónica y extensible</strong> para concentrar y estandarizar cómo ejecutamos, verificamos y comparamos benchmarks.</p>
+
+                    <h2>El problema: por qué el benchmarking de LLM está roto</h2>
+
+                    <p>Cualquiera que haya evaluado modelos de pesos abiertos conoce bien el ritual. Usas un script para medir tokens por segundo en vLLM, otro arnés distinto para lanzar GPQA o LiveCodeBench, un tercer repositorio para <em>tool calling</em> y un bucle improvisado para comprobar si la plantilla de chat rompe las conversaciones multiturno.</p>
+
+                    <p>Lo peor es que dos personas ejecutando «el mismo benchmark» sobre exactamente el mismo modelo obtienen cifras muy distintas porque cada herramienta decide detalles críticos por su cuenta:</p>
+
+                    <ul>
+                        <li><strong>Velocidad y precisión desconectadas:</strong> los scripts de rendimiento reportan throughput sin comprobar si la cuantización, la presión de KV-cache o la decodificación especulativa han degradado la calidad real.</li>
+                        <li><strong>Protocolos sin fijar:</strong> pequeñas diferencias en la plantilla de chat, el <em>system prompt</em>, el límite de tokens de razonamiento o el parser de respuestas provocan saltos enormes en la puntuación.</li>
+                        <li><strong>Fallos silenciosos disfrazados de cero:</strong> cuando el servidor da timeout o devuelve JSON mal formado, muchos scripts puntúan la muestra como <code>0</code> en vez de marcar un fallo del arnés.</li>
+                        <li><strong>Resultados incompatibles:</strong> cada herramienta inventa su propio CSV o JSON, lo que vuelve penosa cualquier comparación justa entre modelos o configuraciones de hardware.</li>
+                    </ul>
+
+                    <p>Alterna abajo entre el enfoque fragmentado habitual y un arnés unificado para ver dónde se rompe la comparabilidad:</p>
+
+                    <figure class="fig" data-figure="gbench-fragmentation">
+                        <figcaption>Comparación entre scripts desconectados y un arnés canónico único sobre <code>/v1</code> con versionado de <em>scaffold</em>.</figcaption>
+                    </figure>
+
+                    <h2>Qué hace bien <code>gBench</code> de Google DeepMind</h2>
+
+                    <p>Cuando Google DeepMind liberó <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> bajo licencia Apache 2.0, lo que más me llamó la atención no fue solo el tamaño de su catálogo, sino el rigor de diseño explicado en <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. En lugar de separar rendimiento y calidad en mundos distintos, <code>gBench</code> mide ambos contra exactamente la misma interfaz HTTP <code>/v1</code> compatible con OpenAI (ya sea arrancando un vLLM local o conectándose con <code>--remote-endpoint</code> a vLLM, Ollama o Cloud Run).</p>
+
+                    <p>La evaluación se organiza en tres niveles de capacidades más pruebas de rendimiento en servicio y decodificación especulativa:</p>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Capa</th>
+                                <th scope="col">Flag</th>
+                                <th scope="col">Qué mide</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Nivel 1: Evals académicas y de dominio</strong></td>
+                                <td><code>--evals</code></td>
+                                <td>Suites canónicas en Python repartidas en <strong>9 pilares</strong> (razonamiento científico, matemáticas, código, contexto largo, uso de herramientas, visión multimodal, seguridad, modelos base de preentrenamiento y audio/voz), con presupuestos <code>--thinking</code> / <code>--no-thinking</code>, plugins propios (<code>--eval-plugins-dir</code>), ejecución distribuida (<code>--shard</code>/<code>--merge</code>) y <code>--rescore-only</code>.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nivel 2: Golden Set</strong></td>
+                                <td><code>--golden-only</code></td>
+                                <td><strong>49 comprobaciones deterministas</strong> en dos pistas: <code>capability</code> (33 casos) y <code>api_contract</code> (16 casos), incluyendo 4 pares de sensibilidad de plantilla de chat para distinguir un template roto de un modelo flojo.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Nivel 3: QA agéntica</strong></td>
+                                <td><code>--quality-only</code></td>
+                                <td>Escenarios multiturno fijados de GemmaClaw / OpenClaw (herramientas, memoria de sesión y enrutado de plugins) dentro de un contenedor Docker aislado sin red, con un relay por socket Unix para que ninguna clave toque al modelo.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Serving y SpecDec</strong></td>
+                                <td><code>--stress-test</code> / <code>--specdec</code></td>
+                                <td>TTFT, TPOT, ITL, barridos de estrés Poisson en lazo abierto con límites P99 SLO certificados, control de repetibilidad (<code>--max-cv-percent</code>), validación de GPU y longitud de aceptación especulativa (<code>tau</code>).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>Igual de importantes son sus garantías de honestidad: cada ejecución guarda su <code>scaffold_id</code> y el indicador <code>leaderboard_comparable</code> para saber si dos resultados son realmente comparables, y si falla el arnés o el endpoint se emite <code>null</code> (<code>withheld</code>) en lugar de un falso <code>0</code>.</p>
+
+                    <p>Explora cada capa de evaluación y su comando canónico:</p>
+
+                    <figure class="fig" data-figure="gbench-tiers">
+                        <figcaption>Resumen interactivo de los tres niveles de capacidad y la capa de rendimiento de <code>gBench</code> sobre un mismo servidor <code>/v1</code>.</figcaption>
+                    </figure>
+
+                    <h2>Mi contribución: llevar una TUI pensada para teclado a <code>gBench</code> (PR #230)</h2>
+
+                    <p>Al empezar a usar <code>gBench</code> en máquinas remotas con GPU conectadas por SSH, noté rápido una fricción clara. La CLI es ideal para automatizar y CI, y <code>gbench-web</code> funciona genial en navegador local; pero cuando trabajas dentro de una terminal por SSH, configurar ejecuciones complejas, seguir la cola en vivo, inspeccionar trazas y comparar resultados no debería obligarte a abrir túneles de puertos ni a memorizar veinte flags.</p>
+
+                    <p>Ya había vivido ese mismo problema diseñando <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a>. Así que hice un fork (<a href="https://github.com/emi-dm/gbench" target="_blank" rel="noreferrer"><code>emi-dm/gbench</code></a>), prototipé las primeras versiones de la interfaz de terminal (PRs #90 y #91), refiné la arquitectura para cumplir todas las reglas del repositorio y abrí la <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer"><strong>PR #230: <code>feat(tui): add optional Textual UI (gbench-tui)</code></strong></a>, que quedó integrada en <code>google-deepmind/gbench</code> el <strong>1 de enero de 2027</strong> (commit <code>d04d9c7</code>, 34 archivos, 68 tests <em>headless</em> con Textual pilot y 0 errores de mypy).</p>
+
+                    <h3>Decisiones de diseño clave</h3>
+
+                    <p>Contribuir a un arnés de evaluación estricto deja una lección muy clara: una interfaz <em>nunca</em> debe convertirse en un segundo motor de benchmarking ligeramente distinto. Toda la arquitectura de <code>gbench-tui</code> (accesible también con el alias corto <code>gbt</code>) gira en torno a cuatro reglas:</p>
+
+                    <ol>
+                        <li><strong>Cero impacto en el núcleo e importación perezosa estricta:</strong> <code>textual&gt;=3.0.0</code> vive únicamente en el extra opcional <code>[tui]</code>. Hacer <code>import gbench</code> o <code>import gbench.tui</code> nunca importa <code>textual</code>; si ejecutas <code>gbench-tui</code> sin el extra instalado, imprime <code>pip install "gbench[tui]"</code> y sale con código <code>2</code>.</li>
+                        <li><strong>Ejecución 100 % canónica:</strong> el constructor de <em>New Run</em> valida y construye cada trabajo mediante el mismo <code>JobSpec</code> y <code>JobSpec.to_cli_argv()</code> que el resto de <code>gBench</code>, mostrando la vista previa exacta del comando CLI antes de lanzar nada.</li>
+                        <li><strong>Cola compartida y bloqueo seguro entre procesos:</strong> <code>gbt</code> reutiliza <code>.gbench_web.sqlite3</code> y <code>.gbench_web.scheduler.lock</code> junto con <code>gbench-web</code>. Si ya hay una instancia web u otra terminal con el bloqueo activo, <code>gbt</code> se abre automáticamente en <strong>modo inspección de solo lectura</strong> para evitar que dos planificadores pisen la misma GPU o carpeta de resultados.</li>
+                        <li><strong>Artefactos canónicos y preflight guiado:</strong> cada puntuación se lee directamente de <code>summary.json</code>, <code>metadata.json</code>, <code>eval_summary.csv</code> y los JSON por suite, añadiendo comprobaciones <code>Preflight</code> / <code>Dry Run</code> y asistencia para <code>docker build</code> local (con detección automática de <code>--platform linux/amd64</code> en equipos ARM64 cuando alguna suite requiere binarios x86).</li>
+                    </ol>
+
+                    <h3>Recorre las cinco vistas de <code>gbench-tui</code> (<code>gbt</code>)</h3>
+
+                    <p>Pulsa entre las cinco vistas de teclado (<code>1</code>–<code>5</code>) y prueba la simulación de bloqueo entre procesos para ver cómo trabaja <code>gbt</code> desde la terminal:</p>
+
+                    <figure class="fig" data-figure="gbench-tui">
+                        <figcaption>Simulador interactivo de las cinco vistas integradas en la <a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230</a> (<code>gbench/tui/</code>) y del bloqueo coordinado entre procesos.</figcaption>
+                    </figure>
+
+                    <p>Instalarla y abrirla desde <code>google-deepmind/gbench</code> son dos comandos:</p>
+
+                    <pre><code class="language-bash">pip install "gbench[tui]"
+gbt --results-dir ./results
+</code></pre>
+
+                    <p>Uno de los momentos más gratificantes del open source llegó menos de 24 horas después del merge: otros colaboradores ya estaban enviando mejoras sobre <code>gbench-tui</code>, afinando la dirección de métricas donde menos es mejor (<a href="https://github.com/google-deepmind/gbench/pull/342" target="_blank" rel="noreferrer">#342</a>) y separando las filas de rendimiento por tamaño de lote en las comparativas (<a href="https://github.com/google-deepmind/gbench/pull/343" target="_blank" rel="noreferrer">#343</a>). Ahí es cuando confirmas que la herramienta está viva.</p>
+
+                    <h2>La idea de fondo: una única herramienta para concentrar y estandarizar los benchmarks</h2>
+
+                    <p>Construir <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> desde cero y después llevar <code>gbench-tui</code> al repositorio oficial de DeepMind me terminó de confirmar una idea que considero fundamental: <strong>deberíamos dejar de reinventar un arnés de evaluación nuevo para cada familia de modelos, laboratorio o paper, y converger hacia un único estándar modular y canónico.</strong></p>
+
+                    <p>Conviene matizarlo bien: no defiendo que todo el mundo evalúe solo una lista cerrada de benchmarks públicos. Los conjuntos privados y específicos de dominio siguen siendo imprescindibles para evitar el sobreajuste y el <em>benchmaxxing</em>. Lo que necesitamos estandarizar es la <strong>infraestructura común de evaluación</strong>: la capa que habla con el modelo, aísla el código generado, registra la trazabilidad, gestiona colas y compara resultados.</p>
+
+                    <p>En mi visión, una herramienta única capaz de concentrar el benchmarking moderno se apoya en cuatro pilares:</p>
+
+                    <ul>
+                        <li><strong>Un solo contrato para velocidad y calidad:</strong> medir latencias/SLOs y capacidad de razonamiento contra exactamente el mismo servidor <code>/v1</code>, cuantización y flags de parseo.</li>
+                        <li><strong>Trazabilidad honesta y versionada:</strong> cada puntuación debe viajar acompañada de su versión de <em>scaffold</em>, hardware y reglas de comparabilidad, marcando errores como <code>withheld</code> en vez de convertir caídas de red en un <code>0 %</code> engañoso.</li>
+                        <li><strong>Extensibilidad abierta con aislamiento real:</strong> investigadores y equipos deberían poder enchufar suites propias (por ejemplo, benchmarks de seguridad/CWE, evaluaciones de SLMs locales o tareas de agentes internos) mediante plugins y contenedores aislados, sin programar otro ejecutor, otra cola ni otro comparador.</li>
+                        <li><strong>Un único motor, múltiples interfaces:</strong> cada flujo pide una interfaz distinta —CLI para CI/CD, Web UI para equipos, TUI para servidores GPU por SSH y MCP para que los propios agentes de código analicen regresiones—, pero todas leyendo y escribiendo los <em>mismos</em> artefactos canónicos.</li>
+                    </ul>
+
+                    <p>Haz clic en cada interfaz para ver cómo un solo núcleo canónico evita duplicar lógica entre flujos de trabajo:</p>
+
+                    <figure class="fig" data-figure="gbench-hub">
+                        <figcaption>Un núcleo canónico único (<code>JobSpec</code>, cola SQLite con bloqueo y artefactos versionados) dando servicio a CLI, Web, TUI (<code>gbt</code>) y clientes MCP en modo solo lectura.</figcaption>
+                    </figure>
+
+                    <h2>Conclusión</h2>
+
+                    <p>La forma más directa de hacer creíbles las evaluaciones de LLM es eliminar la varianza accidental entre arneses. <code>gBench</code> de Google DeepMind es uno de los pasos más sólidos que he visto en esa dirección: agnóstico al servidor sobre <code>/v1</code>, estricto con la procedencia de los datos, honesto cuando algo falla y abierto a extensiones de la comunidad.</p>
+
+                    <p>Ver <code>gbench-tui</code> integrado en el repositorio principal es un paso pequeño pero muy tangible hacia esa visión: conseguir que lanzar y comparar benchmarks canónicos desde la terminal sea igual de cómodo que tirar un script rápido, para que nadie tenga excusa para inventar un sexto arnés incompatible.</p>
+
+                    <h2>Fuentes y referencias</h2>
+                    <ul>
+                        <li><a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">Repositorio oficial google-deepmind/gbench</a></li>
+                        <li><a href="https://google-deepmind.github.io/gbench/" target="_blank" rel="noreferrer">Documentación oficial de gBench</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/pull/230" target="_blank" rel="noreferrer">PR #230: feat(tui): add optional Textual UI (gbench-tui)</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/blob/main/docs/tui.md" target="_blank" rel="noreferrer">Documentación de la TUI de gBench (docs/tui.md)</a></li>
+                        <li><a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer">Qué es gBench y para quién está pensado (docs/GOSPEL.md)</a></li>
+                        <li><a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer">slm-bench: benchmarking local de SLMs con lighteval, TUI y Docker Sandboxes</a></li>
+                    </ul>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="/">Home</a>
+                    <a href="/blog/">Blog</a>
+                </div>
+                <div class="footer-copy">
+                    <p>© <span id="footer-year"></span> Emilio Delgado</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/personal/script.js" defer></script>
+    <script type="module" src="/personal/gbench-figures.js"></script>
+    <script>document.getElementById('footer-year').textContent = String(new Date().getFullYear());</script>
+</body>
+</html>

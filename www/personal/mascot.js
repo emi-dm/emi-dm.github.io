@@ -8,6 +8,7 @@ const root = document.getElementById('mascot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Add new recommendations here. The first one appears when he arrives.
+const GBENCH = '/blog/2027-01-02-gbench-standardizing-llm-benchmarks/';
 const KITS = '/blog/2027-01-02-docker-sandboxes-kits-pi-skills/';
 const SANDBOX = '/blog/2026-12-22-docker-sandboxes-local-development/';
 const SDD = '/blog/2026-02-04-sdd-didactico/';
@@ -15,6 +16,7 @@ const SECURITY = '/blog/2026-09-02-security-knowledge-code-generation/';
 const LINES = {
     en: [
         { text: 'Hi! I am Emi, compressed to 8-bit so I fit in context.', link: 'Read the blog', href: '/blog/' },
+        { text: 'My gbench-tui PR just got merged into Google DeepMind\'s gBench! One harness to rule them all.', link: 'Read about gBench', href: GBENCH },
         { text: 'Tired of re-teaching your agent the same skills? Pack them once as a mixin.', link: 'Sandboxes Kits v3', href: KITS },
         { text: 'I lock my agents in a sandbox before they refactor my laptop into a toaster.', link: 'Docker Sandboxes', href: SANDBOX },
         { text: 'Without a spec, an agent hallucinates a microservice and calls it a day.', link: 'Read about SDD', href: SDD },
@@ -30,6 +32,7 @@ const LINES = {
     ],
     es: [
         { text: '¡Hola! Soy Emi, cuantizado a 8 bits para caber en la ventana de contexto.', link: 'Leer el blog', href: '/blog/' },
+        { text: '¡Han integrado mi TUI en gBench de Google DeepMind! Un solo arnés para estandarizar benchmarks.', link: 'Leer sobre gBench', href: GBENCH },
         { text: '¿Harto de reconfigurar tus skills en cada sandbox? Empaquétalas en un mixin.', link: 'Sandboxes Kits v3', href: KITS },
         { text: 'Meto a mis agentes en un sandbox antes de que me hagan un rm -rf con cariño.', link: 'Docker Sandboxes', href: SANDBOX },
         { text: 'Sin especificación, un agente te inventa tres microservicios para centrar un div.', link: 'Leer sobre SDD', href: SDD },
