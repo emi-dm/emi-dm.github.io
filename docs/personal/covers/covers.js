@@ -21,6 +21,11 @@ export function loadCovers() {
 export const plain = (title) => title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 
+const isDark = () => Number(document.documentElement.dataset.theme === 'dark');
+const repaint = new Set();
+new MutationObserver(() => repaint.forEach((open) => open()))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
 /** The picture of the topic of `element`, if it has one. */
 function addEmblem(element) {
     const shapes = EMBLEMS[element.dataset.emblem];
@@ -46,6 +51,7 @@ export function mountCover(element, engine, { onLetter } = {}) {
     let image = 0;
     let size = 0;
     let text = '';
+    let dark = 0;
     let ratio = 1;
     let request = 0;
     let last = 0;
@@ -66,21 +72,25 @@ export function mountCover(element, engine, { onLetter } = {}) {
         const width = Math.round(box.width * nextRatio);
         const height = Math.round(box.height * nextRatio);
         if (!width || !height || !title) return;
-        if (handle !== null && title === text && canvas.width === width && canvas.height === height) return;
+        const night = isDark();
+        if (handle !== null && title === text && night === dark && canvas.width === width && canvas.height === height) return;
         const again = handle !== null && title === text;
         close();
         text = title;
+        dark = night;
         ratio = nextRatio;
         canvas.width = width;
         canvas.height = height;
         const bytes = new TextEncoder().encode(title);
         const pointer = engine.blood_alloc(bytes.length, 16) >>> 0;
         new Uint8Array(engine.memory.buffer, pointer, bytes.length).set(bytes);
-        handle = engine.cover_open(pointer, bytes.length, width, height);
+        handle = engine.cover_open(pointer, bytes.length, width, height, dark);
         if (emblem) {
             for (let i = 0; i < 4; i++) {
-                const rgba = engine.cover_color(pointer, bytes.length, i) >>> 0;
-                emblem.style.setProperty(`--c${i}`, `rgb(${rgba & 255} ${(rgba >> 8) & 255} ${(rgba >> 16) & 255})`);
+                const rgba = engine.cover_color(pointer, bytes.length, i, dark) >>> 0;
+                // At night the paper is the dark colour, so it goes behind
+                const ink = `rgb(${rgba & 255} ${(rgba >> 8) & 255} ${(rgba >> 16) & 255})`;
+                (dark ? [['1', '2'], ['0'], [], ['3']][i] : [i]).forEach((name) => emblem.style.setProperty(`--c${name}`, ink));
             }
         }
         engine.blood_free(pointer, bytes.length);
@@ -138,12 +148,15 @@ export function mountCover(element, engine, { onLetter } = {}) {
         });
     }
     new ResizeObserver(open).observe(surface);
+    repaint.add(open);
     return { refresh: open };
 }
 
-const pending = [...document.querySelectorAll('[data-cover]')];
-if (pending.length && 'WebAssembly' in window && 'IntersectionObserver' in window) {
-    const near = new IntersectionObserver((entries) => {
+let near;
+/** Draws the cover of an element when it gets near the screen. */
+export function watchCover(element) {
+    if (!('WebAssembly' in window && 'IntersectionObserver' in window)) return;
+    near ??= new IntersectionObserver((entries) => {
         entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
             near.unobserve(entry.target);
             loadCovers().then((engine) => mountCover(entry.target, engine))
@@ -154,5 +167,7 @@ if (pending.length && 'WebAssembly' in window && 'IntersectionObserver' in windo
                 });
         });
     }, { rootMargin: '100px 0px' });
-    pending.forEach((element) => near.observe(element));
+    near.observe(element);
 }
+
+document.querySelectorAll('[data-cover]').forEach(watchCover);

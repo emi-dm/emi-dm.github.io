@@ -108,6 +108,9 @@
 [data-theme='dark'] {
     color-scheme: dark;
 
+    /* Softer than by day: the bright lime hurts on a dark page */
+    --leaf: #b9ca6c;
+
     --night: #15264a;
     --night-raised: #203560;
     --hero: #15264a;
@@ -126,15 +129,15 @@
     --border: #233351;
     --border-strong: #3a4d70;
 
-    --accent: #cde45f;
-    --accent-soft: rgba(205, 228, 95, 0.13);
+    --accent: #b9ca6c;
+    --accent-soft: rgba(185, 202, 108, 0.13);
 
     --link: #a3c0ff;
-    --link-hover: #cde45f;
-    --action: #cde45f;
-    --action-hover: #e0f28a;
+    --link-hover: #b9ca6c;
+    --action: #b9ca6c;
+    --action-hover: #c9d88a;
     --on-action: #0f1e38;
-    --focus: #cde45f;
+    --focus: #b9ca6c;
 
     --blue-tile: #1d3363;
     --blue-ink: #a9c5ff;
@@ -143,7 +146,7 @@
     --violet-tile: #322a5c;
     --violet-ink: #c8b6ff;
     --amber-tile: #43331c;
-    --amber-ink: #f3c67a;
+    --amber-ink: #d9b272;
 
     --code-bg: #070e1a;
     --code-text: #e6edf9;

@@ -49,7 +49,7 @@ export async function bench(onResult) {
     const title = new TextEncoder().encode(TITLE);
     const text = covers.blood_alloc(title.length, 16) >>> 0;
     new Uint8Array(covers.memory.buffer, text, title.length).set(title);
-    const cover = covers.cover_open(text, title.length, WIDTH, HEIGHT);
+    const cover = covers.cover_open(text, title.length, WIDTH, HEIGHT, 0);
     const image = covers.blood_alloc(WIDTH * HEIGHT * 4, 16) >>> 0;
     const twinImage = new Uint32Array(WIDTH * HEIGHT);
     onResult('cover', await duel(
