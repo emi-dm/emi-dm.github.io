@@ -5,8 +5,9 @@
 .site-header {
     position: fixed;
     z-index: 1000;
-    inset: 0.7rem 0 auto;
-    padding-inline: clamp(0.6rem, 2vw, 1.25rem);
+    inset: 0 0 auto;
+    padding: 0.65rem clamp(0.6rem, 2vw, 1.25rem) 0.35rem;
+    background: linear-gradient(to bottom, var(--page) 45%, color-mix(in srgb, var(--page) 60%, transparent) 78%, transparent);
     pointer-events: none;
 }
 
@@ -18,7 +19,7 @@
     gap: 1rem;
     min-height: calc(var(--header-height) - 0.65rem);
     padding: 0.35rem 0.65rem 0.35rem 0.55rem;
-    background: color-mix(in srgb, var(--page) 82%, transparent);
+    background: color-mix(in srgb, var(--page) 86%, transparent);
     border: 1px solid var(--border);
     border-radius: 14px;
     box-shadow: var(--shadow-md);

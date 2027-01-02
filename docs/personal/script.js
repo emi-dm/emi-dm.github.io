@@ -243,7 +243,7 @@ function initializeApp() {
                 p2:
                     'My main research line is <strong>exploiting the latent knowledge of LLMs alongside security taxonomies like CWE</strong>. Instead of lecturing models with giant rulebooks, I study which level of abstraction actually unlocks what they already know about weaknesses—backed by <strong>Specification-Driven Development (SDD)</strong> so we can verify the code instead of taking their word for it.',
                 p3:
-                    "When I'm not wrangling CWE trees or prompts, I build open-source tools for <strong>benchmarking coding agents and small language models (SLMs)</strong> like <code>slm-bench</code>, <code>gbench TUI</code>, and <code>cwe-explorer</code>. Think of it as building terminal gyms to see if agents actually code well—or just sound very confident about it.",
+                    "When I'm not wrangling CWE trees or prompts, I build open-source tools for <strong>benchmarking coding agents and small language models (SLMs)</strong> like <code>slm-bench</code>, <code>gbench</code>, and <code>cwe-explorer</code>. Think of it as building terminal gyms to see if agents actually code well—or just sound very confident about it.",
                 skills: 'Expertise',
                 stack: 'Languages & tools',
             },
@@ -273,8 +273,8 @@ function initializeApp() {
                 subtitle: 'Libraries, benchmarking suites, and MCP servers built for AI & software engineering research.',
                 cwe: 'Zero-dependency Python library & CLI to navigate the MITRE CWE hierarchy (View 1000) via terminal trees, ancestor/descendant queries, and interactive web graphs.',
                 slmbench: 'Benchmarking suite with TUI and CLI for evaluating Small Language Models (1B–14B) on coding, tool calling, long context, and agentic tasks via lighteval.',
-                gbench: "Fork of Google DeepMind's gbench benchmark harness adding an interactive Terminal User Interface to configure, launch, and monitor LLM evaluations.",
-                deepmindFork: 'DeepMind Fork',
+                gbench: "Contributor to Google DeepMind's gbench benchmark harness, adding an optional Textual terminal UI (gbench-tui) to configure, launch, and compare canonical LLM evaluations.",
+                deepmindFork: 'Google DeepMind · Contributor',
                 copy: 'Copy',
                 copied: 'Copied',
                 pubmed: 'MCP server for PubMed search and literature retrieval.',
@@ -354,7 +354,7 @@ function initializeApp() {
                 p2:
                     'Mi línea principal de investigación es la <strong>explotación del conocimiento latente de los LLMs junto con taxonomías de seguridad como CWE</strong>. En lugar de darles sermones eternos, estudio qué nivel exacto de abstracción despierta lo que ya saben sobre vulnerabilidades para que generen código más seguro — apoyándome también en el <strong>desarrollo dirigido por especificaciones (SDD)</strong> para que no haya que fiarse de su palabra.',
                 p3:
-                    'Cuando no estoy peleándome con prompts o árboles CWE, construyo herramientas open source de <strong>benchmarking de agentes y modelos pequeños (SLMs)</strong> como <code>slm-bench</code>, <code>gbench TUI</code> y <code>cwe-explorer</code>. Básicamente, monto gimnasios en terminal para medir si los agentes realmente programan bien… o solo fingen con mucha seguridad.',
+                    'Cuando no estoy peleándome con prompts o árboles CWE, construyo herramientas open source de <strong>benchmarking de agentes y modelos pequeños (SLMs)</strong> como <code>slm-bench</code>, <code>gbench</code> y <code>cwe-explorer</code>. Básicamente, monto gimnasios en terminal para medir si los agentes realmente programan bien… o solo fingen con mucha seguridad.',
                 skills: 'Experiencia',
                 stack: 'Lenguajes y herramientas',
             },
@@ -384,8 +384,8 @@ function initializeApp() {
                 subtitle: 'Librerías, suites de benchmarking y servidores MCP creados para investigación en IA e ingeniería del software.',
                 cwe: 'Librería Python y CLI sin dependencias para explorar la jerarquía MITRE CWE (View 1000) con árboles en terminal, consultas de ancestros/descendientes y grafos web interactivos.',
                 slmbench: 'Suite de benchmarking con TUI y CLI para evaluar Small Language Models (1B–14B) en código, tool calling, contexto largo y tareas agénticas con lighteval.',
-                gbench: 'Fork del harness de benchmarking gbench de Google DeepMind que añade una interfaz de terminal (TUI) interactiva para configurar, lanzar y monitorizar evaluaciones de LLM.',
-                deepmindFork: 'Fork de DeepMind',
+                gbench: 'Colaborador en el harness de benchmarking gbench de Google DeepMind, añadiendo una interfaz de terminal opcional en Textual (gbench-tui) para configurar, lanzar y comparar evaluaciones canónicas de LLM.',
+                deepmindFork: 'Google DeepMind · Colaborador',
                 copy: 'Copiar',
                 copied: 'Copiado',
                 pubmed: 'Servidor MCP para búsqueda en PubMed y recuperación bibliográfica.',
@@ -693,7 +693,7 @@ function initializeApp() {
 
     // Cursor-style interactive radial spotlight following pointer on cards
     if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-        document.querySelectorAll('.repo-card, .project-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel').forEach((card) => {
+        document.querySelectorAll('.repo-card, .project-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel, .blog-list li').forEach((card) => {
             card.addEventListener('pointermove', (event) => {
                 const rect = card.getBoundingClientRect();
                 card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
