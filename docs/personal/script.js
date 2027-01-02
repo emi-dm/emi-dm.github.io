@@ -82,7 +82,7 @@ function initializeApp() {
     const pathNorm = normalizePathname();
     const isHomePage = pathNorm === '/';
 
-    const sectionNavIds = ['about', 'timeline', 'research', 'repositories', 'publications'];
+    const sectionNavIds = ['about', 'timeline', 'research', 'repositories', 'publications', 'writing'];
 
     function headerOffsetPx() {
         const raw = getComputedStyle(document.documentElement).getPropertyValue('--site-header-offset').trim();
@@ -132,7 +132,7 @@ function initializeApp() {
                     break;
                 }
             }
-            const pubsTop = tops[sectionNavIds.length - 1];
+            const pubsTop = tops[sectionNavIds.indexOf('publications')];
             if (activeId === 'repositories' && typeof pubsTop === 'number' && pubsTop <= y + 24) {
                 activeId = 'publications';
             }
@@ -226,7 +226,7 @@ function initializeApp() {
                 affiliationShort: `<a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a> · University of Extremadura`,
                 publications: 'View Publications',
                 specialized: 'Specialized in',
-                metaRole: 'Role',
+                metaLatest: 'Latest paper',
                 metaAffiliation: 'Affiliation',
                 metaFocus: 'Current focus',
                 metaProfiles: 'Profiles',
@@ -246,19 +246,14 @@ function initializeApp() {
                 skills: 'Expertise',
                 stack: 'Languages & tools',
             },
-            focus: {
-                title: 'Focus areas',
-                f1: 'Exploiting latent knowledge of LLMs & CWEs',
-                f2: 'Agent & LLM benchmarking',
-                f3: 'Specification-driven development (SDD)',
-                f4: 'LLM-generated code quality & security',
-            },
             education: {
-                title: 'Education',
                 master: 'M.Sc. in Artificial Intelligence',
-                data: 'Advanced University Course in Data Analyst',
+                data: 'with an advanced university course in data analysis',
                 bachelor: 'B.Sc. in Software Engineering',
                 university: 'University of Extremadura',
+                research: 'Research position',
+                phd: 'PhD student',
+                now: '2024 — now',
             },
             interests: { title: 'Research' },
             projects: {
@@ -305,7 +300,8 @@ function initializeApp() {
                 legendRotate: 'Rotate',
                 legendDrop: 'Drop',
             },
-            publications: { title: 'Publications' },
+            publications: { title: 'Publications', all: 'All publications on Google Scholar' },
+            writing: { title: 'Latest from the blog', all: 'See all posts' },
         },
         es: {
             nav: {
@@ -336,7 +332,7 @@ function initializeApp() {
                 affiliationShort: `<a href="${linkIntia}" target="_blank" rel="noreferrer" class="meta-link">INTIA</a> · Universidad de Extremadura`,
                 publications: 'Ver publicaciones',
                 specialized: 'Especializado en',
-                metaRole: 'Rol',
+                metaLatest: 'Último artículo',
                 metaAffiliation: 'Afiliación',
                 metaFocus: 'Foco actual',
                 metaProfiles: 'Perfiles',
@@ -353,22 +349,17 @@ function initializeApp() {
                     'Mi línea principal de investigación es la <strong>explotación del conocimiento latente de los LLMs junto con taxonomías de seguridad como CWE</strong>. En lugar de darles sermones eternos, estudio qué nivel exacto de abstracción despierta lo que ya saben sobre vulnerabilidades para que generen código más seguro — apoyándome también en el <strong>desarrollo dirigido por especificaciones (SDD)</strong> para que no haya que fiarse de su palabra.',
                 p3:
                     'Cuando no estoy peleándome con prompts o árboles CWE, construyo herramientas open source de <strong>benchmarking de agentes y modelos pequeños (SLMs)</strong> como <code>slm-bench</code>, <code>gbench</code> y <code>cwe-explorer</code>. Básicamente, monto gimnasios en terminal para medir si los agentes realmente programan bien… o solo fingen con mucha seguridad.',
-                skills: 'Experiencia',
+                skills: 'Especialidades',
                 stack: 'Lenguajes y herramientas',
             },
-            focus: {
-                title: 'Áreas de foco',
-                f1: 'Explotación del conocimiento latente de LLMs y CWEs',
-                f2: 'Benchmarking de agentes y modelos de lenguaje',
-                f3: 'Desarrollo dirigido por especificaciones (SDD)',
-                f4: 'Calidad y seguridad del código generado por LLM',
-            },
             education: {
-                title: 'Educación',
                 master: 'Máster en Inteligencia Artificial',
-                data: 'Curso Universitario Superior en Analista de Datos',
+                data: 'con un curso universitario superior de analista de datos',
                 bachelor: 'Grado en Ingeniería de Software',
                 university: 'Universidad de Extremadura',
+                research: 'Puesto de investigación',
+                phd: 'Doctorando',
+                now: '2024 — hoy',
             },
             interests: { title: 'Investigación' },
             projects: {
@@ -415,7 +406,8 @@ function initializeApp() {
                 legendRotate: 'Girar',
                 legendDrop: 'Caída',
             },
-            publications: { title: 'Publicaciones' },
+            publications: { title: 'Publicaciones', all: 'Todas las publicaciones en Google Scholar' },
+            writing: { title: 'Lo último del blog', all: 'Ver todos los artículos' },
         },
     };
 
@@ -665,33 +657,9 @@ function initializeApp() {
         btn.addEventListener('click', () => copyText(btn, btn.getAttribute('data-copy')));
     });
 
-    // Staggered scroll-reveal animations across cards, timeline, publications, blog & cabinets
-    const revealTargets = document.querySelectorAll(
-        '.expertise-panel, .info-card, .timeline-item-compact, .repo-card, .publications-list li, .blog-list li, .cabinet',
-    );
-    if (!prefersReducedMotion && revealTargets.length && 'IntersectionObserver' in window) {
-        revealTargets.forEach((el) => {
-            const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
-            const idx = Math.max(0, siblings.indexOf(el));
-            el.style.setProperty('--reveal-delay', `${Math.min(idx * 65, 320)}ms`);
-            el.classList.add('reveal');
-        });
-        const revealObserver = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target);
-                });
-            },
-            { rootMargin: '80px 0px 80px 0px', threshold: 0 },
-        );
-        revealTargets.forEach((el) => revealObserver.observe(el));
-    }
-
     // Cursor-style interactive radial spotlight following pointer on cards
     if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-        document.querySelectorAll('.repo-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel, .blog-list li').forEach((card) => {
+        document.querySelectorAll('.repo-card').forEach((card) => {
             card.addEventListener('pointermove', (event) => {
                 const rect = card.getBoundingClientRect();
                 card.style.setProperty('--mx', `${event.clientX - rect.left}px`);

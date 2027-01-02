@@ -71,29 +71,28 @@
                         <span class="post-tag">ai</span>
                         <span class="post-tag">didactic</span>
                     </div>
+                    <figure class="post-art" data-emblem="spec" data-cover="Specification Driven-Development: What SDD is and understanding its role" aria-hidden="true"></figure>
                 </header>
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> SDD puts the specification at the center: well-written specifications can be used to generate code via AI agents. Fewer misunderstandings, faster iteration.</p>
+                    <p><strong>TL;DR:</strong> SDD puts the specification at the center: you write it well, and AI agents get the code from it. Fewer misunderstandings, faster iterations, and fewer meetings about what that one paragraph was supposed to mean.</p>
 
-                    <h2>Definition of the concept</h2>
-                    <p>Imagine the specification is the recipe and the code is the final dish. In <strong>Specification Driven Development (SDD)</strong>, the recipe is not a poor note in the margin; it's the manual that the chefs (including robot chefs—LLMs) use to cook the application.</p>
-                    <p>SDD emerges as a philosophy in response to LLM-based agents and <em>vibe coding</em>: instead of writing code first and then documentation, well-written and executable documentation becomes the &quot;source of truth&quot; and guides code generation.</p>
-                    <blockquote>
-                        <p>Quick example: you write a specification: &quot;When button X is pressed, send notification Y to the user with conditions Z&quot;. An agent can transform that specification into endpoints, tests, and minimum viable deployment. Simple, repeatable, and traceable.</p>
-                    </blockquote>
+                    <h2>Right, but what is it?</h2>
+                    <p>Think of a kitchen. The specification is the recipe and the code is the dish. In <strong>Specification Driven Development (SDD)</strong>, the recipe is not a scribbled napkin that somebody lost behind the fridge. It is the manual that every chef follows to cook the application, including the robot chefs, also known as LLMs.</p>
+                    <p>The idea is an answer to LLM-based agents and <em>vibe coding</em>. Instead of writing the code and promising to document it later (sure you will), clear and executable documentation becomes the "source of truth" and guides the code generation.</p>
+                    <blockquote><p>A quick example. You write: "When button X is pressed, send notification Y to the user with conditions Z". An agent can turn that into endpoints, tests, and a minimum viable deployment. Simple, repeatable, and traceable. And nobody had to guess what Z was.</p></blockquote>
 
-                    <h2>Source of truth</h2>
+                    <h2>The spec is the boss</h2>
                     <ul>
-                        <li><strong>Agile / Waterfall</strong>: Code rules. Specs often become outdated notes.</li>
-                        <li><strong>SDD</strong>: The specification rules. Code is a temporal expression of that specification: if something is off, the spec is the source to correct.</li>
+                        <li><strong>Agile / Waterfall</strong>: the code is the boss. Specs often end up like a ten-year-old profile picture: true at some point.</li>
+                        <li><strong>SDD</strong>: the specification is the boss. The code is only how it looks today. If something is off, the thing to fix is the spec.</li>
                     </ul>
-                    <p>In SDD, the specification functions as a contract: when the spec and code differ, the spec is the truth until we decide otherwise (and document it).</p>
+                    <p>It works like a contract. When the spec and the code disagree, the spec is right, until we decide otherwise (and write it down, because we know ourselves).</p>
 
-                    <h2>Change management (by analogy)</h2>
-                    <p>Think of changes as updating a recipe, not re-making the dish by hand every time:</p>
+                    <h2>And when requirements change, because they will</h2>
+                    <p>A change means editing the recipe, not cooking the whole dish again by hand:</p>
                     <ul>
-                        <li><strong>Before</strong>: a change in requirements causes chaos: code editing, PRs, hotfixes.</li>
-                        <li><strong>With SDD</strong>: change the spec, regenerate implementations and tests. Experiment <em>what-if</em> at low cost.</li>
+                        <li><strong>Before</strong>: one requirement changes and the party starts. Code edits, PRs, hotfixes, and somebody asking who approved this.</li>
+                        <li><strong>With SDD</strong>: you change the spec and regenerate the implementation and the tests. Playing <em>what if</em> is cheap.</li>
                     </ul>
 
                     <hr />
@@ -125,40 +124,42 @@
                         </tbody>
                     </table>
 
-                    <h2>Why now? (trends pushing SDD)</h2>
+                    <h2>Why now?</h2>
                     <ol>
-                        <li>More capable AI: natural language specs generate functional code reliably.</li>
-                        <li>More complex software: maintaining consistency manually is increasingly expensive.</li>
-                        <li>Accelerated pace of change: pivots are the norm and you need to iterate quickly and safely.</li>
+                        <li>AI is more capable: from a spec in natural language, it now generates working code reliably.</li>
+                        <li>Software is more complex: keeping everything consistent by hand gets more expensive every year.</li>
+                        <li>Everything changes faster: plot twists are normal, and you need to iterate quickly without leaving the road.</li>
                     </ol>
-                    <p>This also enables an interesting game: generate multiple implementations from the same spec and compare advantages (performance vs. cost vs. maintainability).</p>
+                    <p>It also opens a very entertaining game: generate several implementations from the same spec and let them compete on performance, cost, and maintainability.</p>
 
-                    <h2>Fundamental principles (one sentence each)</h2>
+                    <h2>The principles, one sentence each</h2>
                     <ol>
-                        <li><strong>Specifications as lingua franca</strong> — the spec is the central artifact.</li>
-                        <li><strong>Executable specifications</strong> — precise, complete, and unambiguous.</li>
-                        <li><strong>Continuous refinement</strong> — validation and ambiguity detection all the time.</li>
-                        <li><strong>Research-driven context</strong> — agents collect context and technical options.</li>
-                        <li><strong>Bidirectional feedback</strong> — production feeds back into the specification.</li>
-                        <li><strong>Branching for exploration</strong> — generate alternatives to optimize different objectives.</li>
+                        <li><strong>Specifications are the lingua franca</strong>: the spec is the central piece.</li>
+                        <li><strong>They can be executed</strong>: precise, complete, and unambiguous. "Make it pretty" does not count.</li>
+                        <li><strong>They are refined all the time</strong>: always validating, always hunting for ambiguity.</li>
+                        <li><strong>Context comes from research</strong>: agents collect information and technical options.</li>
+                        <li><strong>Feedback goes both ways</strong>: what happens in production goes back into the specification.</li>
+                        <li><strong>You branch to explore</strong>: different alternatives for different goals.</li>
                     </ol>
 
-                    <h2>Small exercise (try it!)</h2>
-                    <p>Take a user story and turn it into a minimal spec (3–5 lines) that's clear and unambiguous. Then ask yourself:</p>
+                    <h2>Homework (it is short, I promise)</h2>
+                    <p>Take a user story and turn it into a minimal spec of 3 to 5 lines, clear and unambiguous. Then ask yourself:</p>
                     <ul>
-                        <li>Can an agent generate endpoints and tests from this?</li>
-                        <li>What ambiguities remain?</li>
+                        <li>Could an agent get the endpoints and the tests from this?</li>
+                        <li>What is still unclear?</li>
                     </ul>
-                    <p>If you answered yes and there's little ambiguity, you've taken a big step toward SDD.</p>
+                    <p>If you said "yes" to the first and "hardly anything" to the second, you have taken a big step toward SDD. If not, welcome to the club. It is harder than it looks.</p>
 
-                    <h2>Final reflection</h2>
-                    <p>SDD doesn't come to replace the developer: it comes to turn them into a specification architect, orchestra conductor, and curious critic. It's a powerful way to accelerate iterations, improve traceability, and minimize technical debt when properly implemented.</p>
+                    <h2>So, is it coming for our jobs?</h2>
+                    <p>No. SDD does not replace developers, it gives them another hat: specification architect, orchestra conductor, and curious critic. Done well, it speeds up iterations, improves traceability, and reduces technical debt. Done badly, it is a very long Word document.</p>
 
                     <hr />
 
-                    <h2>Sources and references</h2>
+                    <h2>Thank you</h2>
+<p>To the people at GitHub Spec Kit, for giving all this a name and a definition. And to you, for reading a whole article about writing specifications. That says a lot about you, all of it good.</p>
+<h2>Sources and references</h2>
                     <ul>
-                        <li>SDD definition provided by GitHub Spec Kit: <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md" target="_blank" rel="noreferrer">github.com/github/spec-kit</a></li>
+                        <li>The definition of SDD, at GitHub Spec Kit: <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md" target="_blank" rel="noreferrer">github.com/github/spec-kit</a></li>
                     </ul>
                 </div>
             </section>
@@ -177,29 +178,28 @@
                         <span class="post-tag">ai</span>
                         <span class="post-tag">didactic</span>
                     </div>
+                    <figure class="post-art" data-emblem="spec" data-cover="Specification Driven-Development: What SDD is and understanding its role" aria-hidden="true"></figure>
                 </header>
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> SDD pone la especificación en el centro: unas buenas especificaciones pueden usarse para generar código mediante agentes de IA. Menos malentendidos, iteración más rápida.</p>
+                    <p><strong>TL;DR:</strong> SDD pone la especificación en el centro: la escribes bien y los agentes de IA sacan el código de ahí. Menos malentendidos, iteraciones más rápidas y menos reuniones para aclarar qué quería decir aquel párrafo.</p>
 
-                    <h2>Definición del concepto</h2>
-                    <p>Imagina que la especificación es la receta y el código es el plato final. En <strong>Specification Driven Development (SDD)</strong>, la receta no es una nota perdida en el margen: es el manual que usan los chefs (incluidos los chefs robot — los LLMs) para cocinar la aplicación.</p>
-                    <p>SDD surge como filosofía en respuesta a los agentes basados en LLM y al <em>vibe coding</em>: en lugar de escribir primero código y luego documentación, una documentación bien escrita y ejecutable se convierte en la &quot;fuente de verdad&quot; y guía la generación de código.</p>
-                    <blockquote>
-                        <p>Ejemplo rápido: escribes una especificación: &quot;Cuando se pulse el botón X, enviar la notificación Y al usuario con las condiciones Z&quot;. Un agente puede transformar esa especificación en endpoints, pruebas y un despliegue mínimo viable. Sencillo, repetible y trazable.</p>
-                    </blockquote>
+                    <h2>Vale, pero ¿qué es?</h2>
+                    <p>Piensa en una cocina. La especificación es la receta y el código es el plato. En <strong>Specification Driven Development (SDD)</strong>, la receta no es una servilleta garabateada que alguien perdió detrás de la nevera: es el manual que siguen todos los chefs para cocinar la aplicación, incluidos los chefs robot, o sea, los LLM.</p>
+                    <p>La idea nace como respuesta a los agentes basados en LLM y al <em>vibe coding</em>. En vez de escribir el código y prometer que ya lo documentarás (ya, claro), una documentación clara y ejecutable pasa a ser la «fuente de verdad» y guía la generación del código.</p>
+                    <blockquote><p>Un ejemplo rápido. Escribes: «Cuando se pulse el botón X, enviar la notificación Y al usuario con las condiciones Z». Y un agente puede convertir eso en endpoints, pruebas y un despliegue mínimo viable. Sencillo, repetible y trazable. Y nadie ha tenido que adivinar qué era Z.</p></blockquote>
 
-                    <h2>Fuente de verdad</h2>
+                    <h2>Aquí manda la spec</h2>
                     <ul>
-                        <li><strong>Agile / Waterfall</strong>: manda el código. Las especificaciones suelen quedarse como notas desactualizadas.</li>
-                        <li><strong>SDD</strong>: manda la especificación. El código es una expresión temporal de esa especificación: si algo no cuadra, la fuente a corregir es la spec.</li>
+                        <li><strong>Agile / Waterfall</strong>: manda el código. Las especificaciones suelen acabar como esas fotos de perfil de hace diez años: fueron verdad alguna vez.</li>
+                        <li><strong>SDD</strong>: manda la especificación. El código es solo su expresión del momento. Si algo no cuadra, lo que se corrige es la spec.</li>
                     </ul>
-                    <p>En SDD, la especificación funciona como un contrato: cuando la spec y el código difieren, la spec es la verdad hasta que decidamos lo contrario (y lo documentemos).</p>
+                    <p>Funciona como un contrato. Cuando la spec y el código se llevan la contraria, la razón la tiene la spec, hasta que decidamos otra cosa (y lo dejemos por escrito, que nos conocemos).</p>
 
-                    <h2>Gestión del cambio (por analogía)</h2>
-                    <p>Piensa en los cambios como actualizar una receta, no como rehacer el plato a mano cada vez:</p>
+                    <h2>Y cuando cambian los requisitos, porque van a cambiar</h2>
+                    <p>Cambiar algo consiste en retocar la receta, no en rehacer el plato a mano cada vez:</p>
                     <ul>
-                        <li><strong>Antes</strong>: un cambio de requisitos genera caos: editar código, PRs, hotfixes.</li>
-                        <li><strong>Con SDD</strong>: cambias la spec, regeneras implementaciones y pruebas. Experimentas <em>what-if</em> con bajo coste.</li>
+                        <li><strong>Antes</strong>: cambia un requisito y empieza la fiesta. Editar código, PRs, hotfixes y alguien preguntando quién aprobó esto.</li>
+                        <li><strong>Con SDD</strong>: cambias la spec y regeneras la implementación y las pruebas. Jugar al <em>¿y si…?</em> sale barato.</li>
                     </ul>
 
                     <hr />
@@ -231,40 +231,42 @@
                         </tbody>
                     </table>
 
-                    <h2>¿Por qué ahora? (tendencias que empujan SDD)</h2>
+                    <h2>¿Y por qué ahora?</h2>
                     <ol>
-                        <li>IA más capaz: las especificaciones en lenguaje natural generan código funcional de forma fiable.</li>
-                        <li>Software más complejo: mantener la consistencia manualmente es cada vez más caro.</li>
-                        <li>Ritmo de cambio acelerado: los giros son la norma y hay que iterar rápido y con seguridad.</li>
+                        <li>La IA es más capaz: a partir de una spec en lenguaje natural ya genera código que funciona de forma fiable.</li>
+                        <li>El software es más complejo: mantener todo coherente a mano sale cada vez más caro.</li>
+                        <li>Todo cambia más deprisa: los giros de guion son la norma, y hay que iterar rápido sin salirse de la carretera.</li>
                     </ol>
-                    <p>Esto también abre un juego interesante: generar varias implementaciones a partir de la misma spec y comparar ventajas (rendimiento vs. coste vs. mantenibilidad).</p>
+                    <p>Además, da para un juego muy entretenido: generar varias implementaciones con la misma spec y ponerlas a competir en rendimiento, coste y mantenibilidad.</p>
 
-                    <h2>Principios fundamentales (una frase cada uno)</h2>
+                    <h2>Los principios, a frase por cabeza</h2>
                     <ol>
-                        <li><strong>Las especificaciones como lengua franca</strong> — la spec es el artefacto central.</li>
-                        <li><strong>Especificaciones ejecutables</strong> — precisas, completas y sin ambigüedades.</li>
-                        <li><strong>Refinamiento continuo</strong> — validación y detección de ambigüedades todo el tiempo.</li>
-                        <li><strong>Contexto guiado por investigación</strong> — los agentes recopilan contexto y opciones técnicas.</li>
-                        <li><strong>Retroalimentación bidireccional</strong> — la producción vuelve a alimentar la especificación.</li>
-                        <li><strong>Ramificación para explorar</strong> — generar alternativas para optimizar distintos objetivos.</li>
+                        <li><strong>Las especificaciones son la lengua franca</strong>: la spec es la pieza central.</li>
+                        <li><strong>Se pueden ejecutar</strong>: precisas, completas y sin ambigüedades. «Que quede bonito» no cuenta.</li>
+                        <li><strong>Se refinan sin parar</strong>: se validan y se les buscan ambigüedades todo el tiempo.</li>
+                        <li><strong>El contexto se investiga</strong>: los agentes reúnen información y opciones técnicas.</li>
+                        <li><strong>La información va y vuelve</strong>: lo que pasa en producción alimenta la especificación.</li>
+                        <li><strong>Se abren ramas para explorar</strong>: alternativas distintas para objetivos distintos.</li>
                     </ol>
 
-                    <h2>Pequeño ejercicio (¡pruébalo!)</h2>
-                    <p>Toma una historia de usuario y conviértela en una spec mínima (3–5 líneas) que sea clara y sin ambigüedades. Después pregúntate:</p>
+                    <h2>Te pongo deberes (son cortos)</h2>
+                    <p>Coge una historia de usuario y conviértela en una spec mínima, de 3 a 5 líneas, clara y sin ambigüedades. Luego pregúntate:</p>
                     <ul>
-                        <li>¿Puede un agente generar endpoints y pruebas a partir de esto?</li>
-                        <li>¿Qué ambigüedades siguen ahí?</li>
+                        <li>¿Podría un agente sacar de aquí los endpoints y las pruebas?</li>
+                        <li>¿Qué sigue sin estar claro?</li>
                     </ul>
-                    <p>Si la respuesta es sí y apenas hay ambigüedad, ya has dado un paso importante hacia SDD.</p>
+                    <p>Si has dicho que sí a lo primero y casi nada a lo segundo, ya has dado un buen paso hacia SDD. Si no, bienvenido al club: es más difícil de lo que parece.</p>
 
-                    <h2>Reflexión final</h2>
-                    <p>SDD no viene a reemplazar al desarrollador: viene a convertirlo en arquitecto de especificaciones, director de orquesta y crítico curioso. Es una forma potente de acelerar iteraciones, mejorar la trazabilidad y minimizar deuda técnica cuando se implementa bien.</p>
+                    <h2>Entonces, ¿nos quitan el trabajo?</h2>
+                    <p>No. SDD no viene a sustituir a quien programa, viene a darle otro sombrero: arquitecto de especificaciones, director de orquesta y crítico curioso. Bien aplicado, acelera las iteraciones, mejora la trazabilidad y reduce la deuda técnica. Mal aplicado, es un Word muy largo.</p>
 
                     <hr />
 
-                    <h2>Fuentes y referencias</h2>
+                    <h2>Gracias</h2>
+<p>A la gente de GitHub Spec Kit, por ponerle nombre y definición a todo esto. Y a ti, por leer un artículo entero sobre escribir especificaciones. Eso ya dice mucho de ti, y todo bueno.</p>
+<h2>Fuentes y referencias</h2>
                     <ul>
-                        <li>Definición de SDD proporcionada por GitHub Spec Kit: <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md" target="_blank" rel="noreferrer">github.com/github/spec-kit</a></li>
+                        <li>La definición de SDD, en GitHub Spec Kit: <a href="https://github.com/github/spec-kit/blob/main/spec-driven.md" target="_blank" rel="noreferrer">github.com/github/spec-kit</a></li>
                     </ul>
                 </div>
             </section>
@@ -286,6 +288,7 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
+    <script src="/personal/covers/covers.js" type="module"></script>
     <script>document.getElementById('footer-year').textContent = String(new Date().getFullYear());</script>
 </body>
 </html>

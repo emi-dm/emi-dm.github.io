@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>I put Blood in my website (and nobody got hurt) | Emilio Delgado</title>
+    <meta name="description" content="How a pre-alpha language called Blood ended up moving three things on this site, with live demos and a fair fight against JavaScript." />
+    <link rel="icon" type="image/svg+xml" href="/personal/logo.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/personal/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/personal/logo-180.png?v=2" />
+    <link rel="preload" href="/personal/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+        // Apply the saved theme and language before first paint
+        (function (root) {
+            try {
+                root.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                root.lang = localStorage.getItem('language') || 'en';
+            } catch (_) {}
+        })(document.documentElement);
+    </script>
+    <link rel="stylesheet" href="/personal/style.css" />
+</head>
+<body>
+    <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-brand" href="/">
+                <img class="site-brand__mark" src="/personal/logo.svg" alt="" width="40" height="40" />
+                <span class="site-brand__text"><strong>Emilio Delgado</strong><span data-i18n="nav.tagline">AI and software research</span></span>
+            </a>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" data-i18n-aria="a11y.menu" aria-expanded="false" aria-controls="nav-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="site-header__panel" id="nav-menu">
+                <nav aria-label="Main" data-i18n-aria="a11y.mainNav">
+                    <ul class="nav-list">
+                        <li><a class="nav-link" href="/#about" data-i18n="nav.about">About</a></li>
+                        <li><a class="nav-link" href="/#timeline" data-i18n="nav.timeline">Journey</a></li>
+                        <li><a class="nav-link" href="/#research" data-i18n="nav.interests">Research</a></li>
+                        <li><a class="nav-link" href="/#repositories" data-i18n="nav.repositories">Repositories</a></li>
+                        <li><a class="nav-link" href="/#publications" data-i18n="nav.publications">Publications</a></li>
+                        <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
+                    </ul>
+                </nav>
+                <div class="nav-controls">
+                    <button type="button" id="lang-toggle" class="control-btn control-btn--lang" lang="es" aria-label="ES, cambiar a español">ES</button>
+                    <button type="button" id="theme-toggle" class="control-btn control-btn--theme" aria-label="Switch to dark theme">
+                        <span class="theme-icon" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="post-page" id="main-content" tabindex="-1">
+        <article
+            class="post-page__inner"
+            data-page-title-en="I put Blood in my website (and nobody got hurt) | Emilio Delgado"
+            data-page-title-es="He metido Blood en mi web (y no ha habido heridos) | Emilio Delgado"
+            data-page-description-en="How a pre-alpha language called Blood ended up moving three things on this site, with live demos and a fair fight against JavaScript."
+            data-page-description-es="Cómo un lenguaje en pre-alfa llamado Blood ha acabado moviendo tres cosas de esta web, con demos en vivo y un combate justo contra JavaScript."
+        >
+            <section data-lang="en">
+                <a class="post-back" href="/blog/">← Back to blog</a>
+                <header class="post-header">
+                    <p class="post-meta">2027-01-02 · <a href="https://emi-dm.github.io">Emi</a></p>
+                    <h1 class="post-title">I put Blood in my website (and nobody got hurt)</h1>
+                    <p class="post-description">How a pre-alpha language called Blood ended up moving three things on this site, with live demos and a fair fight against JavaScript.</p>
+                    <div class="post-tags">
+                        <span class="post-tag">blood</span>
+                        <span class="post-tag">webassembly</span>
+                        <span class="post-tag">javascript</span>
+                        <span class="post-tag">agents</span>
+                        <span class="post-tag">frontend</span>
+                    </div>
+                    <figure class="post-art" data-emblem="drop" data-cover="I put Blood in my website (and nobody got hurt)" aria-hidden="true"></figure>
+                </header>
+
+                <div class="post-prose">
+<p><strong>TL;DR:</strong> Blood is a programming language, so you can put the phone down. Three bits of this website now run on it, compiled to WebAssembly: a map of security weaknesses, my name falling to pieces, and the covers of the blog. All three together weigh 54 KB compressed. Against JavaScript it won by 20% in one test and by double in the other. You can play with everything below, and even run the fight on your own machine.</p>
+<h2>It started, as these things do, with "I like the name"</h2>
+<p><a href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">Blood</a> comes from the people at Anomaly, the ones behind OpenCode. It compiles to native code and to WebAssembly, it checks memory ownership without a garbage collector, and its README opens with a warning that it is <em>"early pre-alpha and will change a lot"</em>.</p>
+<p>A sensible person reads that and waits. I told my agent, more or less: "I like Blood, what could we do with it?". So the plan was born with the highest engineering standards: first the hammer, then we look for nails.</p>
+<h2>Nail one: my name, in pieces</h2>
+<p>On the home page my name comes apart when you move the pointer over it. Every letter turns into little squares, each one tied to its place by a spring. Blood does the sums and JavaScript paints the squares. Here is a victim you can name yourself. Move over it, or click for the full drama:</p>
+<figure class="fig" data-demo="name"><figcaption>When it calms down, the squares disappear and the real text comes back, so it stays sharp and screen readers never notice a thing.</figcaption></figure>
+<h2>Nail two: covers that are secretly text</h2>
+<p>Every post now has its own cover. On one side there is a little emblem of its topic, like the drop up there. The rest designs itself, which is good news if you have seen my drawings. Each letter of the alphabet is a geometric piece, each word gets a colour, and vowels are drawn in negative. That pattern <em>is</em> the title, in an alphabet nobody asked for. Write yours:</p>
+<figure class="fig" data-demo="cover"><figcaption>The colours come from the title too, so the same title always gives the same cover. If you do not like yours, blame your title.</figcaption></figure>
+<p>I promise in a test that all 26 letters are different, and that test earned its salary on day one. It failed because <strong>s</strong> and <strong>p</strong> were practically the same dot. They now have a shape each and are no longer on speaking terms.</p>
+<h2>Nail three: 939 ways to get it wrong</h2>
+<p>This is the big one. My research is about security weaknesses, and MITRE keeps a catalog of them called CWE. The <a href="/#research">map on the home page</a> places all 939 of them in a tree, and Blood takes care of the layout, the physics, the camera, the clicks and the search. Press play and watch the bubbles grow with the real vulnerabilities of each year:</p>
+<figure class="fig" data-demo="map"><figcaption>CVEs of the <a href="https://nvd.nist.gov/" target="_blank" rel="noreferrer">NVD</a>, from 2008 to 2026, through a <a href="https://github.com/fkie-cad/nvd-json-data-feeds" target="_blank" rel="noreferrer">public mirror</a>. The label marks the most common weakness of the year. Spoiler: you have heard of it.</figcaption></figure>
+<p>My favourite bug lived here. Big bubbles push the small ones aside, and some of them kept pushing each other in circles. For ever. It looked perfectly still, but it was quietly burning battery, like that meeting you could have skipped. Now friction grows while nothing changes, and they all end up lying down.</p>
+<p>The <code>cwex</code> terminal in the <a href="/#repositories">tools section</a> uses the same engine. Its trees had to match the ones my Python package prints, so we compared 3,756 of them. Zero differences. We looked twice, because zero is a suspicious number.</p>
+<h2>What it looks like inside</h2>
+<p>If you have seen Rust, you will feel at home, except that somebody has hidden the lifetimes. This is the spring that brings a particle back:</p>
+<pre><code class="language-rust">let fx: f32 = (hx - s.x[i]) * STIFFNESS * s.loose[i]
+let fy: f32 = (hy - s.y[i]) * STIFFNESS * s.loose[i]
+// …the pointer pushes here…
+s.vx[i] = (s.vx[i] + fx * dt) * drag
+s.vy[i] = (s.vy[i] + fy * dt) * drag
+s.x[i] += s.vx[i] * dt
+s.y[i] += s.vy[i] * dt
+</code></pre>
+<p>To call it from the page you write <code>@export</code> above a function, and lists travel as a pointer and a length:</p>
+<pre><code class="language-rust">@export("name_burst")
+pub fn name_burst(h: u64, px: f32, py: f32) {
+    let .Some(s) = std.hot.try_box_take&lt;Swarm&gt;(h) else { return }
+    burst(mut s, px, py)
+    let _ = std.hot.try_box_put&lt;Swarm&gt;(h, move s)
+}
+</code></pre>
+<p>I should say who typed it. My agent wrote the code and I asked for things, which is the division of labour I always dreamed of. What surprised me is how well the compiler argues with an agent. It does not only say no. It says no and tells you what to write:</p>
+<pre><code class="language-text">rejected syntax_error: Blood has no `*%` operator;
+write `a.wrapping_mul(b)` or mark the function `@overflow(wrap)`
+</code></pre>
+<p>That message fixed itself in one go. I have had code reviews with less tact.</p>
+<h2>Right, but is it faster?</h2>
+<p>To find out, there is a twin in JavaScript of two of the routines, with the same algorithm and typed arrays, so nobody can say we sent a tired opponent. These are the results in Chromium 159, on the Linux machine where the agent works:</p>
+<table><thead><tr><th>Task</th><th>Blood</th><th>JavaScript</th><th>Difference</th></tr></thead><tbody><tr><td>Move 20,000 particles</td><td>0.33 ms</td><td>0.40 ms</td><td>1.2 times</td></tr><tr><td>Paint a 1200 × 600 cover</td><td>8 ms</td><td>17 ms</td><td>2.1 times</td></tr></tbody></table>
+<p>So Blood wins, but this is no knockout. JavaScript engines have spent years getting frighteningly good at loops full of numbers. Do not take my word for it, though. Your machine gets a vote:</p>
+<figure class="fig" data-demo="bench"><figcaption>It takes a few seconds. Each time is the median of 90 rounds, with both taking turns. The result depends on your browser, your computer and how many tabs you swear you are going to read.</figcaption></figure>
+<h2>Did I need any of this?</h2>
+<p>No. Next question.</p>
+<p>Fine, a longer answer. Moving 939 dots is something JavaScript does without spilling its coffee. If you only want speed on an ordinary website, start with your images: my portrait weighs 186 KB, more than three times the three engines together. Blood makes sense here because there are a lot of sums in every frame, and because it was fun, which is a perfectly valid technical requirement on a personal website.</p>
+<p>What I would keep in mind if you want to try it:</p>
+<ul>
+<li><strong>Pin the version.</strong> I use 0.0.30. It is pre-alpha, and they say it loudly.</li>
+<li><strong>Keep the compiled file in the repository.</strong> That way the site does not depend on anybody having Blood installed, me included.</li>
+<li><strong>Always have a plan B.</strong> If a module does not load, this site shows the plain version: a list instead of the map, the emblem without its pattern, and my name in one piece.</li>
+<li><strong>Respect those who ask for less motion.</strong> The letters do not explode for them. Not everybody came here for the fireworks.</li>
+</ul>
+<h2>Thank you</h2>
+<p>To the people at Anomaly, for making something this odd and giving it away. To MITRE and the NVD, for writing down everything we break. And to you, for getting to the end of an article about Blood without fainting.</p>
+<p>The code is in <a href="https://github.com/emi-dm/emi-dm.github.io/tree/main/tools" target="_blank" rel="noreferrer">the <code>tools</code> folder of this site's repository</a>: 1,258 lines of Blood and 10 tests. If you break it, tell me how. With luck there is a CWE for it.</p>
+                </div>
+            </section>
+
+            <section data-lang="es">
+                <a class="post-back" href="/blog/">← Volver al blog</a>
+                <header class="post-header">
+                    <p class="post-meta">2027-01-02 · <a href="https://emi-dm.github.io">Emi</a></p>
+                    <h1 class="post-title">He metido Blood en mi web (y no ha habido heridos)</h1>
+                    <p class="post-description">Cómo un lenguaje en pre-alfa llamado Blood ha acabado moviendo tres cosas de esta web, con demos en vivo y un combate justo contra JavaScript.</p>
+                    <div class="post-tags">
+                        <span class="post-tag">blood</span>
+                        <span class="post-tag">webassembly</span>
+                        <span class="post-tag">javascript</span>
+                        <span class="post-tag">agents</span>
+                        <span class="post-tag">frontend</span>
+                    </div>
+                    <figure class="post-art" data-emblem="drop" data-cover="I put Blood in my website (and nobody got hurt)" aria-hidden="true"></figure>
+                </header>
+
+                <div class="post-prose">
+<p><strong>TL;DR:</strong> Blood es un lenguaje de programación, así que puedes soltar el teléfono. Tres cosas de esta web ya funcionan con él, compilado a WebAssembly: un mapa de debilidades de seguridad, mi nombre haciéndose pedazos y las portadas del blog. Las tres juntas pesan 54 KB comprimidas. Contra JavaScript ganó por un 20 % en una prueba y por el doble en la otra. Aquí abajo puedes trastear con todo, e incluso repetir el combate en tu propia máquina.</p>
+<h2>Todo empezó, como siempre, con un «me mola el nombre»</h2>
+<p><a href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">Blood</a> es cosa de la gente de Anomaly, los de OpenCode. Compila a código nativo y a WebAssembly, controla la memoria sin recolector de basura y su README empieza avisando de que está en <em>«early pre-alpha»</em> y de que va a cambiar mucho.</p>
+<p>Una persona sensata lee eso y espera. Yo le dije a mi agente: «Me mola Blood, ¿qué se te ocurre?». Así nació el plan, con los más altos estándares de la ingeniería: primero el martillo y luego ya buscaremos clavos.</p>
+<h2>Primer clavo: mi nombre, a cachos</h2>
+<p>En la portada, mi nombre se deshace cuando le pasas el cursor por encima. Cada letra se convierte en cuadraditos, y cada cuadradito está atado a su sitio con un muelle. Blood hace las cuentas y JavaScript pinta. Aquí tienes una víctima a la que puedes poner nombre. Pásale por encima, o haz clic si te va el drama:</p>
+<figure class="fig" data-demo="name"><figcaption>Cuando se calma, los cuadraditos desaparecen y vuelve el texto de verdad. Así se ve nítido y los lectores de pantalla ni se enteran del destrozo.</figcaption></figure>
+<h2>Segundo clavo: portadas que en realidad son texto</h2>
+<p>Cada artículo tiene ahora su portada. A un lado va un emblema de su tema, como la gota de ahí arriba. El resto se diseña solo, que es una gran noticia si has visto cómo dibujo. Cada letra del abecedario es una pieza geométrica, cada palabra lleva un color y las vocales van en negativo. Ese dibujo <em>es</em> el título, escrito en un alfabeto que nadie había pedido. Escribe el tuyo:</p>
+<figure class="fig" data-demo="cover"><figcaption>Los colores también salen del título, así que el mismo título da siempre la misma portada. Si la tuya no te gusta, la culpa es del título.</figcaption></figure>
+<p>Hay una prueba que garantiza que las 26 letras son distintas, y se ganó el sueldo el primer día. Falló porque la <strong>s</strong> y la <strong>p</strong> eran prácticamente el mismo punto. Ahora cada una tiene su forma y ya no se hablan. La <strong>ñ</strong>, lo siento, pasa por <strong>n</strong>. Escribiré a la RAE para disculparme.</p>
+<h2>Tercer clavo: 939 maneras de liarla</h2>
+<p>Este es el gordo. Investigo sobre debilidades de seguridad, y MITRE mantiene un catálogo de ellas llamado CWE. El <a href="/#research">mapa de la portada</a> coloca las 939 en un árbol, y Blood se encarga de la disposición, la física, la cámara, los clics y el buscador. Dale a reproducir y mira cómo engordan las burbujas con las vulnerabilidades reales de cada año:</p>
+<figure class="fig" data-demo="map"><figcaption>CVE de la <a href="https://nvd.nist.gov/" target="_blank" rel="noreferrer">NVD</a>, de 2008 a 2026, a través de una <a href="https://github.com/fkie-cad/nvd-json-data-feeds" target="_blank" rel="noreferrer">réplica pública</a>. La etiqueta señala la debilidad más frecuente del año. Spoiler: la conoces.</figcaption></figure>
+<p>Aquí vivía mi bug favorito. Las burbujas grandes apartan a las pequeñas, y algunas se quedaban empujándose en círculo. Para siempre. Parecía todo quieto, pero por dentro se iba comiendo la batería, como esa reunión que podía haber sido un correo. Ahora el rozamiento crece cuando no pasa nada, y acaban todas tumbadas.</p>
+<p>La terminal <code>cwex</code> de la <a href="/#repositories">sección de herramientas</a> usa el mismo motor. Sus árboles tenían que salir igual que los de mi paquete de Python, así que comparamos 3.756. Cero diferencias. Lo miramos dos veces, porque cero es un número muy sospechoso.</p>
+<h2>Cómo es por dentro</h2>
+<p>Si has visto Rust, te sonará todo, salvo que alguien te ha escondido los <em>lifetimes</em>. Este es el muelle que devuelve cada partícula a su sitio:</p>
+<pre><code class="language-rust">let fx: f32 = (hx - s.x[i]) * STIFFNESS * s.loose[i]
+let fy: f32 = (hy - s.y[i]) * STIFFNESS * s.loose[i]
+// …aquí empuja el cursor…
+s.vx[i] = (s.vx[i] + fx * dt) * drag
+s.vy[i] = (s.vy[i] + fy * dt) * drag
+s.x[i] += s.vx[i] * dt
+s.y[i] += s.vy[i] * dt
+</code></pre>
+<p>Para llamarlo desde la página pones <code>@export</code> encima de una función, y las listas viajan como un puntero y una longitud:</p>
+<pre><code class="language-rust">@export("name_burst")
+pub fn name_burst(h: u64, px: f32, py: f32) {
+    let .Some(s) = std.hot.try_box_take&lt;Swarm&gt;(h) else { return }
+    burst(mut s, px, py)
+    let _ = std.hot.try_box_put&lt;Swarm&gt;(h, move s)
+}
+</code></pre>
+<p>Confieso quién tecleó: el código lo escribió mi agente y yo me dediqué a pedir cosas, que es el reparto de tareas con el que siempre había soñado. Lo que me sorprendió es lo bien que discute el compilador con un agente. No solo dice que no. Dice que no y te cuenta qué tienes que escribir:</p>
+<pre><code class="language-text">rejected syntax_error: Blood has no `*%` operator;
+write `a.wrapping_mul(b)` or mark the function `@overflow(wrap)`
+</code></pre>
+<p>Ese error se arregló a la primera. He tenido revisiones de código con menos tacto.</p>
+<h2>Vale, pero ¿corre más?</h2>
+<p>Para saberlo, dos de las rutinas tienen un gemelo en JavaScript, con el mismo algoritmo y arrays tipados, para que nadie diga que le pusimos un rival cojo. Estos son los resultados en Chromium 159, en la máquina Linux donde trabaja el agente:</p>
+<table><thead><tr><th>Tarea</th><th>Blood</th><th>JavaScript</th><th>Diferencia</th></tr></thead><tbody><tr><td>Mover 20.000 partículas</td><td>0,33 ms</td><td>0,40 ms</td><td>1,2 veces</td></tr><tr><td>Pintar una portada de 1200 × 600</td><td>8 ms</td><td>17 ms</td><td>2,1 veces</td></tr></tbody></table>
+<p>O sea, gana Blood, pero a los puntos. Los motores de JavaScript llevan años poniéndose cachas a base de bucles con números. De todas formas, no te fíes de mí. Tu máquina también vota:</p>
+<figure class="fig" data-demo="bench"><figcaption>Tarda unos segundos. Cada tiempo es la mediana de 90 asaltos, por turnos. El resultado depende de tu navegador, de tu ordenador y de cuántas pestañas tengas abiertas «para leer luego».</figcaption></figure>
+<h2>¿Hacía falta todo esto?</h2>
+<p>No. Siguiente pregunta.</p>
+<p>Venga, la respuesta larga. Mover 939 puntos es algo que JavaScript hace sin derramar el café. Si solo buscas velocidad en una web normal, empieza por las imágenes: mi retrato pesa 186 KB, más del triple que los tres motores juntos. Aquí Blood tiene sentido porque hay muchas cuentas en cada fotograma, y porque ha sido divertido, que en una web personal es un requisito técnico perfectamente válido.</p>
+<p>Si te animas a probarlo, ten esto en cuenta:</p>
+<ul>
+<li><strong>Fija la versión.</strong> Yo uso la 0.0.30. Está en pre-alfa y lo avisan bien alto.</li>
+<li><strong>Guarda el archivo compilado en el repositorio.</strong> Así la web no depende de que alguien tenga Blood instalado, yo incluido.</li>
+<li><strong>Ten siempre un plan B.</strong> Si un módulo no carga, esta web enseña la versión sencilla: una lista en vez del mapa, el emblema sin su dibujo y mi nombre de una pieza.</li>
+<li><strong>Respeta a quien pide menos movimiento.</strong> A esas personas no les explotan las letras. No todo el mundo viene por los fuegos artificiales.</li>
+</ul>
+<h2>Gracias</h2>
+<p>A la gente de Anomaly, por hacer algo tan raro y regalarlo. A MITRE y a la NVD, por apuntar todo lo que rompemos. Y a ti, por llegar al final de un artículo sobre Blood sin marearte.</p>
+<p>El código está en <a href="https://github.com/emi-dm/emi-dm.github.io/tree/main/tools" target="_blank" rel="noreferrer">la carpeta <code>tools</code> del repositorio de esta web</a>: 1.258 líneas de Blood y 10 pruebas. Si lo rompes, cuéntame cómo. Con suerte, hay un CWE para eso.</p>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-links">
+                    <a href="/">Home</a>
+                    <a href="/blog/">Blog</a>
+                </div>
+                <div class="footer-copy">
+                    <p>© <span id="footer-year"></span> Emilio Delgado</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/personal/script.js" defer></script>
+    <script src="/personal/covers/covers.js" type="module"></script>
+    <script src="demos.js" type="module"></script>
+    <script>document.getElementById('footer-year').textContent = String(new Date().getFullYear());</script>
+</body>
+</html>

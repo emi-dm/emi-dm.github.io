@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Tokens & Typography — Swiss Editorial Monograph (Ivory Light & Charcoal Dark)
+   Tokens & typography. Palette taken from the portrait: leaf green, night-lab
+   navy and screen blue. Leaf is a fill; blue is the text accent on light.
    ========================================================================== */
 
 @font-face {
@@ -32,7 +33,7 @@
     font-display: swap;
 }
 
-/* Light theme — Sunlit Gallery Ivory, Espresso Ink & Terracotta ----------- */
+/* Light theme ------------------------------------------------------------- */
 :root {
     color-scheme: light;
 
@@ -40,120 +41,114 @@
     --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --page: #f7f5f0;
-    --tint: #efece4;
-    --chip: #e7e3d8;
+    /* Brand blocks */
+    --leaf: #cde45f;
+    --leaf-ink: #0f1e38;
+    --night: #10203d;
+    --night-raised: #1a2e54;
+    --night-line: rgba(214, 226, 248, 0.2);
+    --night-text: #f1f5fc;
+    --night-muted: #b3c1da;
+    --hero: var(--leaf);
+    --hero-title: var(--leaf-ink);
+    --hero-text: #24344f;
+    --hero-line: rgba(15, 30, 56, 0.22);
+
+    --page: #f7f9fc;
+    --tint: #edf1f7;
+    --chip: #e4eaf3;
     --surface: #ffffff;
-    --surface-hover: #faf8f3;
-    --text: #151412;
-    --muted: #5a554c;
-    --faint: #8b8478;
-    --border: #e4dfd5;
-    --border-strong: #ccc5b6;
-    --control-border: #c2baa8;
+    --surface-hover: #f2f5fa;
+    --text: #0f1e38;
+    --muted: #4a5a75;
+    --faint: #64738c;
+    --border: #d9e0eb;
+    --border-strong: #b9c5d6;
 
-    --accent: #c4431d;
-    --accent-soft: rgba(196, 67, 29, 0.09);
-    --docker-blue: #1d5d96;
-    --navy: #141311;
-    --sky: #e4edf5;
+    --accent: #1f52c7;
+    --accent-soft: rgba(31, 82, 199, 0.1);
 
-    --link: #b43c19;
-    --link-hover: #86290e;
-    --action: #151412;
-    --action-hover: #c4431d;
+    --link: #1f52c7;
+    --link-hover: #0f1e38;
+    --action: #0f1e38;
+    --action-hover: #1f52c7;
     --on-action: #ffffff;
-    --focus: #c4431d;
+    --focus: #1f52c7;
 
-    --blue-tile: #e5eff7;
-    --blue-ink: #1d4e78;
-    --aqua-tile: #dff0ea;
-    --aqua-ink: #146350;
-    --violet-tile: #f6e4de;
-    --violet-ink: #9e3828;
-    --amber-tile: #f8ecd4;
-    --amber-ink: #8f560b;
+    --blue-tile: #dbe7ff;
+    --blue-ink: #1d4bb4;
+    --aqua-tile: #d3f0e6;
+    --aqua-ink: #0d5f4c;
+    --violet-tile: #e9e2fb;
+    --violet-ink: #5b3bab;
+    --amber-tile: #fde8c6;
+    --amber-ink: #83500a;
 
-    --code-bg: #171614;
-    --code-text: #ede7dc;
-    --code-border: #2a2722;
+    --code-bg: #10203d;
+    --code-text: #e6edf9;
+    --code-border: #10203d;
 
-    --bg-atmosphere:
-        radial-gradient(60% 42% at 12% -6%, rgba(196, 67, 29, 0.065), transparent 64%),
-        radial-gradient(52% 38% at 90% 2%, rgba(20, 99, 80, 0.055), transparent 60%);
-    --hero-glow:
-        radial-gradient(56% 52% at 15% 0%, rgba(196, 67, 29, 0.08), transparent 66%),
-        radial-gradient(48% 44% at 86% 12%, rgba(20, 99, 80, 0.06), transparent 64%);
-    --grain-opacity: 0.026;
+    --shadow-sm: none;
+    --shadow-md: 0 10px 28px rgba(15, 30, 56, 0.12);
+    --shadow-lg: 0 20px 48px rgba(15, 30, 56, 0.2);
 
-    --shadow-sm: 0 1px 2px rgba(21, 20, 18, 0.04), 0 2px 6px rgba(21, 20, 18, 0.025);
-    --shadow-md: 0 4px 14px rgba(21, 20, 18, 0.055), 0 14px 34px rgba(21, 20, 18, 0.045);
-    --shadow-lg: 0 20px 52px rgba(21, 20, 18, 0.1);
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-lg: 14px;
 
-    --radius-sm: 6px;
-    --radius: 12px;
-    --radius-lg: 16px;
-    --radius-slab: 22px;
-
-    --container: 1120px;
+    --container: 1240px;
     --reading: 68ch;
-    --gutter: clamp(1.15rem, 4vw, 2.25rem);
-    --header-height: 4.3rem;
-    --site-header-offset: 5.6rem;
+    --gutter: clamp(1.15rem, 4vw, 2.5rem);
+    --header-height: 4rem;
+    --site-header-offset: 5.5rem;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dark theme — Deep Architectural Charcoal, Warm Bone & Terracotta -------- */
+/* Dark theme -------------------------------------------------------------- */
 [data-theme='dark'] {
     color-scheme: dark;
 
-    --page: #0f0f0e;
-    --tint: #151412;
-    --chip: #24221e;
-    --surface: #1a1916;
-    --surface-hover: #21201c;
-    --text: #f3f0e8;
-    --muted: #a19b90;
-    --faint: #6f6a60;
-    --border: rgba(243, 240, 232, 0.09);
-    --border-strong: rgba(243, 240, 232, 0.17);
-    --control-border: rgba(243, 240, 232, 0.14);
+    --night: #15264a;
+    --night-raised: #203560;
+    --hero: #15264a;
+    --hero-title: var(--leaf);
+    --hero-text: #cfdaee;
+    --hero-line: rgba(214, 226, 248, 0.2);
 
-    --accent: #e86b42;
-    --accent-soft: rgba(232, 107, 66, 0.13);
-    --docker-blue: #7ab0dc;
-    --navy: #0c0c0b;
-    --sky: #1c242b;
+    --page: #0b1424;
+    --tint: #101b2f;
+    --chip: #1d2b45;
+    --surface: #121e34;
+    --surface-hover: #182742;
+    --text: #edf2fa;
+    --muted: #a9b7ce;
+    --faint: #8595b0;
+    --border: #233351;
+    --border-strong: #3a4d70;
 
-    --link: #f08662;
-    --link-hover: #ffb297;
-    --action: #f3f0e8;
-    --action-hover: #e86b42;
-    --on-action: #0f0f0e;
-    --focus: #f08662;
+    --accent: #cde45f;
+    --accent-soft: rgba(205, 228, 95, 0.13);
 
-    --blue-tile: rgba(122, 176, 220, 0.13);
-    --blue-ink: #8ec1ea;
-    --aqua-tile: rgba(80, 200, 160, 0.12);
-    --aqua-ink: #5fd1ab;
-    --violet-tile: rgba(232, 107, 66, 0.13);
-    --violet-ink: #f19476;
-    --amber-tile: rgba(232, 184, 94, 0.13);
-    --amber-ink: #edc36f;
+    --link: #a3c0ff;
+    --link-hover: #cde45f;
+    --action: #cde45f;
+    --action-hover: #e0f28a;
+    --on-action: #0f1e38;
+    --focus: #cde45f;
 
-    --code-bg: #141311;
-    --code-text: #ede7dc;
-    --code-border: rgba(243, 240, 232, 0.09);
+    --blue-tile: #1d3363;
+    --blue-ink: #a9c5ff;
+    --aqua-tile: #123d3a;
+    --aqua-ink: #7fdcc0;
+    --violet-tile: #322a5c;
+    --violet-ink: #c8b6ff;
+    --amber-tile: #43331c;
+    --amber-ink: #f3c67a;
 
-    --bg-atmosphere:
-        radial-gradient(60% 42% at 14% -8%, rgba(232, 107, 66, 0.1), transparent 64%),
-        radial-gradient(52% 38% at 88% 4%, rgba(80, 200, 160, 0.07), transparent 60%);
-    --hero-glow:
-        radial-gradient(58% 50% at 16% -4%, rgba(232, 107, 66, 0.13), transparent 66%),
-        radial-gradient(48% 42% at 86% 12%, rgba(80, 200, 160, 0.085), transparent 64%);
-    --grain-opacity: 0.032;
+    --code-bg: #070e1a;
+    --code-text: #e6edf9;
+    --code-border: #233351;
 
-    --shadow-sm: 0 1px 0 rgba(255, 250, 240, 0.035) inset, 0 2px 8px rgba(0, 0, 0, 0.34);
-    --shadow-md: 0 1px 0 rgba(255, 250, 240, 0.045) inset, 0 12px 32px rgba(0, 0, 0, 0.46);
-    --shadow-lg: 0 1px 0 rgba(255, 250, 240, 0.055) inset, 0 24px 60px rgba(0, 0, 0, 0.6);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
 }

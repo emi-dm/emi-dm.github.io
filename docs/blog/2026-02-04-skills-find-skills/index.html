@@ -69,57 +69,59 @@
                         <span class="post-tag">find-skills</span>
                         <span class="post-tag">vscode</span>
                     </div>
+                    <figure class="post-art" data-emblem="search" data-cover="Skills: Using find-skills from VS Code" aria-hidden="true"></figure>
                 </header>
                 <div class="post-prose">
-                    <h2>Skills and using <code>find-skills</code> in VS Code</h2>
-                    <p>This post explains how to use the <code>npx skills</code> command (the skills manager) and how to integrate it into your workflow in Visual Studio Code.</p>
+                    <p><strong>TL;DR:</strong> <code>npx skills</code> is like an app store, but for your agent. You find a skill, you install it, and your agent learns a new trick. All from the VS Code terminal, without leaving your chair.</p>
+<h2>Why would I want this?</h2>
+                    <p>Because explaining the same thing to your agent every Monday gets old. Here is how to use <code>npx skills</code>, the skills manager, and how to make it part of your day in Visual Studio Code.</p>
 
                     <h2>What is <code>npx skills</code>?</h2>
-                    <p><code>npx skills</code> is the CLI for the skills ecosystem: it helps you search, install, and update packages called <em>skills</em> that extend the agent's capabilities.</p>
-                    <p>Key commands:</p>
+                    <p><code>npx skills</code> is the CLI for the skills ecosystem. It helps you find, install, and update packages called <em>skills</em> that extend what the agent can do. Think of Neo learning kung fu, but with a Markdown file.</p>
+                    <p>Three commands will take you far:</p>
                     <ul>
                         <li>Search: <code>npx skills find [query]</code></li>
                         <li>Install: <code>npx skills add &lt;owner/repo@skill&gt;</code></li>
                         <li>Update: <code>npx skills update</code></li>
                     </ul>
 
-                    <h2>Quick usage from VS Code</h2>
+                    <h2>Let's go, from VS Code</h2>
                     <ol>
-                        <li>Open the integrated terminal (View → Terminal or <code>Ctrl+`</code>).</li>
-                        <li>Search for relevant skills:</li>
+                        <li>Open the integrated terminal (View → Terminal or <code>Ctrl+`</code>). Yes, the black screen that impresses your family.</li>
+                        <li>Look for something useful:</li>
                     </ol>
                     <pre><code># search for skills by keywords
 npx skills find react performance</code></pre>
                     <ol start="3">
-                        <li>Review the output and, if interested, install one:</li>
+                        <li>Have a look at the results and, if one makes you smile, install it:</li>
                     </ol>
                     <pre><code># install a skill (global installation is optional, you can use npx directly)
 npx skills add vercel-labs/agent-skills@vercel-react-best-practices</code></pre>
                     <ol start="4">
-                        <li>Optional: install globally and avoid typing <code>npx</code>:</li>
+                        <li>Optional: install it globally and never type <code>npx</code> again:</li>
                     </ol>
                     <pre><code>npm i -g @skills/cli
 skills find "react testing"</code></pre>
 
-                    <h3>Practical tip</h3>
-                    <p>If you want to work with skills frequently from VS Code, keep the terminal pinned and use searches with specific words (e.g., <code>react testing</code>, <code>docs</code>, <code>deploy</code>).</p>
+                    <h3>A small trick</h3>
+                    <p>If you are going to use skills a lot, keep the terminal pinned and search with specific words, such as <code>react testing</code>, <code>docs</code>, or <code>deploy</code>. Searching for "something that fixes my project" does not work yet.</p>
 
-                    <h2>Example flow</h2>
+                    <h2>An example from start to finish</h2>
                     <ul>
                         <li>Search: <code>npx skills find changelog</code></li>
                         <li>Install: <code>npx skills add composio/changelog-skill</code></li>
-                        <li>Execute the task the skill provides: depends on the installed skill (check the documentation at skills.sh).</li>
+                        <li>Use it: what it does depends on the skill you installed, so check its documentation at skills.sh. Reading before installing is still fashionable, especially when you are handing it to your agent.</li>
                     </ul>
 
-                    <h2>Resources</h2>
+                    <h2>Keep playing</h2>
                     <ul>
                         <li>Website: <a href="https://skills.sh/" target="_blank" rel="noreferrer">skills.sh</a></li>
-                        <li>Documentation and examples (use <code>npx skills find</code> to discover specific skills)</li>
+                        <li>Documentation and examples: <code>npx skills find</code> is the best way to discover specific skills.</li>
                     </ul>
 
                     <hr />
 
-                    <p>If you want, I can install a sample skill here and show step-by-step how to use it. Which category interests you (tests, docs, deploy, productivity)?</p>
+                    <p><strong>Thank you</strong> to everybody who writes skills and shares them, because they save us from explaining the same thing a hundred times. And thank you for reading this far. If you find a skill that does the dishes, let me know.</p>
                 </div>
             </section>
 
@@ -135,57 +137,59 @@ skills find "react testing"</code></pre>
                         <span class="post-tag">find-skills</span>
                         <span class="post-tag">vscode</span>
                     </div>
+                    <figure class="post-art" data-emblem="search" data-cover="Skills: Using find-skills from VS Code" aria-hidden="true"></figure>
                 </header>
                 <div class="post-prose">
-                    <h2>Skills y uso de <code>find-skills</code> en VS Code</h2>
-                    <p>Esta entrada explica cómo usar el comando <code>npx skills</code> (el gestor de skills) y cómo integrarlo en tu flujo de trabajo en Visual Studio Code.</p>
+                    <p><strong>TL;DR:</strong> <code>npx skills</code> es como una tienda de aplicaciones, pero para tu agente. Buscas una skill, la instalas y tu agente aprende un truco nuevo. Todo desde el terminal de VS Code y sin levantarte de la silla.</p>
+<h2>¿Para qué quiero yo esto?</h2>
+                    <p>Porque explicarle lo mismo a tu agente cada lunes cansa. Aquí te cuento cómo usar <code>npx skills</code>, el gestor de skills, y cómo meterlo en tu día a día con Visual Studio Code.</p>
 
                     <h2>¿Qué es <code>npx skills</code>?</h2>
-                    <p><code>npx skills</code> es la CLI del ecosistema de skills: te ayuda a buscar, instalar y actualizar paquetes llamados <em>skills</em> que amplían las capacidades del agente.</p>
-                    <p>Comandos clave:</p>
+                    <p><code>npx skills</code> es la CLI del ecosistema de skills. Te ayuda a buscar, instalar y actualizar unos paquetes llamados <em>skills</em> que amplían lo que sabe hacer el agente. Piensa en Neo aprendiendo kung-fu, pero con un archivo Markdown.</p>
+                    <p>Con tres comandos vas servido:</p>
                     <ul>
                         <li>Buscar: <code>npx skills find [consulta]</code></li>
                         <li>Instalar: <code>npx skills add &lt;owner/repo@skill&gt;</code></li>
                         <li>Actualizar: <code>npx skills update</code></li>
                     </ul>
 
-                    <h2>Uso rápido desde VS Code</h2>
+                    <h2>Vamos al lío, desde VS Code</h2>
                     <ol>
-                        <li>Abre el terminal integrado (View → Terminal o <code>Ctrl+`</code>).</li>
-                        <li>Busca skills relevantes:</li>
+                        <li>Abre el terminal integrado (View → Terminal o <code>Ctrl+`</code>). Sí, el de la pantalla negra que impresiona a la familia.</li>
+                        <li>Busca algo que te sirva:</li>
                     </ol>
                     <pre><code># buscar skills por palabras clave
 npx skills find react performance</code></pre>
                     <ol start="3">
-                        <li>Revisa el resultado y, si te interesa, instala uno:</li>
+                        <li>Echa un ojo al resultado y, si alguna te hace gracia, instálala:</li>
                     </ol>
                     <pre><code># instalar una skill (la instalación global es opcional, también puedes usar npx directamente)
 npx skills add vercel-labs/agent-skills@vercel-react-best-practices</code></pre>
                     <ol start="4">
-                        <li>Opcional: instálalo globalmente y evita escribir <code>npx</code>:</li>
+                        <li>Opcional: instálalo de forma global y ahórrate escribir <code>npx</code> el resto de tu vida:</li>
                     </ol>
                     <pre><code>npm i -g @skills/cli
 skills find "react testing"</code></pre>
 
-                    <h3>Consejo práctico</h3>
-                    <p>Si vas a trabajar con skills con frecuencia desde VS Code, deja el terminal fijado y usa búsquedas con palabras concretas (por ejemplo, <code>react testing</code>, <code>docs</code>, <code>deploy</code>).</p>
+                    <h3>Un truco</h3>
+                    <p>Si vas a tirar mucho de skills, deja el terminal fijado y busca con palabras concretas, como <code>react testing</code>, <code>docs</code> o <code>deploy</code>. Buscar «algo que me arregle el proyecto» todavía no funciona.</p>
 
-                    <h2>Flujo de ejemplo</h2>
+                    <h2>Un ejemplo de principio a fin</h2>
                     <ul>
                         <li>Buscar: <code>npx skills find changelog</code></li>
                         <li>Instalar: <code>npx skills add composio/changelog-skill</code></li>
-                        <li>Ejecutar la tarea que propone la skill: depende de la skill instalada (consulta la documentación en skills.sh).</li>
+                        <li>Úsala: lo que haga depende de la skill que hayas instalado, así que mira su documentación en skills.sh. Leer antes de instalar sigue estando de moda, sobre todo cuando se lo vas a dar a tu agente.</li>
                     </ul>
 
-                    <h2>Recursos</h2>
+                    <h2>Para seguir trasteando</h2>
                     <ul>
                         <li>Sitio web: <a href="https://skills.sh/" target="_blank" rel="noreferrer">skills.sh</a></li>
-                        <li>Documentación y ejemplos (usa <code>npx skills find</code> para descubrir skills concretas)</li>
+                        <li>Documentación y ejemplos: <code>npx skills find</code> es la mejor forma de descubrir skills concretas.</li>
                     </ul>
 
                     <hr />
 
-                    <p>Si quieres, puedo instalar aquí una skill de ejemplo y mostrar paso a paso cómo usarla. ¿Qué categoría te interesa (tests, docs, deploy, productividad)?</p>
+                    <p><strong>Gracias</strong> a quienes escriben skills y las comparten, porque nos ahorran explicar lo mismo cien veces. Y gracias a ti por leer hasta aquí. Si encuentras una skill que friegue los platos, avísame.</p>
                 </div>
             </section>
         </article>
@@ -206,6 +210,7 @@ skills find "react testing"</code></pre>
     </footer>
 
     <script src="/personal/script.js" defer></script>
+    <script src="/personal/covers/covers.js" type="module"></script>
     <script>document.getElementById('footer-year').textContent = String(new Date().getFullYear());</script>
 </body>
 </html>

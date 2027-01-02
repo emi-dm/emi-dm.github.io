@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Reset, Tactile Background, Brand Masks, Typography, Controls & A11y
+   Base reset, brand masks, typography, controls & accessibility
    ========================================================================== */
 
 *,
@@ -26,26 +26,11 @@ body {
     overflow-x: clip;
     color: var(--text);
     background-color: var(--page);
-    background-image: var(--bg-atmosphere);
-    background-repeat: no-repeat;
-    background-attachment: fixed;
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.66;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
-
-/* Delicate paper/film grain for tactile depth */
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 900;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    background-size: 180px 180px;
 }
 
 /* Official Monochrome SVG Brand Mask Helper ------------------------------- */
@@ -63,33 +48,14 @@ body::before {
     height: 1.1rem;
 }
 
-/* Scroll Reveal Animations ------------------------------------------------ */
-@media (prefers-reduced-motion: no-preference) {
-    .reveal {
-        opacity: 0;
-        transform: translateY(14px);
-        transition:
-            opacity 520ms var(--ease) var(--reveal-delay, 0ms),
-            transform 520ms var(--ease) var(--reveal-delay, 0ms),
-            border-color 180ms ease,
-            background 180ms ease,
-            box-shadow 180ms ease;
-    }
-
-    .reveal.is-visible {
-        opacity: 1;
-        transform: none;
-    }
-}
-
 h1,
 h2,
 h3,
 h4 {
     font-family: var(--font-display);
-    font-stretch: 104%;
+    font-stretch: 112%;
     text-wrap: balance;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.02em;
 }
 
 a {
@@ -137,8 +103,8 @@ img {
 }
 
 ::selection {
-    color: #ffffff;
-    background: var(--accent);
+    color: var(--leaf-ink);
+    background: var(--leaf);
 }
 
 :focus-visible {
@@ -225,48 +191,34 @@ html[lang='es'] [data-lang='en'] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.68rem;
-    padding: 0.55rem 1.25rem;
-    border-radius: 10px;
-    font-size: 0.9375rem;
-    font-weight: 620;
-    letter-spacing: -0.01em;
+    min-height: 3rem;
+    padding: 0.6rem 1.35rem;
+    border: 2px solid var(--action);
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 650;
     cursor: pointer;
-    transition: background 170ms ease, border-color 170ms ease, color 170ms ease, transform 150ms var(--ease), box-shadow 170ms ease;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .btn-primary {
     color: var(--on-action);
     background: var(--action);
-    border: 1px solid var(--action);
-    box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover {
-    color: #ffffff;
     background: var(--action-hover);
     border-color: var(--action-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-primary:active,
-.btn-secondary:active {
-    transform: translateY(0) scale(0.985);
 }
 
 .btn-secondary {
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow-sm);
+    color: var(--hero-title);
+    background: transparent;
+    border-color: var(--hero-line);
 }
 
 .btn-secondary:hover {
-    background: var(--surface-hover);
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
-    transform: translateY(-1px);
+    border-color: currentColor;
 }
 
 /* Copy Buttons (repo & code blocks) --------------------------------------- */
@@ -278,7 +230,7 @@ html[lang='es'] [data-lang='en'] {
     min-height: 1.9rem;
     padding: 0.22rem 0.68rem;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 560;
     color: var(--muted);
     background: var(--chip);
@@ -317,25 +269,7 @@ html[lang='es'] [data-lang='en'] {
     clip-path: polygon(22% 0, 100% 0, 100% 78%, 84% 78%, 84% 27%, 11% 100%, 0 89%, 73% 16%, 22% 16%);
 }
 
-/* Motion & Accessibility Preferences -------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-    .hero-content,
-    .hero-visual {
-        animation: rise 560ms var(--ease) backwards;
-    }
-
-    .hero-visual {
-        animation-delay: 80ms;
-    }
-}
-
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-}
-
+/* Motion & accessibility preferences -------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -365,7 +299,6 @@ html[lang='es'] [data-lang='en'] {
 }
 
 @media print {
-    body::before,
     .site-header,
     .skip-link,
     .hero-actions,
