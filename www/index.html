@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Emilio Delgado | PhD Student</title>
-    <meta name="description" content="PhD student at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking." />
+    <title>Emilio Delgado | PhD Researcher</title>
+    <meta name="description" content="PhD researcher at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking." />
     <link rel="icon" type="image/svg+xml" href="/personal/logo.svg?v=2" />
     <link rel="icon" type="image/png" sizes="64x64" href="/personal/favicon.png?v=2" />
     <link rel="apple-touch-icon" href="/personal/logo-180.png?v=2" />
@@ -23,9 +23,9 @@
 <body>
     <span
         hidden
-        data-page-title-en="Emilio Delgado | PhD Student"
-        data-page-title-es="Emilio Delgado | Doctorando"
-        data-page-description-en="PhD student at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking."
+        data-page-title-en="Emilio Delgado | PhD Researcher"
+        data-page-title-es="Emilio Delgado | Investigador Doctoral"
+        data-page-description-en="PhD researcher at INTIA (University of Extremadura). Researching LLM code quality, Specification-Driven Development (SDD), latent security knowledge (CWE), and agent benchmarking."
         data-page-description-es="Doctorando en INTIA (Universidad de Extremadura). Investigación en calidad de código LLM, desarrollo dirigido por especificaciones (SDD), conocimiento latente (CWE) y benchmarking de agentes."
     ></span>
     <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
@@ -47,7 +47,6 @@
                         <li><a class="nav-link" href="#about" data-i18n="nav.about">About</a></li>
                         <li><a class="nav-link" href="#timeline" data-i18n="nav.timeline">Journey</a></li>
                         <li><a class="nav-link" href="#research" data-i18n="nav.interests">Research</a></li>
-                        <li><a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a></li>
                         <li><a class="nav-link" href="#repositories" data-i18n="nav.repositories">Repositories</a></li>
                         <li><a class="nav-link" href="#publications" data-i18n="nav.publications">Publications</a></li>
                         <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
@@ -64,10 +63,11 @@
         </div>
     </header>
 
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" class="home-main" tabindex="-1">
         <section class="hero" aria-labelledby="hero-heading">
-            <div class="container">
+            <div class="container hero-grid">
                 <div class="hero-content">
+                    <p class="hero-kicker" data-i18n="hero.label">PhD Student at INTIA</p>
                     <h1 class="hero-title" id="hero-heading">
                         <span class="hero-name">Emilio</span>
                         <span class="hero-name">Delgado</span>
@@ -82,21 +82,13 @@
                     </div>
                 </div>
                 <div class="hero-visual">
-                    <img src="/personal/me.jpg" alt="Illustrated portrait of Emilio Delgado" data-i18n-alt="hero.portrait" class="hero-image" width="400" height="400" />
+                    <div class="hero-portrait-frame">
+                        <img src="/personal/me.jpg" alt="Illustrated portrait of Emilio Delgado" data-i18n-alt="hero.portrait" class="hero-image" width="400" height="400" />
+                    </div>
                     <a class="hero-contact" href="https://www.linkedin.com/in/emilio-delgado-mu%C3%B1oz-418663233/" target="_blank" rel="noreferrer">
                         <span data-i18n="hero.contactQuestion">Researching with AI?</span>
                         <strong data-i18n="hero.contactAction">Let's talk</strong>
                     </a>
-                </div>
-            </div>
-            <div class="container hero-companion">
-                <div class="mascot mascot--hero" id="mascot" hidden>
-                    <button type="button" class="mascot__button" aria-label="Mini Emi: ask for another reading suggestion" data-i18n-aria="mascot.label">
-                        <canvas aria-hidden="true"></canvas>
-                    </button>
-                    <div class="mascot__dialog">
-                        <p class="mascot__bubble"></p>
-                    </div>
                 </div>
             </div>
             <div class="hero-meta">
@@ -119,6 +111,8 @@
                             <a href="https://github.com/emi-dm" target="_blank" rel="noreferrer" class="meta-link">GitHub</a>
                             <span aria-hidden="true"> · </span>
                             <a href="https://scholar.google.com/citations?user=eIBVkQEAAAAJ&amp;hl=es" target="_blank" rel="noreferrer" class="meta-link">Scholar</a>
+                            <span aria-hidden="true"> · </span>
+                            <a href="https://orcid.org/0000-0002-9144-0698" target="_blank" rel="noreferrer" class="meta-link">ORCID</a>
                         </p>
                     </div>
                 </div>
@@ -129,7 +123,8 @@
             <div class="container">
                 <div class="section-about-layout">
                     <div class="section-about-main">
-                        <h2 class="section-title" id="about-heading"><span class="px-badge" data-px="terminal" aria-hidden="true"></span><span data-i18n="about.title">About</span></h2>
+                        <span class="section-index" aria-hidden="true">01</span>
+                        <h2 class="section-title" id="about-heading"><span data-i18n="about.title">About</span></h2>
                         <div class="text-block">
                             <p class="lead-text" data-i18n-html="about.p1">I'm a PhD student at <a href="https://intia.unex.es/" target="_blank" rel="noreferrer" class="text-link">INTIA</a> (University of Extremadura), spending my days asking language models an awkward question: if they've already read half the internet, why do they still ship security bugs?</p>
                             <p data-i18n-html="about.p2">My main research line is <strong>exploiting the latent knowledge of LLMs alongside security taxonomies like CWE</strong>. Instead of lecturing models with giant rulebooks, I study which level of abstraction actually unlocks what they already know about weaknesses—backed by <strong>Specification-Driven Development (SDD)</strong> so we can verify the code instead of taking their word for it.</p>
@@ -138,35 +133,34 @@
                     </div>
                     <div class="section-about-aside">
                         <div class="expertise-panel">
-                            <div class="expertise-panel__bar" aria-hidden="true">
-                                <span class="expertise-panel__dots"><i></i><i></i><i></i></span>
-                                <span class="expertise-panel__file">emi@intia:~/expertise.toml</span>
-                                <span class="px-badge px-badge--sm" data-px="duck"></span>
+                            <div class="expertise-panel__bar">
+                                <span class="expertise-panel__file">Research &amp; Engineering Dossier</span>
+                                <span class="expertise-panel__loc">Cáceres, ES</span>
                             </div>
                             <div class="expertise-panel__body">
                                 <h3 class="card-title" data-i18n="about.skills">Expertise</h3>
                                 <div class="skill-list">
-                                    <span class="skill-tag" style="--tag: #38bdf8"><i class="skill-dot"></i>LLM Code Quality</span>
-                                    <span class="skill-tag" style="--tag: #a78bfa"><i class="skill-dot"></i>Specification-Driven Dev (SDD)</span>
-                                    <span class="skill-tag" style="--tag: #f472b6"><i class="skill-dot"></i>Latent Knowledge &amp; CWE</span>
-                                    <span class="skill-tag" style="--tag: #34d399"><i class="skill-dot"></i>Agent Benchmarking</span>
-                                    <span class="skill-tag" style="--tag: #fbbf24"><i class="skill-dot"></i>SLM Evaluation</span>
-                                    <span class="skill-tag" style="--tag: #60a5fa"><i class="skill-dot"></i>Multi-Agent Systems</span>
-                                    <span class="skill-tag" style="--tag: #38bdf8"><i class="skill-dot"></i>Python &amp; TUIs</span>
-                                    <span class="skill-tag" style="--tag: #34d399"><i class="skill-dot"></i>Medical Imaging</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>LLM Code Quality</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Specification-Driven Dev (SDD)</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Latent Knowledge &amp; CWE</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Agent Benchmarking</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>SLM Evaluation</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Multi-Agent Systems</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Python &amp; TUIs</span>
+                                    <span class="skill-tag"><i class="skill-dot"></i>Medical Imaging</span>
                                 </div>
                                 <div class="stack-block">
                                     <h4 class="stack-title" data-i18n="about.stack">Languages &amp; tools</h4>
                                     <div class="tech-badges">
-                                        <span class="tech-badge" style="--badge: #3776ab"><span class="tech-badge__mark">Py</span><span>Python</span></span>
-                                        <span class="tech-badge" style="--badge: #f7df1e"><span class="tech-badge__mark">JS</span><span>JavaScript</span></span>
-                                        <span class="tech-badge" style="--badge: #3178c6"><span class="tech-badge__mark">TS</span><span>TypeScript</span></span>
-                                        <span class="tech-badge" style="--badge: #f05032"><span class="tech-badge__mark">G</span><span>Git</span></span>
-                                        <span class="tech-badge" style="--badge: #9ca3af"><span class="tech-badge__mark">GH</span><span>GitHub</span></span>
-                                        <span class="tech-badge" style="--badge: #2496ed"><span class="tech-badge__mark">D</span><span>Docker</span></span>
-                                        <span class="tech-badge" style="--badge: #89e051"><span class="tech-badge__mark">$_</span><span>Shell</span></span>
-                                        <span class="tech-badge" style="--badge: #ee4c2c"><span class="tech-badge__mark">Pt</span><span>PyTorch</span></span>
-                                        <span class="tech-badge" style="--badge: #5fd6c3"><span class="tech-badge__mark">LC</span><span>LangChain</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">Py</span><span>Python</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">JS</span><span>JavaScript</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">TS</span><span>TypeScript</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">Git</span><span>Git</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">GH</span><span>GitHub</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">Dk</span><span>Docker</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">$_</span><span>Shell</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">Pt</span><span>PyTorch</span></span>
+                                        <span class="tech-badge"><span class="tech-badge__mark">LC</span><span>LangChain</span></span>
                                     </div>
                                 </div>
                             </div>
@@ -176,50 +170,35 @@
             </div>
         </section>
 
-        <section id="timeline" class="section" aria-labelledby="timeline-heading">
+        <section id="timeline" class="section section-alt" aria-labelledby="timeline-heading">
             <div class="container">
-                <h2 class="section-title" id="timeline-heading"><span class="px-badge" data-px="path" aria-hidden="true"></span><span data-i18n="nav.timeline">Journey</span></h2>
+                <span class="section-index" aria-hidden="true">02</span>
+                <h2 class="section-title" id="timeline-heading"><span data-i18n="nav.timeline">Journey</span></h2>
                 <ol class="timeline-compact">
                     <li class="timeline-item-compact">
-                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
-                            <div class="item-info__top">
-                                <span class="px-badge px-badge--tile" data-px="code" aria-hidden="true"></span>
-                                <span class="year-label">2022</span>
-                            </div>
+                            <span class="year-label">2022</span>
                             <strong>B.Sc. Software Engineering</strong>
                             <span>University of Extremadura</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact">
-                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
-                            <div class="item-info__top">
-                                <span class="px-badge px-badge--tile" data-px="brain" aria-hidden="true"></span>
-                                <span class="year-label">2023</span>
-                            </div>
+                            <span class="year-label">2023</span>
                             <strong>M.Sc. Artificial Intelligence</strong>
-                            <span>UNIR + Data Analyst</span>
+                            <span>UNIR · Data Analyst</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact">
-                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
-                            <div class="item-info__top">
-                                <span class="px-badge px-badge--tile" data-px="flask" aria-hidden="true"></span>
-                                <span class="year-label">2024</span>
-                            </div>
+                            <span class="year-label">2024</span>
                             <strong>Research Position</strong>
                             <span>INTIA &amp; i3Lab</span>
                         </div>
                     </li>
                     <li class="timeline-item-compact active">
-                        <div class="item-dot" aria-hidden="true"></div>
                         <div class="item-info">
-                            <div class="item-info__top">
-                                <span class="px-badge px-badge--tile" data-px="gradcap" aria-hidden="true"></span>
-                                <span class="year-label year-label--now"><i class="live-dot" aria-hidden="true"></i>2024 — NOW</span>
-                            </div>
+                            <span class="year-label year-label--now">2024 — NOW</span>
                             <strong>PhD Student</strong>
                             <span>INTIA, University of Extremadura</span>
                         </div>
@@ -228,9 +207,10 @@
             </div>
         </section>
 
-        <section id="research" class="section section-alt" aria-labelledby="research-heading">
+        <section id="research" class="section" aria-labelledby="research-heading">
             <div class="container">
-                <h2 class="section-title" id="research-heading"><span class="px-badge" data-px="flask" aria-hidden="true"></span><span data-i18n="interests.title">Research</span></h2>
+                <span class="section-index" aria-hidden="true">03</span>
+                <h2 class="section-title" id="research-heading"><span data-i18n="interests.title">Research</span></h2>
                 <div class="dual-grid">
                     <div class="info-card">
                         <h3 class="card-title" data-i18n="education.title">Education</h3>
@@ -279,26 +259,11 @@
             </div>
         </section>
 
-        <section id="projects" class="section" aria-labelledby="projects-heading">
-            <div class="container">
-                <h2 class="section-title" id="projects-heading"><span class="px-badge" data-px="rocket" aria-hidden="true"></span><span data-i18n="projects.title">Projects</span></h2>
-                <div class="project-grid">
-                    <a href="https://i3lab.unex.es/project/musicgenia/" target="_blank" rel="noreferrer" class="project-card">
-                        <h3 class="project-title">MusicGenia</h3>
-                        <p class="project-desc" data-i18n="projects.music">Innovative project exploring generative AI in the context of music composition and analysis.</p>
-                    </a>
-                    <a href="/blog/2026-02-04-sdd-didactico/" class="project-card">
-                        <h3 class="project-title">Spec-Driven Development</h3>
-                        <p class="project-desc" data-i18n="projects.spec">Research on specification-driven validation for AI-generated software artifacts.</p>
-                    </a>
-                </div>
-            </div>
-        </section>
-
         <section id="repositories" class="section section-alt" aria-labelledby="repos-heading">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title" id="repos-heading"><span class="px-badge" data-px="chip" aria-hidden="true"></span><span data-i18n="repositories.title">Open Source &amp; Tools</span></h2>
+                    <span class="section-index" aria-hidden="true">04</span>
+                    <h2 class="section-title" id="repos-heading"><span data-i18n="repositories.title">Open Source &amp; Tools</span></h2>
                     <p class="section-subtitle" data-i18n="repositories.subtitle">Libraries, benchmarking suites, and MCP servers built for AI &amp; software engineering research.</p>
                 </div>
                 <div class="repo-grid" id="tools-showcase">
@@ -306,7 +271,7 @@
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg>
                                 </div>
                                 <span class="repo-badge repo-badge--pypi">PyPI</span>
                             </div>
@@ -327,7 +292,7 @@
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
                                 </div>
                                 <span class="repo-badge">TUI · CLI</span>
                             </div>
@@ -351,8 +316,8 @@
                     <article class="repo-card">
                         <div>
                             <div class="repo-card__top">
-                                <div class="repo-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 16 16" fill="currentColor" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
+                                <div class="repo-icon repo-icon--img" aria-hidden="true">
+                                    <img src="/personal/logos/gbench-icon.png" alt="" width="24" height="24" loading="lazy" />
                                 </div>
                                 <span class="repo-badge repo-badge--fork" data-i18n="repositories.deepmindFork">Google DeepMind · Contributor</span>
                             </div>
@@ -360,14 +325,14 @@
                                 <h3 class="repo-title">
                                     <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">gbench</a>
                                 </h3>
-                                <p class="repo-desc" data-i18n="repositories.gbench">Contributor to Google DeepMind's gbench benchmark harness, adding an optional Textual terminal UI (gbench-tui) to configure, launch, and compare canonical LLM evaluations.</p>
+                                <p class="repo-desc" data-i18n="repositories.gbench">Contributor to Google DeepMind's gbench—the unified, reproducible evaluation and serving performance harness for any OpenAI-compatible LLM endpoint.</p>
                             </div>
                         </div>
                         <div class="repo-card__footer">
                             <div class="repo-tags">
                                 <span class="repo-tag">gbench</span>
-                                <span class="repo-tag">TUI</span>
                                 <span class="repo-tag">Evals</span>
+                                <span class="repo-tag">OpenAI /v1</span>
                             </div>
                             <span class="repo-link-cue" aria-hidden="true">GitHub <i class="arrow-out"></i></span>
                         </div>
@@ -377,7 +342,7 @@
                         <div>
                             <div class="repo-card__top">
                                 <div class="repo-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 16 16" fill="currentColor" width="18" height="18"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
+                                    <span class="brand-mask" style="--logo: url('/personal/logos/github.svg')"></span>
                                 </div>
                                 <span class="repo-badge">MCP Server</span>
                             </div>
@@ -403,7 +368,8 @@
 
         <section id="publications" class="section" aria-labelledby="pub-heading">
             <div class="container">
-                <h2 class="section-title" id="pub-heading"><span class="px-badge" data-px="scroll" aria-hidden="true"></span><span data-i18n="publications.title">Publications</span></h2>
+                <span class="section-index" aria-hidden="true">05</span>
+                <h2 class="section-title" id="pub-heading"><span data-i18n="publications.title">Publications</span></h2>
                 <ul class="publications-list">
                     <li><a href="https://resaise.github.io/2026/html/program.html" class="publication-item" target="_blank" rel="noreferrer">
                         <div class="publication-year">2026</div>
@@ -461,7 +427,6 @@
                 </ul>
             </div>
         </section>
-
     </main>
 
     <footer class="footer">
@@ -473,6 +438,7 @@
                     <a href="https://github.com/emi-dm" target="_blank" rel="noreferrer">GitHub</a>
                     <a href="https://pypi.org/project/cwe-explorer/" target="_blank" rel="noreferrer">PyPI</a>
                     <a href="https://scholar.google.com/citations?user=eIBVkQEAAAAJ&amp;hl=es" target="_blank" rel="noreferrer">Google Scholar</a>
+                    <a href="https://orcid.org/0000-0002-9144-0698" target="_blank" rel="noreferrer">ORCID</a>
                     <a href="https://www.linkedin.com/in/emilio-delgado-mu%C3%B1oz-418663233/" target="_blank" rel="noreferrer">LinkedIn</a>
                     <a href="/blog/">Blog</a>
                 </div>
@@ -484,8 +450,6 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
-    <script src="/personal/pixel-sprites.js" defer></script>
-    <script type="module" src="/personal/mascot.js"></script>
     <script>
         document.getElementById('footer-year').textContent = String(new Date().getFullYear());
     </script>
