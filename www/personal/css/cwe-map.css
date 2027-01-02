@@ -498,6 +498,8 @@
 }
 
 .cwex {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     position: relative;
     z-index: 1;
     display: grid;
@@ -604,6 +606,8 @@
 }
 
 .cwex__examples button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     min-height: 2rem;
     padding: 0 0.6rem;
     font-family: var(--font-mono);
