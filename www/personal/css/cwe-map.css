@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Interactive CWE map (home page, Research)
+   ========================================================================== */
+
+/* The static levels are the fallback: the map replaces them when it is ready */
+.has-map .cwe-levels,
+.has-map .cwe-explorer__static,
+#research:not(.has-map) .cwe-explorer__live {
+    display: none;
+}
+
+.has-map .cwe-explorer__intro {
+    margin-bottom: 0;
+}
+
+.cwe-map {
+    position: relative;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--night-text);
+    background: var(--night);
+    border-radius: var(--radius-lg);
+}
+
+.cwe-map :focus-visible {
+    outline-color: var(--leaf);
+}
+
+.cwe-map canvas {
+    display: block;
+    width: 100%;
+    height: min(46rem, 86svh);
+    min-height: 34rem;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Search ------------------------------------------------------------------ */
+.cwe-map__search {
+    position: absolute;
+    z-index: 2;
+    top: 1rem;
+    left: 1rem;
+    width: min(21rem, calc(100% - 2rem));
+}
+
+.cwe-map__input {
+    width: 100%;
+    height: 2.9rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-weight: 560;
+    color: var(--leaf-ink);
+    background: #ffffff;
+    border: 0;
+    border-radius: var(--radius);
+}
+
+.cwe-map__input::placeholder {
+    color: #56647c;
+    opacity: 1;
+}
+
+.cwe-map__status {
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    color: var(--night-muted);
+}
+
+.cwe-map__status:empty {
+    display: none;
+}
+
+.cwe-map ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cwe-map__results {
+    margin-top: 0.4rem !important;
+    padding: 0.35rem !important;
+    background: var(--night-raised);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+}
+
+.cwe-map__node {
+    --level: #ffffff;
+    display: block;
+    width: 100%;
+    padding: 0.4rem 0.6rem 0.4rem 1.6rem;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    text-align: left;
+    color: inherit;
+    background: radial-gradient(circle at 0.8rem 1rem, var(--level) 0.25rem, transparent 0.29rem);
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cwe-map__node:hover,
+.cwe-map__node:focus-visible {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Legend and zoom --------------------------------------------------------- */
+.cwe-map__legend {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.1rem;
+    max-width: 24rem;
+    font-size: 0.92rem;
+    pointer-events: none;
+}
+
+.cwe-map__legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.cwe-map__legend li::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--level);
+    border-radius: 50%;
+}
+
+.cwe-map__zoom {
+    position: absolute;
+    right: calc(22rem + 2rem);
+    bottom: 1rem;
+    display: flex;
+    gap: 0.35rem;
+}
+
+.cwe-map__zoom button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    color: inherit;
+    background: var(--night-raised);
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.cwe-map__zoom button:hover {
+    color: var(--leaf-ink);
+    background: var(--leaf);
+}
+
+/* Panel ------------------------------------------------------------------- */
+.cwe-map__panel {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: 22rem;
+    padding: 1.4rem;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--night-line) transparent;
+    background: var(--night-raised);
+    border-radius: 10px;
+}
+
+.cwe-map__meta {
+    margin: 0 0 0.3rem;
+    font-weight: 620;
+    color: var(--leaf);
+}
+
+.cwe-map__title {
+    margin: 0 0 0.7rem;
+    font-size: 1.4rem;
+    font-weight: 740;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+}
+
+.cwe-map__description {
+    margin: 0;
+    font-size: 0.97rem;
+    line-height: 1.55;
+    color: var(--night-muted);
+}
+
+.cwe-map__panel h4 {
+    margin: 1.4rem 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.cwe-map__panel ul {
+    margin-left: -0.5rem;
+}
+
+.cwe-map__lineage [aria-current] {
+    color: var(--leaf-ink);
+    background-color: var(--leaf);
+    --level: var(--leaf-ink) !important;
+}
+
+.cwe-map__link {
+    display: inline-block;
+    margin-top: 0.7rem;
+    font-weight: 620;
+    text-decoration: underline 2px var(--leaf);
+    text-underline-offset: 0.25em;
+}
+
+.cwe-map__link:hover {
+    color: var(--leaf);
+}
+
+.cwe-explorer__credit {
+    grid-column: 1 / -1;
+    margin: -1rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+#research:not(.has-map) .cwe-explorer__credit {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .cwe-map canvas {
+        height: 30rem;
+        min-height: 0;
+    }
+
+    .cwe-map__panel {
+        position: static;
+        width: auto;
+        margin: 0 0.6rem 0.6rem;
+        padding: 1.2rem;
+    }
+
+    /* The list of children can be long: keep the section short on a phone */
+    .cwe-map__children {
+        max-height: 15rem;
+        overflow-y: auto;
+    }
+
+    .cwe-map__legend {
+        top: 26.9rem;
+        bottom: auto;
+        max-width: calc(100% - 11rem);
+    }
+
+    .cwe-map__zoom {
+        top: 26.5rem;
+        right: 1rem;
+        bottom: auto;
+    }
+}
+
+@media (max-width: 380px) {
+    .cwe-map__legend {
+        top: 23.2rem;
+    }
+}

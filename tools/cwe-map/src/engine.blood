@@ -1,0 +1,295 @@
+/// Layout, physics, camera, hit testing and search for the CWE map.
+/// Nodes arrive in depth-first order: a parent precedes its children and a
+/// subtree is a contiguous range. The browser only draws what `step` writes.
+namespace cwe_map
+
+pub const NONE: u32 = 0xffff_ffffu32
+pub const STRIDE: u64 = 4u64
+
+const TAU: f32 = 6.2831855f32
+const STIFFNESS: f32 = 46.0f32
+const DAMPING: f32 = 9.0f32
+const REACH: f32 = 70.0f32
+const PUSH: f32 = 1500.0f32
+
+// Flags written for each node
+pub const F_DIM: f32 = 0.0f32
+pub const F_PLAIN: f32 = 1.0f32
+pub const F_CHILD: f32 = 2.0f32
+pub const F_MATCH: f32 = 3.0f32
+pub const F_PATH: f32 = 4.0f32
+pub const F_SELECTED: f32 = 5.0f32
+
+pub struct Engine {
+    pub n: u64
+    pub parent: Vec<u32>
+    pub end: Vec<u32>
+    pub depth: Vec<u32>
+    pub home_x: Vec<f32>
+    pub home_y: Vec<f32>
+    pub x: Vec<f32>
+    pub y: Vec<f32>
+    pub vx: Vec<f32>
+    pub vy: Vec<f32>
+    pub names: Vec<u8>
+    pub offs: Vec<u32>
+    pub ids: Vec<u32>
+    pub matched: Vec<bool>
+    pub matches: u32
+    pub selected: u32
+    pub whole: bool
+    pub time: f32
+    pub cam_x: f32
+    pub cam_y: f32
+    pub zoom: f32
+    pub goal_x: f32
+    pub goal_y: f32
+    pub goal_zoom: f32
+    pub width: f32
+    pub height: f32
+    pub right: f32
+    pub bottom: f32
+}
+
+fn ring(depth: u32) -> f32 {
+    if depth == 0u32 { return 62.0f32 }
+    if depth == 1u32 { return 138.0f32 }
+    if depth == 2u32 { return 216.0f32 }
+    if depth == 3u32 { return 284.0f32 }
+    if depth == 4u32 { return 336.0f32 }
+    return 376.0f32
+}
+
+pub fn engine_new(parents: [u32], ids: [u32], names: [u8], offs: [u32]) -> Engine {
+    let n: u64 = parents.len()
+    let depth: Vec<u32> = Vec.filled<u32>(n, 0u32)
+    let end: Vec<u32> = Vec.filled<u32>(n, 0u32)
+    let leaves: Vec<u32> = Vec.filled<u32>(n, 0u32)
+    for i in 0u64..n {
+        end[i] = i.to_u32() + 1u32
+        if parents[i] != NONE { depth[i] = depth[parents[i].to_u64()] + 1u32 }
+    }
+    let total: u32 = 0u32
+    let roots: u32 = 0u32
+    for k in 0u64..n {
+        let i: u64 = n - 1u64 - k
+        if leaves[i] == 0u32 { leaves[i] = 1u32 }
+        if parents[i] == NONE {
+            total += leaves[i]
+            roots += 1u32
+        } else {
+            let p: u64 = parents[i].to_u64()
+            leaves[p] += leaves[i]
+            if end[i] > end[p] { end[p] = end[i] }
+        }
+    }
+
+    // Radial tree: each subtree gets an arc in proportion to its leaves
+    let gap: f32 = 5.0f32
+    let slice: f32 = TAU / (total.to_f32() + roots.to_f32() * gap)
+    let cursor: Vec<f32> = Vec.filled<f32>(n, 0.0f32)
+    let hx: Vec<f32> = Vec.filled<f32>(n, 0.0f32)
+    let hy: Vec<f32> = Vec.filled<f32>(n, 0.0f32)
+    let at: f32 = -1.5707964f32
+    for i in 0u64..n {
+        let arc: f32 = leaves[i].to_f32() * slice
+        let start: f32 = at
+        if parents[i] == NONE {
+            at += arc + gap * slice
+        } else {
+            let p: u64 = parents[i].to_u64()
+            start = cursor[p]
+            cursor[p] += arc
+        }
+        cursor[i] = start
+        let mid: f32 = start + arc * 0.5f32
+        // Alternate leaves sit slightly further out, so dense arcs stay readable
+        let stagger: f32 = if end[i] == i.to_u32() + 1u32 { (i % 3u64).to_f32() * 9.0f32 } else { 0.0f32 }
+        let r: f32 = ring(depth[i]) + stagger
+        hx[i] = std.f32.cos(mid) * r
+        hy[i] = std.f32.sin(mid) * r
+    }
+
+    return Engine {
+        n: n, parent: parents.to_vec(), end: move end, depth: move depth,
+        home_x: move hx, home_y: move hy,
+        x: Vec.filled<f32>(n, 0.0f32), y: Vec.filled<f32>(n, 0.0f32),
+        vx: Vec.filled<f32>(n, 0.0f32), vy: Vec.filled<f32>(n, 0.0f32),
+        names: names.to_vec(), offs: offs.to_vec(), ids: ids.to_vec(),
+        matched: Vec.filled<bool>(n, false), matches: 0u32, selected: NONE, whole: true, time: 0.0f32,
+        cam_x: 0.0f32, cam_y: 0.0f32, zoom: 1.0f32,
+        goal_x: 0.0f32, goal_y: 0.0f32, goal_zoom: 1.0f32,
+        width: 1.0f32, height: 1.0f32, right: 0.0f32, bottom: 0.0f32,
+    }
+}
+
+fn overview_zoom(e: Engine) -> f32 {
+    let w: f32 = e.width - e.right
+    let h: f32 = e.height - e.bottom
+    return std.f32.min(w, h) / 830.0f32
+}
+
+/// Frames the whole map, or the path from a pillar to the selected weakness.
+pub fn frame(mut e: Engine) {
+    if e.whole || e.selected == NONE {
+        e.goal_x = 0.0f32
+        e.goal_y = 0.0f32
+        e.goal_zoom = overview_zoom(e)
+        return ()
+    }
+    let s: u64 = e.selected.to_u64()
+    let x0: f32 = e.home_x[s]
+    let x1: f32 = x0
+    let y0: f32 = e.home_y[s]
+    let y1: f32 = y0
+    let i: u64 = s
+    while e.parent[i] != NONE {
+        i = e.parent[i].to_u64()
+        x0 = std.f32.min(x0, e.home_x[i])
+        x1 = std.f32.max(x1, e.home_x[i])
+        y0 = std.f32.min(y0, e.home_y[i])
+        y1 = std.f32.max(y1, e.home_y[i])
+    }
+    e.goal_x = (x0 + x1) * 0.5f32
+    e.goal_y = (y0 + y1) * 0.5f32
+    let zw: f32 = (e.width - e.right) / (x1 - x0 + 190.0f32)
+    let zh: f32 = (e.height - e.bottom) / (y1 - y0 + 130.0f32)
+    e.goal_zoom = std.f32.max(overview_zoom(e), std.f32.min(2.4f32, std.f32.min(zw, zh)))
+}
+
+pub fn resize(mut e: Engine, w: f32, h: f32, right: f32, bottom: f32) {
+    let first: bool = e.width <= 1.0f32
+    e.width = w
+    e.height = h
+    e.right = right
+    e.bottom = bottom
+    frame(mut e)
+    if first { e.zoom = e.goal_zoom }
+}
+
+fn centre_x(e: Engine) -> f32 { return (e.width - e.right) * 0.5f32 }
+fn centre_y(e: Engine) -> f32 { return (e.height - e.bottom) * 0.5f32 }
+
+pub fn pan(mut e: Engine, dx: f32, dy: f32) {
+    e.goal_x = std.f32.max(-420.0f32, std.f32.min(420.0f32, e.goal_x - dx / e.zoom))
+    e.goal_y = std.f32.max(-420.0f32, std.f32.min(420.0f32, e.goal_y - dy / e.zoom))
+    e.cam_x = e.goal_x
+    e.cam_y = e.goal_y
+}
+
+/// Zooms by `factor` and keeps the point under (px, py) in place.
+pub fn zoom_at(mut e: Engine, factor: f32, px: f32, py: f32) {
+    let z: f32 = std.f32.max(overview_zoom(e) * 0.8f32, std.f32.min(7.0f32, e.goal_zoom * factor))
+    let ox: f32 = px - centre_x(e)
+    let oy: f32 = py - centre_y(e)
+    e.goal_x += ox / e.goal_zoom - ox / z
+    e.goal_y += oy / e.goal_zoom - oy / z
+    e.goal_zoom = z
+}
+
+/// Jumps to the final state, for visitors who prefer less motion.
+pub fn settle(mut e: Engine) {
+    for i in 0u64..e.n {
+        e.x[i] = e.home_x[i]
+        e.y[i] = e.home_y[i]
+        e.vx[i] = 0.0f32
+        e.vy[i] = 0.0f32
+    }
+    e.time = 10.0f32
+    e.cam_x = e.goal_x
+    e.cam_y = e.goal_y
+    e.zoom = e.goal_zoom
+}
+
+fn on_path(e: Engine, i: u64) -> bool {
+    if e.selected == NONE { return false }
+    let s: u32 = e.selected
+    let at: u32 = i.to_u32()
+    return at <= s && s < e.end[i]
+}
+
+fn flag(e: Engine, i: u64) -> f32 {
+    if e.selected != NONE {
+        if e.selected == i.to_u32() { return F_SELECTED }
+        if on_path(e, i) { return F_PATH }
+        let s: u64 = e.selected.to_u64()
+        if i > s && i.to_u32() < e.end[s] { return F_CHILD }
+    }
+    if e.matches > 0u32 {
+        return if e.matched[i] { F_MATCH } else { F_DIM }
+    }
+    return if e.selected == NONE { F_PLAIN } else { F_DIM }
+}
+
+/// Advances the simulation and writes x, y, radius and flag for each node in
+/// screen units. Returns how much is still moving; 0 means it can rest.
+pub fn step(mut e: Engine, dt: f32, px: f32, py: f32, pointer: bool, mut out: [f32]) -> f32 {
+    e.time += dt
+    let ease: f32 = 1.0f32 - std.f32.exp(-dt * 7.0f32)
+    e.cam_x += (e.goal_x - e.cam_x) * ease
+    e.cam_y += (e.goal_y - e.cam_y) * ease
+    e.zoom += (e.goal_zoom - e.zoom) * ease
+    let cx: f32 = centre_x(e)
+    let cy: f32 = centre_y(e)
+    let wx: f32 = (px - cx) / e.zoom + e.cam_x
+    let wy: f32 = (py - cy) / e.zoom + e.cam_y
+    let reach: f32 = REACH / e.zoom
+    let moving: f32 = std.f32.abs(e.goal_zoom - e.zoom) * 100.0f32 + std.f32.abs(e.goal_x - e.cam_x) + std.f32.abs(e.goal_y - e.cam_y)
+
+    for i in 0u64..e.n {
+        // The map blooms outwards, one ring after another
+        let wake: f32 = e.depth[i].to_f32() * 0.13f32
+        if e.time >= wake {
+            let fx: f32 = (e.home_x[i] - e.x[i]) * STIFFNESS
+            let fy: f32 = (e.home_y[i] - e.y[i]) * STIFFNESS
+            if pointer {
+                let dx: f32 = e.x[i] - wx
+                let dy: f32 = e.y[i] - wy
+                let d: f32 = std.f32.sqrt(dx * dx + dy * dy) + 0.01f32
+                // Nodes right under the pointer hold still, so they can be clicked
+                if d < reach {
+                    let t: f32 = d / reach
+                    let push: f32 = PUSH * t * (1.0f32 - t) * (1.0f32 - t) / e.zoom
+                    fx += dx / d * push
+                    fy += dy / d * push
+                }
+            }
+            e.vx[i] = (e.vx[i] + fx * dt) * std.f32.max(0.0f32, 1.0f32 - DAMPING * dt)
+            e.vy[i] = (e.vy[i] + fy * dt) * std.f32.max(0.0f32, 1.0f32 - DAMPING * dt)
+            e.x[i] += e.vx[i] * dt
+            e.y[i] += e.vy[i] * dt
+            moving = std.f32.max(moving, std.f32.abs(e.vx[i]) + std.f32.abs(e.vy[i]))
+        } else {
+            moving = std.f32.max(moving, 1.0f32)
+            if e.parent[i] != NONE {
+                e.x[i] = e.x[e.parent[i].to_u64()]
+                e.y[i] = e.y[e.parent[i].to_u64()]
+            }
+        }
+        let f: f32 = flag(e, i)
+        let base: f32 = std.f32.max(1.9f32, 7.5f32 - e.depth[i].to_f32() * 1.7f32)
+        let grow: f32 = if f >= F_MATCH { 1.5f32 } else { 1.0f32 }
+        let k: u64 = i * STRIDE
+        out[k] = (e.x[i] - e.cam_x) * e.zoom + cx
+        out[k + 1u64] = (e.y[i] - e.cam_y) * e.zoom + cy
+        out[k + 2u64] = base * grow * std.f32.sqrt(e.zoom)
+        out[k + 3u64] = f
+    }
+    return if moving < 0.05f32 { 0.0f32 } else { moving }
+}
+
+/// The node nearest to a point on the screen, or NONE beyond `slack` pixels.
+pub fn hit(e: Engine, px: f32, py: f32, slack: f32) -> u32 {
+    let best: u32 = NONE
+    let best_d: f32 = slack * slack
+    for i in 0u64..e.n {
+        let dx: f32 = (e.x[i] - e.cam_x) * e.zoom + centre_x(e) - px
+        let dy: f32 = (e.y[i] - e.cam_y) * e.zoom + centre_y(e) - py
+        let d: f32 = dx * dx + dy * dy
+        if d < best_d {
+            best_d = d
+            best = i.to_u32()
+        }
+    }
+    return best
+}

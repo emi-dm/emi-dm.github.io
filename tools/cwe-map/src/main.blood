@@ -1,0 +1,72 @@
+/// The functions the browser calls. The engine lives behind an opaque handle.
+namespace cwe_map
+
+@export("cwe_open")
+pub fn cwe_open(parents: [u32], ids: [u32], names: [u8], offs: [u32]) -> u64 {
+    std.hot.box_new<Engine>(engine_new(parents, ids, names, offs))
+}
+
+@export("cwe_resize")
+pub fn cwe_resize(h: u64, w: f32, height: f32, right: f32, bottom: f32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    resize(mut e, w, height, right, bottom)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+@export("cwe_step")
+pub fn cwe_step(h: u64, dt: f32, px: f32, py: f32, pointer: u32, mut out: [f32]) -> f32 {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return 0.0f32 }
+    let moving: f32 = step(mut e, dt, px, py, pointer != 0u32, mut out)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+    return moving
+}
+
+/// Selects a node, or none. `whole` keeps the full map in view.
+@export("cwe_select")
+pub fn cwe_select(h: u64, node: u32, whole: u32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    e.selected = if node.to_u64() < e.n { node } else { NONE }
+    e.whole = whole != 0u32
+    frame(mut e)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+@export("cwe_hit")
+pub fn cwe_hit(h: u64, px: f32, py: f32, slack: f32) -> u32 {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return NONE }
+    let node: u32 = hit(e, px, py, slack)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+    return node
+}
+
+@export("cwe_pan")
+pub fn cwe_pan(h: u64, dx: f32, dy: f32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    pan(mut e, dx, dy)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+@export("cwe_zoom")
+pub fn cwe_zoom(h: u64, factor: f32, px: f32, py: f32) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    zoom_at(mut e, factor, px, py)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+@export("cwe_settle")
+pub fn cwe_settle(h: u64) {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return }
+    settle(mut e)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+}
+
+@export("cwe_search")
+pub fn cwe_search(h: u64, query: [u8], mut out: [u32]) -> u32 {
+    let .Some(e) = std.hot.try_box_take<Engine>(h) else { return 0u32 }
+    let count: u32 = search(mut e, query, mut out)
+    let _ = std.hot.try_box_put<Engine>(h, move e)
+    return count
+}
+
+@export("cwe_root")
+pub fn root(version: u32) -> u32 { return version }

@@ -6,6 +6,7 @@ Personal site and blog for **Emilio Delgado**, published on GitHub Pages from th
 
 - **`www/`** — static source (HTML, CSS, JS, assets). Edit this folder.
 - **`docs/`** — publishing root for GitHub Pages. On each push to `main`, [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `rsync` from `www/` into `docs/` and commits if there are changes.
+- **`tools/cwe-map/`** — source of the interactive CWE map on the home page: a Blood engine compiled to WebAssembly. See its [README](tools/cwe-map/README.md).
 - **`content/`** — optional Markdown copies of blog posts and the intro doc (reference only; the live site uses the HTML under `www/`).
 
 ## Local preview
@@ -43,7 +44,7 @@ Tokens, prizes and records are stored in `localStorage`, only in the visitor's b
 
 ## Styles
 
-`www/personal/style.css` imports modular stylesheets under `www/personal/css/` (`tokens.css`, `base.css`, `layout.css`, `home.css`, `blog.css`, `figures.css`, and `arcade.css`).
+`www/personal/style.css` imports modular stylesheets under `www/personal/css/` (`tokens.css`, `base.css`, `layout.css`, `home.css`, `cwe-map.css`, `blog.css`, `figures.css`, and `arcade.css`).
 
 ## Logo
 

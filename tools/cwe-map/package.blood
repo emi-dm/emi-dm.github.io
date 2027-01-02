@@ -1,0 +1,9 @@
+/// Engine of the interactive CWE map on the home page.
+Package {
+    name: "cwe_map"
+    src: "src"
+    entry: "cwe_map.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["cwe_*"] }
+}

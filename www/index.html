@@ -209,7 +209,8 @@
                 <h2 class="section-title" id="research-heading"><span data-i18n="interests.title">Research</span></h2>
                 <div class="cwe-explorer">
                     <p class="cwe-explorer__question"><span data-lang="en">How specific should security advice be for a model to write safer code?</span><span data-lang="es">¿Cómo de concreto debe ser un consejo de seguridad para que un modelo escriba código más seguro?</span></p>
-                    <p class="cwe-explorer__intro"><span data-lang="en">CWE describes the same weakness at several levels of abstraction. Open each one to see how the advice changes.</span><span data-lang="es">CWE describe una misma debilidad en varios niveles de abstracción. Abre cada uno para ver cómo cambia el consejo.</span></p>
+                    <p class="cwe-explorer__intro cwe-explorer__static"><span data-lang="en">CWE describes the same weakness at several levels of abstraction. Open each one to see how the advice changes.</span><span data-lang="es">CWE describe una misma debilidad en varios niveles de abstracción. Abre cada uno para ver cómo cambia el consejo.</span></p>
+                    <p class="cwe-explorer__intro cwe-explorer__live"><span data-lang="en">Each dot is a type of software weakness in MITRE's CWE catalog. The closer to the centre, the more general. Pick one to follow its lineage, from the broad idea to the concrete bug.</span><span data-lang="es">Cada punto es un tipo de debilidad del catálogo CWE de MITRE. Cuanto más cerca del centro, más general. Elige uno y sigue su linaje, de la idea amplia al fallo concreto.</span></p>
                     <ol class="cwe-levels">
                         <li>
                             <details class="cwe-level" name="cwe-level">
@@ -248,8 +249,29 @@
                             </details>
                         </li>
                     </ol>
-                    <p class="cwe-explorer__note"><span data-lang="en">Simplified path through CWE. The advice is illustrative, not taken from the paper.</span><span data-lang="es">Recorrido simplificado por CWE. Los consejos son ilustrativos, no proceden del artículo.</span> <a class="text-link" href="/blog/2026-09-02-security-knowledge-code-generation/"><span data-lang="en">Read about the study</span><span data-lang="es">Lee sobre el estudio</span></a></p>
+                    <p class="cwe-explorer__note cwe-explorer__static"><span data-lang="en">Simplified path through CWE. The advice is illustrative, not taken from the paper.</span><span data-lang="es">Recorrido simplificado por CWE. Los consejos son ilustrativos, no proceden del artículo.</span> <a class="text-link" href="/blog/2026-09-02-security-knowledge-code-generation/"><span data-lang="en">Read about the study</span><span data-lang="es">Lee sobre el estudio</span></a></p>
                 </div>
+                <div class="cwe-map" id="cwe-map" hidden>
+                    <form class="cwe-map__search" role="search">
+                        <input class="cwe-map__input" type="search" autocomplete="off" spellcheck="false" maxlength="40" />
+                        <p class="cwe-map__status" role="status"></p>
+                        <ul class="cwe-map__results" hidden></ul>
+                    </form>
+                    <canvas role="img"></canvas>
+                    <ul class="cwe-map__legend">
+                        <li style="--level: #ffffff"><span data-level="0">Pillar</span></li>
+                        <li style="--level: #cde45f"><span data-level="1">Class</span></li>
+                        <li style="--level: #86b0ff"><span data-level="2">Base</span></li>
+                        <li style="--level: #f0a3c4"><span data-level="3">Variant</span></li>
+                    </ul>
+                    <div class="cwe-map__zoom">
+                        <button type="button" data-zoom="out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                        <button type="button" data-zoom="in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <button type="button" data-zoom="whole"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                    </div>
+                    <div class="cwe-map__panel"></div>
+                </div>
+                <p class="cwe-explorer__credit"><a class="text-link" href="/blog/2026-09-02-security-knowledge-code-generation/"><span data-lang="en">Read about the study</span><span data-lang="es">Lee sobre el estudio</span></a> · <span data-lang="en">Engine written in</span><span data-lang="es">Motor escrito en</span> <a class="text-link" href="https://github.com/emi-dm/emi-dm.github.io/tree/main/tools/cwe-map" target="_blank" rel="noreferrer">Blood</a> · <span data-lang="en">Data: CWE 4.15, © The MITRE Corporation</span><span data-lang="es">Datos: CWE 4.15, © The MITRE Corporation</span></p>
             </div>
         </section>
 
@@ -469,6 +491,7 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
+    <script src="/personal/cwe-map/cwe-map.js" type="module"></script>
     <script>
         document.getElementById('footer-year').textContent = String(new Date().getFullYear());
     </script>

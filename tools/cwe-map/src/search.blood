@@ -1,0 +1,110 @@
+/// Search by CWE number or by words in the name and alternate terms.
+namespace cwe_map
+
+const EARLY: u64 = 30u64
+
+fn is_word(c: u8) -> bool {
+    return (c >= 97u8 && c <= 122u8) || (c >= 48u8 && c <= 57u8)
+}
+
+/// How well a word of the query matches names[from..to]: 3 near the beginning,
+/// where the common names are, 2 at the start of a later word, 1 inside a word
+/// and 0 if absent.
+fn find_word(names: [u8], from: u64, to: u64, query: [u8], q0: u64, q1: u64) -> u32 {
+    let len: u64 = q1 - q0
+    let best: u32 = 0u32
+    let i: u64 = from
+    while i + len <= to {
+        let k: u64 = 0u64
+        while k < len && names[i + k] == query[q0 + k] { k += 1u64 }
+        if k == len {
+            // After a hyphen, as in "non-sql", it is not the start of a word
+            if i == from || (!is_word(names[i - 1u64]) && names[i - 1u64] != 45u8) {
+                return if i - from < EARLY { 3u32 } else { 2u32 }
+            }
+            best = 1u32
+        }
+        i += 1u64
+    }
+    return best
+}
+
+fn digits(n: u32) -> u32 {
+    let d: u32 = 1u32
+    let rest: u32 = n
+    while rest >= 10u32 {
+        rest /= 10u32
+        d += 1u32
+    }
+    return d
+}
+
+/// Lower is better; NONE means no match. `query` must be lowercase.
+fn score(e: Engine, i: u64, query: [u8]) -> u32 {
+    let number: u32 = 0u32
+    let numeric: bool = query.len() > 0u64 && query.len() < 6u64
+    for c in query {
+        if c >= 48u8 && c <= 57u8 {
+            number = number * 10u32 + (c - 48u8).to_u32()
+        } else {
+            numeric = false
+        }
+    }
+    if numeric {
+        let id: u32 = e.ids[i]
+        if id == number { return 0u32 }
+        let rest: u32 = id
+        let want: u32 = query.len().to_u32()
+        for _ in 0u32..digits(id) {
+            if digits(rest) == want && rest == number { return 10u32 + id }
+            rest /= 10u32
+        }
+        return NONE
+    }
+
+    let from: u64 = e.offs[i].to_u64()
+    let to: u64 = e.offs[i + 1u64].to_u64()
+    let total: u32 = (to - from).to_u32() / 4u32 + e.depth[i] * 40u32
+    let at: u64 = 0u64
+    let words: u32 = 0u32
+    while at < query.len() {
+        while at < query.len() && !is_word(query[at]) { at += 1u64 }
+        let start: u64 = at
+        while at < query.len() && is_word(query[at]) { at += 1u64 }
+        if at > start {
+            words += 1u32
+            let found: u32 = find_word(e.names, from, to, query, start, at)
+            if found == 0u32 { return NONE }
+            if found == 1u32 { total += 3000u32 }
+            if found == 2u32 { total += 400u32 }
+        }
+    }
+    return if words == 0u32 { NONE } else { total }
+}
+
+/// Marks every match on the map and writes the best ones, in order.
+/// Returns how many weaknesses match in total.
+pub fn search(mut e: Engine, query: [u8], mut out: [u32]) -> u32 {
+    let scores: Vec<u32> = Vec.filled<u32>(e.n, NONE)
+    let count: u32 = 0u32
+    for i in 0u64..e.n {
+        let s: u32 = score(e, i, query)
+        scores[i] = s
+        e.matched[i] = s != NONE
+        if s != NONE { count += 1u32 }
+    }
+    e.matches = count
+    for k in 0u64..out.len() {
+        let best: u64 = 0u64
+        for i in 0u64..e.n {
+            if scores[i] < scores[best] { best = i }
+        }
+        if scores[best] == NONE {
+            out[k] = NONE
+        } else {
+            out[k] = best.to_u32()
+            scores[best] = NONE
+        }
+    }
+    return count
+}
