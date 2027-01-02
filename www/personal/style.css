@@ -5,11 +5,12 @@
  * Source modules live in /personal/css/.
  */
 
-@import url('./css/tokens.css?v=16');
-@import url('./css/base.css?v=16');
-@import url('./css/layout.css?v=16');
-@import url('./css/home.css?v=16');
-@import url('./css/cwe-map.css?v=16');
-@import url('./css/covers.css?v=16');
-@import url('./css/blog.css?v=16');
-@import url('./css/figures.css?v=16');
+@import url('./css/tokens.css?v=17');
+@import url('./css/base.css?v=17');
+@import url('./css/layout.css?v=17');
+@import url('./css/home.css?v=17');
+@import url('./css/cwe-map.css?v=17');
+@import url('./css/covers.css?v=17');
+@import url('./css/blog.css?v=17');
+@import url('./css/figures.css?v=17');
+@import url('./css/reader.css?v=17');

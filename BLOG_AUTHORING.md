@@ -355,6 +355,18 @@ La página necesita `<script src="/personal/covers/covers.js" type="module"></sc
 
 El tono es casual y con humor, en primera persona. Las bromas no cambian los datos, y cada entrada termina con un agradecimiento.
 
+## Guía de lectura, relacionados y mapa
+
+No hay que hacer nada: `script.js` carga la guía en todos los posts, y basta con que la entrada esté en `www/blog/index.html`. Cada entrada recibe el tiempo que queda, las secciones leídas, «Te quedaste en…», tres posts relacionados y su tarjeta en el mapa. Si no trae banner, se crea a partir de su título.
+
+El despliegue actualiza el índice de temas. Para verlo antes en local:
+
+```bash
+python3 tools/reader/build_posts.py
+```
+
+Los `post-tag` y el título deciden qué temas comunes se muestran. Conviene repetir las mismas etiquetas entre entradas del mismo tema.
+
 ## Copia opcional en Markdown
 
 Si se crea `content/blog/<slug>.md`, usa frontmatter compatible con los artículos actuales:

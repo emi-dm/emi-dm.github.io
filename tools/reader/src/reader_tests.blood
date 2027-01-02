@@ -1,0 +1,102 @@
+namespace reader
+
+fn page() -> Reading {
+    let r = reading_new([6.0f32, 12.0f32, 6.0f32, 30.0f32], [0u32, 1u32, 1u32, 2u32])
+    place(mut r, [0.0f32, 100.0f32, 300.0f32, 900.0f32], [80.0f32, 280.0f32, 400.0f32, 1500.0f32])
+    return r
+}
+
+test "time on screen reads the blocks in order" {
+    let r = page()
+    let out: [f32; 3] = [0.0f32; 3]
+    look(mut r, 0.0f32, 600.0f32, 2.1f32)
+    assert is_read(r, 0u64)
+    assert !is_read(r, 1u64)
+    for _ in 0u32..60u32 { look(mut r, 0.0f32, 600.0f32, 0.25f32) }
+    sections_read(r, mut out)
+    assert out[1u64] == 1.0f32
+    assert out[2u64] == 0.0f32
+    assert last_read(r) == 2u64
+}
+
+test "jumping to the end reads nothing" {
+    let r = page()
+    look(mut r, 900.0f32, 1500.0f32, 0.25f32)
+    for i in 0u64..4u64 { assert !is_read(r, i) }
+}
+
+test "the time left goes down to zero" {
+    let r = page()
+    assert time_left(r, 0.0f32) == 54.0f32
+    assert time_left(r, 1200.0f32) == 15.0f32
+    assert time_left(r, 2000.0f32) == 0.0f32
+}
+
+fn blog() -> Blog {
+    // 0 and 1 share the rare term 0; 2 shares with them only the common term 3
+    return blog_new(3u64, 4u64, [0u32, 0u32, 1u32, 1u32, 2u32, 2u32], [0u32, 3u32, 0u32, 3u32, 1u32, 3u32],
+        [5.0f32, 2.0f32, 4.0f32, 2.0f32, 6.0f32, 2.0f32])
+}
+
+test "rare words bring posts together" {
+    let b = blog()
+    let out: [u32; 2] = [9u32; 2]
+    assert related(b, 0u64, mut out) == 2u64
+    assert out[0u64] == 1u32
+    assert shared(b, 0u64, 1u64, mut out) == 2u64
+    assert out[0u64] == 0u32
+}
+
+test "the posts with most in common end up closest" {
+    let b = blog()
+    let half: [f32; 6] = [60.0f32, 30.0f32, 60.0f32, 30.0f32, 60.0f32, 30.0f32]
+    let at: [f32; 6] = [0.0f32; 6]
+    layout(b, 700.0f32, 500.0f32, half, mut at)
+    let near: f32 = std.f32.abs(at[0u64] - at[2u64]) + std.f32.abs(at[1u64] - at[3u64])
+    let far: f32 = std.f32.abs(at[0u64] - at[4u64]) + std.f32.abs(at[1u64] - at[5u64])
+    assert near * 1.5f32 < far
+}
+
+test "eight cards fit on a phone without covering each other" {
+    let post: Vec<u32> = []
+    let term: Vec<u32> = []
+    for i in 0u32..8u32 {
+        post.push(i)
+        term.push(i / 2u32)
+        post.push(i)
+        term.push(4u32 + i % 3u32)
+    }
+    let b = blog_new(8u64, 7u64, post, term, Vec.filled<f32>(16u64, 3.0f32))
+    for width in [280.0f32, 350.0f32, 820.0f32] {
+        let half: Vec<f32> = []
+        for _ in 0u32..8u32 {
+            half.push(67.0f32)
+            half.push(64.0f32)
+        }
+        let at: Vec<f32> = Vec.filled<f32>(16u64, 0.0f32)
+        let height: f32 = 8.0f32 * 152.0f32 * 146.0f32 * 1.45f32 / width
+        layout(b, width, height, half, mut at)
+        for i in 0u64..8u64 {
+            for j in i + 1u64..8u64 {
+                let dx: f32 = std.f32.abs(at[i * 2u64] - at[j * 2u64])
+                let dy: f32 = std.f32.abs(at[i * 2u64 + 1u64] - at[j * 2u64 + 1u64])
+                assert dx >= 134.0f32 || dy >= 128.0f32
+            }
+        }
+    }
+}
+
+test "cards stay apart and inside the map" {
+    let b = blog()
+    let half: [f32; 6] = [60.0f32, 30.0f32, 60.0f32, 30.0f32, 60.0f32, 30.0f32]
+    let out: [f32; 6] = [0.0f32; 6]
+    layout(b, 320.0f32, 260.0f32, half, mut out)
+    for i in 0u64..3u64 {
+        assert out[i * 2u64] >= 60.0f32 && out[i * 2u64] <= 260.0f32
+        for j in i + 1u64..3u64 {
+            let dx: f32 = std.f32.abs(out[i * 2u64] - out[j * 2u64])
+            let dy: f32 = std.f32.abs(out[i * 2u64 + 1u64] - out[j * 2u64 + 1u64])
+            assert dx >= 119.0f32 || dy >= 59.0f32
+        }
+    }
+}

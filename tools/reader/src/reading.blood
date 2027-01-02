@@ -1,0 +1,89 @@
+/// What a visitor has read of a post. Each block of text has a cost in seconds,
+/// and the time on screen goes to the first unread block in view, as it does
+/// with a real reader. Jumping to the end reads nothing.
+namespace reader
+
+/// Nobody is asked to read at our pace: this many times faster still counts.
+const PACE: f32 = 3.0f32
+
+pub struct Reading {
+    pub cost: Vec<f32>
+    pub section: Vec<u32>
+    pub seen: Vec<f32>
+    pub top: Vec<f32>
+    pub bottom: Vec<f32>
+}
+
+pub fn reading_new(cost: [f32], section: [u32]) -> Reading {
+    let n: u64 = cost.len()
+    return Reading {
+        cost: cost.to_vec(), section: section.to_vec(), seen: Vec.filled<f32>(n, 0.0f32),
+        top: Vec.filled<f32>(n, 0.0f32), bottom: Vec.filled<f32>(n, 0.0f32),
+    }
+}
+
+pub fn place(mut r: Reading, top: [f32], bottom: [f32]) {
+    for i in 0u64..std.num.min(r.cost.len(), top.len()) {
+        r.top[i] = top[i]
+        r.bottom[i] = bottom[i]
+    }
+}
+
+pub fn is_read(r: Reading, i: u64) -> bool {
+    return r.seen[i] * PACE >= r.cost[i]
+}
+
+pub fn mark(mut r: Reading, i: u64) {
+    if i < r.cost.len() { r.seen[i] = r.cost[i] }
+}
+
+/// Spends `dt` seconds on what is between `from` and `to`, in pixels.
+pub fn look(mut r: Reading, from: f32, to: f32, dt: f32) {
+    let left: f32 = dt
+    for i in 0u64..r.cost.len() {
+        if left <= 0.0f32 { break }
+        // A block taller than the screen counts while it fills it
+        let middle: f32 = std.f32.min(r.top[i] + 40.0f32, (r.top[i] + r.bottom[i]) * 0.5f32)
+        if middle < to && r.bottom[i] > from && !is_read(r, i) {
+            let need: f32 = r.cost[i] / PACE - r.seen[i]
+            let spent: f32 = std.f32.min(left, need + 0.001f32)
+            r.seen[i] += spent
+            left -= spent
+        }
+    }
+}
+
+/// The last block read: where to pick up the next time.
+pub fn last_read(r: Reading) -> u64 {
+    let found: u64 = 0u64
+    for i in 0u64..r.cost.len() {
+        if is_read(r, i) { found = i }
+    }
+    return found
+}
+
+/// Seconds from a height of the page to the end.
+pub fn time_left(r: Reading, line: f32) -> f32 {
+    let total: f32 = 0.0f32
+    for i in 0u64..r.cost.len() {
+        let tall: f32 = std.f32.max(r.bottom[i] - r.top[i], 1.0f32)
+        total += r.cost[i] * std.f32.clamp((r.bottom[i] - line) / tall, 0.0f32, 1.0f32)
+    }
+    return total
+}
+
+/// The share of each section that is read, by time.
+pub fn sections_read(r: Reading, mut out: [f32]) {
+    let all: Vec<f32> = Vec.filled<f32>(out.len(), 0.0f32)
+    for i in 0u64..out.len() { out[i] = 0.0f32 }
+    for i in 0u64..r.cost.len() {
+        let s: u64 = r.section[i].to_u64()
+        if s < out.len() {
+            all[s] += r.cost[i]
+            if is_read(r, i) { out[s] += r.cost[i] }
+        }
+    }
+    for i in 0u64..out.len() {
+        if all[i] > 0.0f32 { out[i] = out[i] / all[i] }
+    }
+}

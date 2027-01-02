@@ -1,0 +1,88 @@
+/// The functions the browser calls.
+namespace reader
+
+@export("read_open")
+pub fn read_open(cost: [f32], section: [u32]) -> u64 {
+    std.hot.box_new<Reading>(reading_new(cost, section))
+}
+
+@export("read_close")
+pub fn read_close(h: u64) {
+    let _ = std.hot.try_box_take<Reading>(h)
+}
+
+@export("read_place")
+pub fn read_place(h: u64, top: [f32], bottom: [f32]) {
+    let .Some(r) = std.hot.try_box_take<Reading>(h) else { return }
+    place(mut r, top, bottom)
+    let _ = std.hot.try_box_put<Reading>(h, move r)
+}
+
+/// Marks as read the blocks that an earlier visit left so.
+@export("read_restore")
+pub fn read_restore(h: u64, blocks: [u32]) {
+    let .Some(r) = std.hot.try_box_take<Reading>(h) else { return }
+    for i in blocks { mark(mut r, i.to_u64()) }
+    let _ = std.hot.try_box_put<Reading>(h, move r)
+}
+
+/// Spends time on the visible part. Writes the share read of each section and
+/// returns the seconds left from `line` to the end.
+@export("read_look")
+pub fn read_look(h: u64, from: f32, to: f32, line: f32, dt: f32, mut sections: [f32]) -> f32 {
+    let .Some(r) = std.hot.try_box_take<Reading>(h) else { return 0.0f32 }
+    look(mut r, from, to, dt)
+    sections_read(r, mut sections)
+    let left: f32 = time_left(r, line)
+    let _ = std.hot.try_box_put<Reading>(h, move r)
+    return left
+}
+
+/// Writes 1 for each block already read, and returns the last one.
+@export("read_blocks")
+pub fn read_blocks(h: u64, mut out: [u32]) -> u32 {
+    let .Some(r) = std.hot.try_box_take<Reading>(h) else { return 0u32 }
+    for i in 0u64..std.num.min(out.len(), r.cost.len()) { out[i] = if is_read(r, i) { 1u32 } else { 0u32 } }
+    let at: u64 = last_read(r)
+    let _ = std.hot.try_box_put<Reading>(h, move r)
+    return at.to_u32()
+}
+
+@export("blog_open")
+pub fn blog_open(posts: u32, terms: u32, post: [u32], term: [u32], count: [f32]) -> u64 {
+    std.hot.box_new<Blog>(blog_new(posts.to_u64(), terms.to_u64(), post, term, count))
+}
+
+@export("blog_related")
+pub fn blog_related(h: u64, post: u32, mut out: [u32]) -> u32 {
+    let .Some(b) = std.hot.try_box_take<Blog>(h) else { return 0u32 }
+    let n: u64 = related(b, post.to_u64(), mut out)
+    let _ = std.hot.try_box_put<Blog>(h, move b)
+    return n.to_u32()
+}
+
+@export("blog_shared")
+pub fn blog_shared(h: u64, p: u32, q: u32, mut out: [u32]) -> u32 {
+    let .Some(b) = std.hot.try_box_take<Blog>(h) else { return 0u32 }
+    let n: u64 = shared(b, p.to_u64(), q.to_u64(), mut out)
+    let _ = std.hot.try_box_put<Blog>(h, move b)
+    return n.to_u32()
+}
+
+@export("blog_similarity")
+pub fn blog_similarity(h: u64, p: u32, q: u32) -> f32 {
+    let .Some(b) = std.hot.try_box_take<Blog>(h) else { return 0.0f32 }
+    let s: f32 = similarity(b, p.to_u64(), q.to_u64())
+    let _ = std.hot.try_box_put<Blog>(h, move b)
+    return s
+}
+
+@export("blog_layout")
+pub fn blog_layout(h: u64, width: f32, height: f32, half: [f32], mut out: [f32]) {
+    let .Some(b) = std.hot.try_box_take<Blog>(h) else { return }
+    layout(b, width, height, half, mut out)
+    let _ = std.hot.try_box_put<Blog>(h, move b)
+}
+
+@export("reader_root")
+pub fn root(version: u32) -> u32 { return version }

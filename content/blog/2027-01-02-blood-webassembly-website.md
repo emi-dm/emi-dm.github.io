@@ -104,4 +104,4 @@ What I would keep in mind if you want to try it:
 
 To the people at Anomaly, for making something this odd and giving it away. To MITRE and the NVD, for writing down everything we break. And to you, for getting to the end of an article about Blood without fainting.
 
-The code is in [the `tools` folder of this site's repository](https://github.com/emi-dm/emi-dm.github.io/tree/main/tools): 1,258 lines of Blood and 10 tests. If you break it, tell me how. With luck there is a CWE for it.
+The code is in [the `tools` folder of this site's repository](https://github.com/emi-dm/emi-dm.github.io/tree/main/tools): 1,672 lines of Blood and 17 tests. Since I started writing this, Blood also keeps track of what you have read and picks the posts at the end. It got a taste for it. If you break it, tell me how. With luck there is a CWE for it.

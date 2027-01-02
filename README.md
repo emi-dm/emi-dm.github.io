@@ -2,6 +2,8 @@
 
 Personal site and blog for **Emilio Delgado**, published on GitHub Pages from the `docs/` folder.
 
+Agents: start with [AGENTS.md](AGENTS.md).
+
 ## Structure
 
 - **`www/`** — static source (HTML, CSS, JS, assets). Edit this folder.
@@ -9,6 +11,7 @@ Personal site and blog for **Emilio Delgado**, published on GitHub Pages from th
 - **`tools/cwe-map/`** — source of the interactive CWE map on the home page: a Blood engine compiled to WebAssembly. See its [README](tools/cwe-map/README.md).
 - **`tools/hero-name/`** — source of the particles of the name in the header, also in Blood. See its [README](tools/hero-name/README.md).
 - **`tools/covers/`** — source of the generated post covers, also in Blood. See its [README](tools/covers/README.md).
+- **`tools/reader/`** — source of the reading guide, the related posts and the map of the blog, also in Blood. See its [README](tools/reader/README.md).
 - **`content/`** — optional Markdown copies of blog posts and the intro doc (reference only; the live site uses the HTML under `www/`).
 
 ## Local preview
@@ -46,7 +49,7 @@ Tokens, prizes and records are stored in `localStorage`, only in the visitor's b
 
 ## Styles
 
-`www/personal/style.css` imports modular stylesheets under `www/personal/css/` (`tokens.css`, `base.css`, `layout.css`, `home.css`, `cwe-map.css`, `blog.css`, `figures.css`, and `arcade.css`).
+`www/personal/style.css` imports modular stylesheets under `www/personal/css/` (`tokens.css`, `base.css`, `layout.css`, `home.css`, `cwe-map.css`, `covers.css`, `blog.css`, `figures.css`, `reader.css`, and `arcade.css`).
 
 ## Logo
 

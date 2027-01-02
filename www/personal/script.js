@@ -419,6 +419,11 @@ function initializeApp() {
         return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : null), obj);
     }
 
+    // Progress, "keep reading" and related posts, for every post without asking for it
+    if (document.querySelector('article.post-page__inner')) {
+        import('/personal/reader/reader.js').catch((error) => console.warn('Reader:', error));
+    }
+
     let postTocObserver = null;
 
     function buildPostTableOfContents(lang) {

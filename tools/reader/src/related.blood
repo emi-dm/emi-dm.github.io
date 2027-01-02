@@ -1,0 +1,174 @@
+/// How much two posts have in common: words that are frequent in both and rare
+/// in the rest of the blog (TF-IDF and cosine). The map comes from the same data.
+namespace reader
+
+pub struct Blog {
+    pub posts: u64
+    pub terms: u64
+    /// posts × terms, each row with length 1
+    pub weight: Vec<f32>
+}
+
+/// Triples of post, term and times it appears.
+pub fn blog_new(posts: u64, terms: u64, post: [u32], term: [u32], count: [f32]) -> Blog {
+    let weight: Vec<f32> = Vec.filled<f32>(posts * terms, 0.0f32)
+    let spread: Vec<f32> = Vec.filled<f32>(terms, 0.0f32)
+    for i in 0u64..post.len() {
+        let t: u64 = term[i].to_u64()
+        weight[post[i].to_u64() * terms + t] = 1.0f32 + std.f32.ln(count[i])
+        spread[t] += 1.0f32
+    }
+    for p in 0u64..posts {
+        let sum: f32 = 0.0f32
+        for t in 0u64..terms {
+            let k: u64 = p * terms + t
+            weight[k] = weight[k] * std.f32.ln((posts.to_f32() + 1.0f32) / (spread[t] + 0.5f32))
+            sum += weight[k] * weight[k]
+        }
+        let size: f32 = std.f32.max(std.f32.sqrt(sum), 0.0001f32)
+        for t in 0u64..terms { weight[p * terms + t] = weight[p * terms + t] / size }
+    }
+    return Blog { posts: posts, terms: terms, weight: move weight }
+}
+
+pub fn similarity(b: Blog, p: u64, q: u64) -> f32 {
+    let sum: f32 = 0.0f32
+    for t in 0u64..b.terms { sum += b.weight[p * b.terms + t] * b.weight[q * b.terms + t] }
+    return sum
+}
+
+/// The terms that bring two posts together, strongest first. Returns how many.
+pub fn shared(b: Blog, p: u64, q: u64, mut out: [u32]) -> u64 {
+    let found: u64 = 0u64
+    let limit: f32 = 1000.0f32
+    while found < out.len() {
+        let best: f32 = 0.0f32
+        let at: u64 = b.terms
+        for t in 0u64..b.terms {
+            let both: f32 = b.weight[p * b.terms + t] * b.weight[q * b.terms + t]
+            let taken: bool = false
+            for i in 0u64..found { if out[i] == t.to_u32() { taken = true } }
+            if both > best && both <= limit && !taken {
+                best = both
+                at = t
+            }
+        }
+        if at == b.terms { break }
+        out[found] = at.to_u32()
+        limit = best
+        found += 1u64
+    }
+    return found
+}
+
+/// The other posts, most similar first.
+pub fn related(b: Blog, p: u64, mut out: [u32]) -> u64 {
+    let found: u64 = 0u64
+    while found < std.num.min(out.len(), b.posts - 1u64) {
+        let best: f32 = -1.0f32
+        let at: u64 = p
+        for q in 0u64..b.posts {
+            let taken: bool = q == p
+            for i in 0u64..found { if out[i] == q.to_u32() { taken = true } }
+            let s: f32 = similarity(b, p, q)
+            if !taken && s > best {
+                best = s
+                at = q
+            }
+        }
+        out[found] = at.to_u32()
+        found += 1u64
+    }
+    return found
+}
+
+/// Draws a map: similar posts close together, and no card on top of another.
+/// `half` has half the width and half the height of each card; `out`, its centre.
+/// Cards block each other, so it tries several starts and keeps the best.
+pub fn layout(b: Blog, width: f32, height: f32, half: [f32], mut out: [f32]) {
+    let near: Vec<f32> = Vec.filled<f32>(b.posts * b.posts, 0.0f32)
+    let most: f32 = 0.0001f32
+    for i in 0u64..b.posts {
+        for j in 0u64..b.posts {
+            near[i * b.posts + j] = similarity(b, i, j)
+            if i != j { most = std.f32.max(most, near[i * b.posts + j]) }
+        }
+    }
+    for k in 0u64..near.len() { near[k] = std.f32.sqrt(std.f32.clamp(near[k] / most, 0.0f32, 1.0f32)) }
+    let best: f32 = 1000000000.0f32
+    let attempt: Vec<f32> = Vec.filled<f32>(out.len(), 0.0f32)
+    for start in 0u64..24u64 {
+        arrange(near, b.posts, width, height, half, start, mut attempt)
+        let score: f32 = strain(near, b.posts, half, attempt)
+        if score < best {
+            best = score
+            for k in 0u64..out.len() { out[k] = attempt[k] }
+        }
+    }
+}
+
+/// How far apart the similar posts ended up. A card on top of another is worse
+/// than any distance.
+fn strain(near: [f32], n: u64, half: [f32], at: [f32]) -> f32 {
+    let sum: f32 = 0.0f32
+    for i in 0u64..n {
+        for j in i + 1u64..n {
+            let dx: f32 = at[j * 2u64] - at[i * 2u64]
+            let dy: f32 = at[j * 2u64 + 1u64] - at[i * 2u64 + 1u64]
+            let s: f32 = near[i * n + j]
+            sum += s * s * s * std.f32.sqrt(dx * dx + dy * dy)
+            let over_x: f32 = half[i * 2u64] + half[j * 2u64] + 4.0f32 - std.f32.abs(dx)
+            let over_y: f32 = half[i * 2u64 + 1u64] + half[j * 2u64 + 1u64] + 4.0f32 - std.f32.abs(dy)
+            if over_x > 0.0f32 && over_y > 0.0f32 { sum += 10000.0f32 + std.f32.min(over_x, over_y) * 1000.0f32 }
+        }
+    }
+    return sum
+}
+
+fn arrange(near: [f32], n: u64, width: f32, height: f32, half: [f32], start: u64, mut out: [f32]) {
+    for i in 0u64..n {
+        let slot: u64 = (i * (1u64 + start % 3u64 * 2u64) + start) % n
+        let angle: f32 = slot.to_f32() * 2.3999632f32 + start.to_f32() * 0.9f32
+        let r: f32 = std.f32.sqrt((i.to_f32() + 0.5f32) / n.to_f32()) * 0.42f32
+        out[i * 2u64] = width * (0.5f32 + r * std.f32.cos(angle))
+        out[i * 2u64 + 1u64] = height * (0.5f32 + r * std.f32.sin(angle))
+    }
+    let gap: f32 = 18.0f32
+    for round in 0u64..260u64 {
+        // The pull fades, so the last rounds only separate cards
+        let pull: f32 = 0.05f32 * std.f32.max(1.0f32 - round.to_f32() / 180.0f32, 0.0f32)
+        for i in 0u64..n {
+            for j in i + 1u64..n {
+                let dx: f32 = out[j * 2u64] - out[i * 2u64]
+                let dy: f32 = out[j * 2u64 + 1u64] - out[i * 2u64 + 1u64]
+                let s: f32 = near[i * n + j]
+                let far: f32 = std.f32.sqrt(dx * dx + dy * dy) + 0.01f32
+                let want: f32 = std.f32.sqrt(width * height) * (0.85f32 - 0.7f32 * s)
+                let move_by: f32 = (far - want) / far * pull * (0.2f32 + 1.6f32 * s * s)
+                out[i * 2u64] += dx * move_by
+                out[i * 2u64 + 1u64] += dy * move_by
+                out[j * 2u64] -= dx * move_by
+                out[j * 2u64 + 1u64] -= dy * move_by
+                let over_x: f32 = half[i * 2u64] + half[j * 2u64] + gap - std.f32.abs(dx)
+                let over_y: f32 = half[i * 2u64 + 1u64] + half[j * 2u64 + 1u64] + gap - std.f32.abs(dy)
+                if over_x > 0.0f32 && over_y > 0.0f32 {
+                    if over_x < over_y {
+                        let push: f32 = if dx < 0.0f32 { -over_x * 0.5f32 } else { over_x * 0.5f32 }
+                        out[i * 2u64] -= push
+                        out[j * 2u64] += push
+                    } else {
+                        let push: f32 = if dy < 0.0f32 { -over_y * 0.5f32 } else { over_y * 0.5f32 }
+                        out[i * 2u64 + 1u64] -= push
+                        out[j * 2u64 + 1u64] += push
+                    }
+                }
+            }
+        }
+        for i in 0u64..n {
+            let hx: f32 = half[i * 2u64]
+            let hy: f32 = half[i * 2u64 + 1u64]
+            out[i * 2u64] = std.f32.max(hx, std.f32.min(width - hx, out[i * 2u64]))
+            out[i * 2u64 + 1u64] = std.f32.max(hy, std.f32.min(height - hy, out[i * 2u64 + 1u64]))
+        }
+    }
+}

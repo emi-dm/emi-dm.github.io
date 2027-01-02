@@ -1,0 +1,9 @@
+/// Reading progress, related posts and the map of the blog.
+Package {
+    name: "reader"
+    src: "src"
+    entry: "reader.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["read_*", "blog_*", "reader_*"] }
+}

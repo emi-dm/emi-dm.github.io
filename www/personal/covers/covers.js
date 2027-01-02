@@ -141,9 +141,11 @@ export function mountCover(element, engine, { onLetter } = {}) {
     return { refresh: open };
 }
 
-const pending = [...document.querySelectorAll('[data-cover]')];
-if (pending.length && 'WebAssembly' in window && 'IntersectionObserver' in window) {
-    const near = new IntersectionObserver((entries) => {
+let near;
+/** Draws the cover of an element when it gets near the screen. */
+export function watchCover(element) {
+    if (!('WebAssembly' in window && 'IntersectionObserver' in window)) return;
+    near ??= new IntersectionObserver((entries) => {
         entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
             near.unobserve(entry.target);
             loadCovers().then((engine) => mountCover(entry.target, engine))
@@ -154,5 +156,7 @@ if (pending.length && 'WebAssembly' in window && 'IntersectionObserver' in windo
                 });
         });
     }, { rootMargin: '100px 0px' });
-    pending.forEach((element) => near.observe(element));
+    near.observe(element);
 }
+
+document.querySelectorAll('[data-cover]').forEach(watchCover);

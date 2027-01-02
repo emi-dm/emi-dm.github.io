@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Reading guide (reader.js) and map of the blog (blog-map.js)
+   ========================================================================== */
+
+/* Progress in the table of contents --------------------------------------- */
+.post-toc__time {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+}
+
+.post-toc a.is-read {
+    border-left-color: var(--accent);
+}
+
+.post-toc a.is-read::after {
+    content: '✓' / '';
+    margin-left: 0.4em;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+@media (max-width: 920px) {
+    /* A thin bar that stays in view, so the time left does too */
+    .post-page__inner.has-toc {
+        display: block;
+    }
+
+    .post-toc {
+        position: sticky;
+        z-index: 5;
+        top: calc(var(--header-height) + 0.5rem);
+        max-height: calc(100svh - var(--header-height) - 1.5rem);
+        margin-bottom: 1.5rem;
+        padding-block: 0.55rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .post-toc details:not([open]) summary {
+        padding-bottom: 0.25rem;
+    }
+
+    .post-toc__time {
+        float: right;
+        margin: 0.1rem 0 0;
+    }
+
+    .post-prose :is(h2, h3) {
+        scroll-margin-top: calc(var(--header-height) + 5rem);
+    }
+}
+
+/* Where you left off ------------------------------------------------------ */
+.resume {
+    position: fixed;
+    z-index: 20;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.7rem 0.75rem;
+    width: min(21rem, calc(100vw - 2rem));
+    padding: 1rem 1rem 1.1rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md, 0 10px 30px rgba(15, 30, 56, 0.18));
+}
+
+.resume p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.resume strong {
+    display: block;
+}
+
+.resume .btn-primary {
+    justify-self: start;
+    grid-row: 2;
+}
+
+.resume__close {
+    align-self: start;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -0.4rem -0.4rem 0 0;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.resume__close:hover {
+    color: var(--text);
+}
+
+/* Related posts ----------------------------------------------------------- */
+.related {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--text);
+}
+
+.related h2,
+.blog-map h2 {
+    margin: 0 0 1.2rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem);
+    font-stretch: 112%;
+    line-height: 1.15;
+}
+
+.related ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.3rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.related li {
+    position: relative;
+}
+
+.card-banner {
+    display: block;
+    background: var(--night);
+    border-radius: var(--radius);
+}
+
+.related .card-banner {
+    aspect-ratio: 1.75;
+    margin-bottom: 0.8rem;
+}
+
+.related li a {
+    display: block;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.related li a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.related li a:hover {
+    text-decoration: underline;
+}
+
+.related__topics {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+}
+
+.related__map {
+    font-weight: 620;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 600px) {
+    .related ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .related li {
+        display: grid;
+        grid-template-columns: 8rem minmax(0, 1fr);
+        column-gap: 1rem;
+        align-content: start;
+    }
+
+    .related .card-banner {
+        grid-row: 1 / span 2;
+        align-self: start;
+        margin: 0;
+    }
+}
+
+/* Map of the blog --------------------------------------------------------- */
+.blog-map {
+    margin-top: 4.5rem;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.blog-map:empty {
+    display: none;
+}
+
+.blog-map h2 {
+    margin-bottom: 0.5rem;
+}
+
+.blog-map__hint {
+    min-height: 3.2em;
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+}
+
+.blog-map__stage {
+    position: relative;
+}
+
+.blog-map__stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.blog-map__stage line {
+    stroke: var(--border-strong);
+    stroke-linecap: round;
+    transition: stroke 160ms ease, opacity 160ms ease;
+}
+
+.blog-map__stage line.is-on {
+    stroke: var(--accent);
+}
+
+.blog-map__stage ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.blog-map__stage li {
+    display: contents;
+}
+
+.blog-map__stage a {
+    position: absolute;
+    width: clamp(8.4rem, 22%, 10.5rem);
+    padding: 0.4rem 0.4rem 0.5rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: border-color 160ms ease, opacity 160ms ease;
+}
+
+.blog-map__stage .card-banner {
+    height: 4.6rem;
+}
+
+.blog-map__name {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.86rem;
+    font-weight: 680;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.blog-map__stage.has-choice a:not(.is-on),
+.blog-map__stage.has-choice line:not(.is-on) {
+    opacity: 0.35;
+}
+
+.blog-map__stage a.is-on {
+    border-color: var(--accent);
+}

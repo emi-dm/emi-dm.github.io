@@ -20,6 +20,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Related posts and the map come from the posts themselves
+      - name: Refresh the index of posts
+        run: python3 tools/reader/build_posts.py || echo "::warning::Could not refresh posts.json, using the committed one"
       - name: Sync static site to docs/
         run: |
           rm -rf docs || true
