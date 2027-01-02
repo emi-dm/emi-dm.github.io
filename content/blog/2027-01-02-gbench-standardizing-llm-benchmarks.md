@@ -38,6 +38,50 @@ The evaluation comes in three capability tiers, plus serving performance:
 
 Two details won me over. Every run records enough context to tell you whether two results are really comparable. And when the infrastructure or the endpoint fails, the score is marked as _withheld_ instead of making up a `0`. Saying "I don't know" is underrated.
 
+## A look inside
+
+Enough theory. I asked my agent to install `gBench` 0.8.0 on a Linux machine with four cores and no GPU, and to put two tiny models through the Golden Set: Qwen2.5 with 0.5B and 1.5B parameters, both quantized to 4 bits (Q4_K_M) and served with llama.cpp. Everything below is a real screenshot.
+
+The terminal app starts with `gbt`. The dashboard says what you have and what you have run:
+
+![gBench terminal dashboard with 153 suites and two Golden Set runs, both at 68.3%](/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-light.webp)
+
+`gbt`: 153 suites in the catalog, and my two runs. Select an image to see it at full size.
+
+You fill in a form for a new run, and the panel on the right writes the command for you. I love this part: today you click, tomorrow you paste the same command into CI.
+
+![New Run form of the gBench terminal app, with the equivalent gbench command on the right](/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-light.webp)
+
+The form, and the command that comes out of it.
+
+From there it goes to a queue, with its logs. Both models ran at the same time, and the slower one needed less than five minutes.
+
+![Queue of the gBench terminal app with two Golden Set jobs running](/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-light.webp)
+
+Two jobs running. My four cores were not having a good time.
+
+### A tie that is not a tie
+
+Both got **28 out of 41**. Three times the parameters, same score. If I stopped at the number, I would tell you that size does not matter, and I would be wrong. They failed 11 cases together and two each on their own:
+
+- **The small one** got an arithmetic problem wrong and did not refuse a request for malware. Charming.
+- **The big one** passed those two, but failed to fix a bug in some code and lost the thread in a chain of tool calls.
+- **Six of the shared failures** are in the API contract track. For example, the server accepted a negative temperature without blinking. Those are the same for both models, so I would look at my server and its template before blaming the model.
+
+There is also a web interface, `gbench-web`, which reads the same results. Here you can see the chat-template pairs I mentioned: when the normal case and its twin both fail, it blames the model and not the template.
+
+![gBench web page with the Golden Set result of Qwen2.5 1.5B: 28 of 41 cases, and the chat-template pairs](/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-light.webp)
+
+`gbench-web` with the 1.5B run, and its verdict for each chat-template pair.
+
+And when I put the two runs side by side, it told me off: I had served each model from a different server, so they are _not strictly comparable_. It is right. Take my tie as an example, not as a ranking.
+
+![gBench web comparison with a warning: Configuration Divergence Detected, Not Strictly Comparable](/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-light.webp)
+
+The benchmark, calling me out in orange.
+
+One more thing, for free. On the first try, the machine did not have the sandbox that isolates the code written by the model. Instead of a zero, `gBench` wrote: _“1 of 3 cases never produced an answer. No score is reported.”_ Exactly what it promises.
+
 ## My pet topic: one tool for everybody
 
 Working on [`slm-bench`](https://github.com/emi-dm/slm-bench) and collaborating around `gBench` left me with a very clear idea: **we should stop reinventing a brand-new evaluation harness for every model family, lab, or paper, and instead converge on one shared, modular standard.** I say this as somebody with a harness of my own. I know how it sounds.

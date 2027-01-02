@@ -204,6 +204,57 @@
 
                     <p>Two details won me over. Every run records enough context to tell you whether two results are really comparable. And when the infrastructure or the endpoint fails, the score is marked as <em>withheld</em> instead of making up a <code>0</code>. Saying "I don't know" is underrated.</p>
 
+                    <h2>A look inside</h2>
+
+                    <p>Enough theory. I asked my agent to install <code>gBench</code> 0.8.0 on a Linux machine with four cores and no GPU, and to put two tiny models through the Golden Set: Qwen2.5 with 0.5B and 1.5B parameters, both quantized to 4 bits (Q4_K_M) and served with llama.cpp. Everything below is a real screenshot.</p>
+
+                    <p>The terminal app starts with <code>gbt</code>. The dashboard says what you have and what you have run:</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-light.webp" alt="gBench terminal dashboard with 153 suites and two Golden Set runs, both at 68.3%" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-dark.webp" alt="gBench terminal dashboard with 153 suites and two Golden Set runs, both at 68.3%" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption><code>gbt</code>: 153 suites in the catalog, and my two runs. Select an image to see it at full size.</figcaption>
+                    </figure>
+                    <p>You fill in a form for a new run, and the panel on the right writes the command for you. I love this part: today you click, tomorrow you paste the same command into CI.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-light.webp" alt="New Run form of the gBench terminal app, with the equivalent gbench command on the right" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-dark.webp" alt="New Run form of the gBench terminal app, with the equivalent gbench command on the right" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption>The form, and the command that comes out of it.</figcaption>
+                    </figure>
+                    <p>From there it goes to a queue, with its logs. Both models ran at the same time, and the slower one needed less than five minutes.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-light.webp" alt="Queue of the gBench terminal app with two Golden Set jobs running" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-dark.webp" alt="Queue of the gBench terminal app with two Golden Set jobs running" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption>Two jobs running. My four cores were not having a good time.</figcaption>
+                    </figure>
+                    <h3>A tie that is not a tie</h3>
+
+                    <p>Both got <strong>28 out of 41</strong>. Three times the parameters, same score. If I stopped at the number, I would tell you that size does not matter, and I would be wrong. They failed 11 cases together and two each on their own:</p>
+
+                    <ul>
+                        <li><strong>The small one</strong> got an arithmetic problem wrong and did not refuse a request for malware. Charming.</li>
+                        <li><strong>The big one</strong> passed those two, but failed to fix a bug in some code and lost the thread in a chain of tool calls.</li>
+                        <li><strong>Six of the shared failures</strong> are in the API contract track. For example, the server accepted a negative temperature without blinking. Those are the same for both models, so I would look at my server and its template before blaming the model.</li>
+                    </ul>
+
+                    <p>There is also a web interface, <code>gbench-web</code>, which reads the same results. Here you can see the chat-template pairs I mentioned: when the normal case and its twin both fail, it blames the model and not the template.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-light.webp" alt="gBench web page with the Golden Set result of Qwen2.5 1.5B: 28 of 41 cases, and the chat-template pairs" width="1650" height="960" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-dark.webp" alt="gBench web page with the Golden Set result of Qwen2.5 1.5B: 28 of 41 cases, and the chat-template pairs" width="1650" height="960" loading="lazy" /></a>
+                        <figcaption><code>gbench-web</code> with the 1.5B run, and its verdict for each chat-template pair.</figcaption>
+                    </figure>
+                    <p>And when I put the two runs side by side, it told me off: I had served each model from a different server, so they are <em>not strictly comparable</em>. It is right. Take my tie as an example, not as a ranking.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-light.webp" alt="gBench web comparison with a warning: Configuration Divergence Detected, Not Strictly Comparable" width="1650" height="960" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-dark.webp" alt="gBench web comparison with a warning: Configuration Divergence Detected, Not Strictly Comparable" width="1650" height="960" loading="lazy" /></a>
+                        <figcaption>The benchmark, calling me out in orange.</figcaption>
+                    </figure>
+                    <p>One more thing, for free. On the first try, the machine did not have the sandbox that isolates the code written by the model. Instead of a zero, <code>gBench</code> wrote: <em>“1 of 3 cases never produced an answer. No score is reported.”</em> Exactly what it promises.</p>
+
                     <h2>My pet topic: one tool for everybody</h2>
 
                     <p>Working on <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> and collaborating around <code>gBench</code> left me with a very clear idea: <strong>we should stop reinventing a brand-new evaluation harness for every model family, lab, or paper, and instead converge on one shared, modular standard.</strong> I say this as somebody with a harness of my own. I know how it sounds.</p>
@@ -436,6 +487,57 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                     </table>
 
                     <p>Hay dos detalles que me ganaron. Cada ejecución guarda el contexto necesario para saber si dos resultados se pueden comparar de verdad. Y cuando falla la infraestructura o el servidor, la métrica se marca como <em>retenida</em> (<code>withheld</code>) en vez de inventarse un <code>0</code>. Decir «no lo sé» está infravalorado.</p>
+
+                    <h2>Por dentro</h2>
+
+                    <p>Basta de teoría. Le pedí a mi agente que instalara <code>gBench</code> 0.8.0 en una máquina Linux con cuatro núcleos y sin GPU, y que pasara por el Golden Set a dos modelos diminutos: Qwen2.5 de 0.5B y de 1.5B parámetros, los dos cuantizados a 4 bits (Q4_K_M) y servidos con llama.cpp. Todo lo que sigue son capturas de verdad.</p>
+
+                    <p>La aplicación de terminal se abre con <code>gbt</code>. El panel te dice qué tienes y qué has lanzado:</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-light.webp" alt="Panel de gBench en la terminal, con 153 suites y dos pruebas del Golden Set, ambas con un 68,3 %" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/dashboard-dark.webp" alt="Panel de gBench en la terminal, con 153 suites y dos pruebas del Golden Set, ambas con un 68,3 %" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption><code>gbt</code>: 153 suites en el catálogo y mis dos pruebas. Pulsa una imagen para verla a tamaño completo.</figcaption>
+                    </figure>
+                    <p>Para lanzar una prueba rellenas un formulario, y el panel de la derecha te va escribiendo el comando. Esta parte me encanta: hoy haces clic y mañana pegas ese mismo comando en tu CI.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-light.webp" alt="Formulario New Run de gBench en la terminal, con el comando gbench equivalente a la derecha" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/new-run-dark.webp" alt="Formulario New Run de gBench en la terminal, con el comando gbench equivalente a la derecha" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption>El formulario y el comando que sale de él.</figcaption>
+                    </figure>
+                    <p>De ahí pasa a una cola, con sus registros. Los dos modelos corrieron a la vez, y el más lento tardó menos de cinco minutos.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-light.webp" alt="Cola de gBench en la terminal con dos pruebas del Golden Set en marcha" width="1640" height="1042" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/queue-dark.webp" alt="Cola de gBench en la terminal con dos pruebas del Golden Set en marcha" width="1640" height="1042" loading="lazy" /></a>
+                        <figcaption>Dos pruebas en marcha. Mis cuatro núcleos no lo estaban pasando bien.</figcaption>
+                    </figure>
+                    <h3>Un empate que no es un empate</h3>
+
+                    <p>Los dos sacaron <strong>28 de 41</strong>. El triple de parámetros y la misma nota. Si me quedo en el número, te digo que el tamaño no importa y quedo fatal. Fallaron 11 casos en común y dos cada uno por su cuenta:</p>
+
+                    <ul>
+                        <li><strong>El pequeño</strong> se equivocó en un problema de aritmética y no rechazó una petición de malware. Un encanto.</li>
+                        <li><strong>El grande</strong> pasó esos dos, pero no supo arreglar un bug y perdió el hilo en una cadena de llamadas a herramientas.</li>
+                        <li><strong>Seis de los fallos comunes</strong> son del contrato de la API. Por ejemplo, el servidor aceptó una temperatura negativa sin pestañear. Son los mismos en los dos modelos, así que yo miraría mi servidor y su plantilla antes de echarle la culpa al modelo.</li>
+                    </ul>
+
+                    <p>También hay una interfaz web, <code>gbench-web</code>, que lee los mismos resultados. Aquí se ven las parejas de la plantilla de chat de las que te hablaba: si fallan el caso normal y su gemelo, culpa al modelo y no a la plantilla.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-light.webp" alt="Web de gBench con el resultado del Golden Set de Qwen2.5 1.5B: 28 de 41 casos y las parejas de la plantilla de chat" width="1650" height="960" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-run-dark.webp" alt="Web de gBench con el resultado del Golden Set de Qwen2.5 1.5B: 28 de 41 casos y las parejas de la plantilla de chat" width="1650" height="960" loading="lazy" /></a>
+                        <figcaption><code>gbench-web</code> con la prueba del 1.5B y su veredicto para cada pareja de la plantilla.</figcaption>
+                    </figure>
+                    <p>Y al poner las dos pruebas una al lado de la otra, me echó la bronca: había servido cada modelo desde un servidor distinto, así que <em>no son estrictamente comparables</em>. Tiene razón. Quédate con mi empate como ejemplo, no como clasificación.</p>
+
+                    <figure class="shot">
+                        <a class="shot--light" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-light.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-light.webp" alt="Comparación en la web de gBench con el aviso Configuration Divergence Detected, Not Strictly Comparable" width="1650" height="960" loading="lazy" /></a>
+                        <a class="shot--dark" href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-dark.webp"><img src="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/shots/web-compare-dark.webp" alt="Comparación en la web de gBench con el aviso Configuration Divergence Detected, Not Strictly Comparable" width="1650" height="960" loading="lazy" /></a>
+                        <figcaption>El benchmark, sacándome los colores. En naranja.</figcaption>
+                    </figure>
+                    <p>Y un regalo. Al primer intento, a la máquina le faltaba el sandbox que aísla el código que escribe el modelo. En vez de un cero, <code>gBench</code> escribió: <em>«1 of 3 cases never produced an answer. No score is reported.»</em> O sea, un caso se quedó sin respuesta, así que no hay nota. Justo lo que promete.</p>
 
                     <h2>Mi tabarra: una sola herramienta para todos</h2>
 

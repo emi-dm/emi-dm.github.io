@@ -114,9 +114,7 @@ version: "1.0.0"
 provides:
   - pi-skills
 
-build:
-  dockerfile: Dockerfile
-  context: .
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/agent-context@1
@@ -130,6 +128,7 @@ Three lines deserve a moment:
 
 - `# syntax=docker/sandbox-kit:3` looks like a comment, but it is required: it tells Docker Buildx to use the Sandboxes v3 frontend. Do not delete it in a cleaning frenzy.
 - `provides` says what the mixin brings, and it detects the collision if another kit claims the same thing.
+- `dockerfile` says which file has the contents. Without it, the kit builds without a complaint and without your skills. _Correction: the first version of this post had a `build:` block here, and it did not build. I found out when I took these screenshots. Sorry!_
 - `com.docker.sandbox/agent-context@1` passes the instructions to the agent without choosing the filename, because that is the workload's business.
 
 ### Step 4: Build, test, and show off
@@ -150,6 +149,18 @@ docker push docker.io/NAMESPACE/pi-skills:1.0.0
 ```
 
 Replace `NAMESPACE` with your Docker Hub username or organization and `WORKLOAD_REFERENCE_FOR_PI` with the Pi workload image (for example, `sbx/pi:latest`).
+
+This is the real thing, with a local registry instead of Docker Hub:
+
+![Output of docker buildx build for pi-skills.yaml, finished without errors](/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-build.webp)
+
+The `sandbox-kit:3` frontend reads the YAML first and the Dockerfile second.
+
+And what comes out is tiny: your skill and a copy of the recipe. The set further down weighs 1.32 GB, because it brings the whole of Pi along.
+
+![The pi-skills image takes 58.5 kB and contains SKILL.md, kit.dockerfile and kit.yaml](/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-inside.webp)
+
+58.5 kB of kit. I have email signatures that are bigger.
 
 _Interactive figure: The whole process, step by step or in one go, from `SKILL.md` to a digest-pinned kit set._
 
@@ -183,6 +194,12 @@ Because the set has a workload inside, it is automatically published as `kind: w
 ```bash
 sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 --name my-project
 ```
+
+Here is Pi, started from that set. I opened it as an ordinary container with `docker run`, without `sbx` or a key, which is why it complains that it has no models:
+
+![Pi 1.12.0 in the terminal, started from the kit set, with the warning No models available](/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/pi.webp)
+
+Pi 1.12.0, from the `pi-with-skills` set. With `sbx run`, the proxy takes care of the key.
 
 Not ready to marry a specific version of Pi? Remove the workload from `kits:` and that is it. The set will publish as `kind: mixin`, and you can add it to any agent with `--kit`.
 

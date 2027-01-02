@@ -353,6 +353,19 @@ La página necesita `<script src="/personal/covers/covers.js" type="module"></sc
 
 El tono es casual y con humor, en primera persona. Las bromas no cambian los datos, y cada entrada termina con un agradecimiento.
 
+## Capturas de pantalla
+
+Guárdalas en WebP en la carpeta `shots/` del artículo. Tienen que ser de ejecuciones reales, sin datos personales ni claves. Con `class="shot"` se ajustan al texto y se abren a tamaño completo:
+
+```html
+<figure class="shot">
+    <a href="/blog/<slug>/shots/queue.webp"><img src="/blog/<slug>/shots/queue.webp" alt="Qué se ve" width="1640" height="1042" loading="lazy" /></a>
+    <figcaption>Una frase.</figcaption>
+</figure>
+```
+
+Si hay una versión para cada tema, pon dos enlaces, con `class="shot--light"` y `class="shot--dark"`.
+
 ## Guía de lectura, relacionados y mapa
 
 No hay que hacer nada: `script.js` carga la guía en todos los posts, y basta con que la entrada esté en `www/blog/index.html`. Cada entrada recibe el tiempo que queda, las secciones leídas, «Te quedaste en…», tres posts relacionados y su tarjeta en el mapa. Si no trae banner, se crea a partir de su título.

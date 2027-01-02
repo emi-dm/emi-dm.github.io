@@ -122,6 +122,18 @@ sbx run --name my-project claude
 
 The first time, `sbx` asks for a network preset. Choose **Balanced**: it allows the usual things for programming, such as package registries and code hosts, and blocks everything else until you approve it. Then sign in with `/login`, or save an API key first with `sbx secret set anthropic`.
 
+Not sure whether your machine qualifies? `sbx diagnose` checks it for you. This is what it said on a cloud machine without virtualization:
+
+![Output of sbx diagnose: Virtualization, no hypervisor present, /dev/kvm does not exist](/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-diagnose.webp)
+
+`sbx` 0.57 on a Linux machine without KVM. No virtual machine, no padded room.
+
+And if you get lost, `sbx --help` lists everything. There is also a dashboard in the terminal, `sbx tui`:
+
+![Commands of sbx: create, exec, run, stop, policy, secret, tui and others](/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-help.webp)
+
+Most of the commands of `sbx` 0.57.
+
 One detail is scary the first time: Claude Code starts with `--dangerously-skip-permissions`. On your laptop that flag earns its name. Here, the virtual machine sets the limits.
 
 ## Not only Claude: OpenCode, Pi and kits
@@ -152,6 +164,7 @@ You can also write your own kit, so that your whole team starts with the same to
 schemaVersion: "3"
 kind: mixin
 displayName: Company CLI
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1

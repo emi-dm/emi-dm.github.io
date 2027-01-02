@@ -390,6 +390,13 @@
     border-radius: var(--radius) !important;
 }
 
+/* Screenshots: one per theme, and a link to the full size */
+.shot a { display: block; }
+.shot img { display: block; width: 100%; }
+.shot .shot--dark { display: none; }
+[data-theme='dark'] .shot .shot--light { display: none; }
+[data-theme='dark'] .shot .shot--dark { display: block; }
+
 .post-prose figcaption {
     margin-top: 0.65rem;
     color: var(--muted);
