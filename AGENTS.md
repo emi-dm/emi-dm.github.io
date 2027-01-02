@@ -8,18 +8,51 @@ Personal site and blog of Emilio Delgado: static HTML, CSS and JavaScript, with 
 - A push to `main` publishes the site. Do it only when Emilio asks for it.
 - Everything visible exists in English and Spanish. Use `data-lang="en|es"` blocks, or `data-i18n` keys with both dictionaries in `www/personal/script.js`.
 - Use the variables of `www/personal/css/tokens.css` for colours, type and radii. Check light and dark themes.
+- In the dark theme, never fill a large area with lime, amber or pink: it hurts the eyes. Use dark surfaces, and keep those colours for text, buttons and small details.
 - When you change a stylesheet, raise the `?v=` number of all the imports in `www/personal/style.css`.
 - Do not add dependencies, trackers or external scripts.
 
-## Posts
+## Add a new post
 
-- Tone: casual, first person, with some humour, and a thank you at the end. Jokes never change a fact.
+1. **Create the folder** `www/blog/YYYY-MM-DD-short-slug/`, in lowercase, with hyphens and without accents. The slug never changes after it is published.
+2. **Copy the `index.html`** of a simple post, such as `2026-02-04-sdd-didactico`. Replace everything that belongs to it: `<title>`, `<meta name="description">`, the four `data-page-*` attributes, date, title, description, `.post-brand` and tags. Delete `.post-brand` if the topic has no brand.
+3. **Write both versions**, in `<section data-lang="en">` and `<section data-lang="es">`, with the same sections:
+   - a first paragraph that starts with `<strong>TL;DR:</strong>`;
+   - sections with `<h2>`, which also make the table of contents;
+   - code in `<pre><code class="language-...">`, which gets its copy button;
+   - a thank you, and then the sources.
+4. **Add the banner** at the end of each `.post-header`. Use the same English title in both languages:
+
+   ```html
+   <figure class="post-art" data-emblem="shield" data-cover="Title in English" aria-hidden="true"></figure>
+   ```
+
+   The emblems are in `www/personal/covers/emblems.js`: `drop`, `gauge`, `kits`, `sandbox`, `shield`, `pilot`, `spec` and `search`. If none fits the topic, draw one there with flat shapes. The letters of the title make the rest.
+5. **List it first** in both `<ul class="blog-list">` of `www/blog/index.html`, with the same banner. The badge is the name of the post on the map:
+
+   ```html
+   <li data-tone="aqua">
+       <span class="blog-list__icon" data-emblem="shield" data-cover="Title in English"></span>
+       <span class="blog-list__meta">YYYY-MM-DD · Emi <span class="blog-list__badge">Topic · Detail</span></span>
+       <a href="/blog/YYYY-MM-DD-short-slug/">Title in the language of the section</a>
+       <span class="blog-list__desc">One sentence.</span>
+       <span class="blog-list__arrow" aria-hidden="true">→</span>
+   </li>
+   ```
+
+6. **Update the home page**: put it first in `.latest-posts` of `www/index.html`, and remove the last one so that three remain.
+7. **Add the English copy** in `content/blog/<slug>.md`, with the same front matter as the others.
+8. **Refresh the topics** with `python3 tools/reader/build_posts.py`.
+9. **Check it** as described in "Before you finish".
+
+The reading progress, "keep reading", the related posts and the map need nothing else. Reuse the tags of earlier posts on the same topic, because they decide what the posts have in common.
+
+### Tone and facts
+
+- Casual, in first person, with some humour. Jokes never change a fact.
 - Do not invent figures, results, quotes or experiences. Measure or cite, and say which machine or source a figure comes from.
-- Write both languages with the same content. Adapt the jokes instead of translating them word by word.
-- Keep the slug once it is published.
-- A post only has to be listed in `www/blog/index.html`, in both languages. It then gets its reading progress, "keep reading", related posts, place on the map and banner.
-- Give it a banner of its topic: use `data-cover` with the English title and `data-emblem` with an emblem of `www/personal/covers/emblems.js`. Draw a new one there, with flat shapes, if none fits. Use the same pair in the post, the blog index and the home page.
-- Put the three newest posts in `#writing` of `www/index.html`, and update the English copy in `content/blog/`.
+- Adapt the jokes to each language instead of translating them word by word.
+- Emilio signs the posts, so show him the text before it is published.
 
 ## Blood engines
 

@@ -318,7 +318,7 @@ Versión inglesa:
 ```html
 <li>
     <a href="/blog/<slug>/">English title</a>
-    <span class="blog-list__meta">2026-09-02 · Emi</span>
+    <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">Topic · Detail</span></span>
     <span class="blog-list__desc">Short English description.</span>
 </li>
 ```
@@ -328,20 +328,18 @@ Versión española:
 ```html
 <li>
     <a href="/blog/<slug>/">Título en español</a>
-    <span class="blog-list__meta">2026-09-02 · Emi</span>
+    <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">Topic · Detail</span></span>
     <span class="blog-list__desc">Descripción breve en español.</span>
 </li>
 ```
 
 Mantén el orden cronológico descendente: lo más reciente va primero.
 
-La primera entrada se muestra sola como tarjeta grande destacada; al publicar otra, la anterior pasa a ser una fila normal. El logo es opcional y se añade a mano, antes del enlace, en los dos idiomas:
+La primera entrada se muestra sola como tarjeta grande destacada; al publicar otra, la anterior pasa a ser una fila normal. El banner va al principio de la entrada, igual en los dos idiomas:
 
 ```html
-<span class="blog-list__logo" role="img" aria-label="Nombre" style="--logo: url('/personal/logo.svg')"></span>
+<span class="blog-list__icon" data-emblem="shield" data-cover="Title in English"></span>
 ```
-
-El SVG se pinta en blanco. Sin `--logo` se usa el de Docker. El logo solo se ve mientras la entrada es la primera.
 
 ## Portada generada y tono
 

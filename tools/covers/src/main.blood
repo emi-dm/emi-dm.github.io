@@ -2,8 +2,8 @@
 namespace covers
 
 @export("cover_open")
-pub fn cover_open(text: [u8], width: u32, height: u32) -> u64 {
-    std.hot.box_new<Cover>(cover_new(text, width, height))
+pub fn cover_open(text: [u8], width: u32, height: u32, dark: u32) -> u64 {
+    std.hot.box_new<Cover>(cover_new(text, width, height, dark == 1u32))
 }
 
 @export("cover_close")
@@ -60,6 +60,6 @@ pub fn root(version: u32) -> u32 { return version }
 
 /// One of the four colours of a title, so that the page can match them.
 @export("cover_color")
-pub fn cover_color(title: [u8], i: u32) -> u32 {
-    color(palette_of(title), i % 4u32)
+pub fn cover_color(title: [u8], i: u32, dark: u32) -> u32 {
+    color(palette_of(title, dark == 1u32), i % 4u32)
 }

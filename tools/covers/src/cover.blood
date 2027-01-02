@@ -31,20 +31,27 @@ fn rgb(hex: u32) -> u32 {
     return 0xff00_0000u32 | ((hex & 255u32) << 16u32) | (hex & 0xff00u32) | (hex >> 16u32)
 }
 
-/// The palette of a title.
-pub fn palette_of(title: [u8]) -> u32 {
-    return hash(title) % 6u32
+/// The palette of a title. Each one has a night version, six places later.
+pub fn palette_of(title: [u8], dark: bool) -> u32 {
+    return hash(title) % 6u32 + (if dark { 6u32 } else { 0u32 })
 }
 
 /// The paper and three inks of each palette.
 pub fn color(palette: u32, i: u32) -> u32 {
-    let set: [u32; 24] = [
+    let set: [u32; 48] = [
         0x10203du32, 0xcde45fu32, 0x86b0ffu32, 0xf0a3c4u32,
         0xcde45fu32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
         0x1f52c7u32, 0xcde45fu32, 0xffffffu32, 0xf0a3c4u32,
         0xf3c67au32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
         0xf0a3c4u32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
         0x0f4a47u32, 0xf3c67au32, 0xcde45fu32, 0xf0a3c4u32,
+        // Night: dark papers and softer inks, easy on the eyes
+        0x182a50u32, 0xb3c46au32, 0x7f9fe0u32, 0xc98aa8u32,
+        0x26351eu32, 0xa9bb62u32, 0x7f9fe0u32, 0xc9d3c0u32,
+        0x1b3a80u32, 0xb3c46au32, 0xc3d0eau32, 0xcd8fafu32,
+        0x3a2d1bu32, 0xcba463u32, 0x8aa5dcu32, 0xd6cbb8u32,
+        0x40253au32, 0xcd8fafu32, 0x8aa5dcu32, 0xdccbd5u32,
+        0x0f3b39u32, 0xcba463u32, 0xb3c46au32, 0xcd8fafu32,
     ]
     return rgb(set[(palette * 4u32 + i).to_u64()])
 }
@@ -60,7 +67,7 @@ fn is_vowel(c: u8) -> bool {
 }
 
 /// `text` in lowercase ASCII.
-pub fn cover_new(title: [u8], width: u32, height: u32) -> Cover {
+pub fn cover_new(title: [u8], width: u32, height: u32, dark: bool) -> Cover {
     let n: u64 = title.len()
     let w: f32 = width.to_f32()
     let h: f32 = height.to_f32()
@@ -80,7 +87,7 @@ pub fn cover_new(title: [u8], width: u32, height: u32) -> Cover {
         text.push(if k < title.len() { title[k] } else { SPACE })
     }
     n = text.len()
-    let palette: u32 = palette_of(title)
+    let palette: u32 = palette_of(title, dark)
     let paper: u32 = color(palette, 0u32)
     let ink: Vec<u32> = []
     let base: Vec<u32> = []
