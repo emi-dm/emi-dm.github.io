@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Reset, Tactile Background Atmosphere, Typography, Controls & A11y
+   Base Reset, Tactile Background, Brand Masks, Typography, Controls & A11y
    ========================================================================== */
 
 *,
@@ -36,7 +36,7 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle paper / film grain texture for tactile architectural materiality */
+/* Delicate paper/film grain for tactile depth */
 body::before {
     content: '';
     position: fixed;
@@ -48,45 +48,19 @@ body::before {
     background-size: 180px 180px;
 }
 
-/* Crisp Pixel-Art Sprites (transparent, integrated directly into layout) -- */
-.px-badge {
-    display: inline-grid;
-    place-items: center;
-    width: 1.55rem;
-    height: 1.55rem;
-    padding: 0;
-    flex-shrink: 0;
-    background: transparent;
-    border: 0;
-    transition: transform 200ms var(--ease);
-}
-
-.px-badge--sm {
-    width: 1.25rem;
-    height: 1.25rem;
-}
-
-.px-badge--lg {
-    width: 2.1rem;
-    height: 2.1rem;
-}
-
-.px-badge--tile {
-    width: 1.85rem;
-    height: 1.85rem;
-}
-
-.px-sprite {
+/* Official Monochrome SVG Brand Mask Helper ------------------------------- */
+.brand-mask {
     display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-    filter: drop-shadow(0 2px 3px rgba(20, 16, 12, 0.22));
+    width: 1.3rem;
+    height: 1.3rem;
+    background: currentColor;
+    mask: var(--logo) center / contain no-repeat;
+    -webkit-mask: var(--logo) center / contain no-repeat;
 }
 
-.section-title:hover .px-badge,
-.timeline-item-compact:hover .px-badge--tile {
-    transform: translateY(-2px) scale(1.08);
+.brand-mask--wide {
+    width: 1.7rem;
+    height: 1.1rem;
 }
 
 /* Scroll Reveal Animations ------------------------------------------------ */
@@ -113,7 +87,7 @@ h2,
 h3,
 h4 {
     font-family: var(--font-display);
-    font-stretch: 105%;
+    font-stretch: 104%;
     text-wrap: balance;
     letter-spacing: -0.028em;
 }
@@ -136,7 +110,7 @@ kbd {
 
 code {
     padding: 0.14em 0.4em;
-    font-size: 0.87em;
+    font-size: 0.86em;
     background: var(--chip);
     border: 1px solid var(--border);
     border-radius: 5px;
@@ -163,7 +137,7 @@ img {
 }
 
 ::selection {
-    color: #fcfaf4;
+    color: #ffffff;
     background: var(--accent);
 }
 
@@ -231,7 +205,7 @@ html[lang='es'] [data-lang='en'] {
 .post-header p a {
     color: var(--link);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--link) 42%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.22em;
     transition: color 150ms ease, text-decoration-color 150ms ease;
@@ -252,8 +226,8 @@ html[lang='es'] [data-lang='en'] {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.65rem;
-    padding: 0.55rem 1.2rem;
+    min-height: 2.68rem;
+    padding: 0.55rem 1.25rem;
     border-radius: 10px;
     font-size: 0.9375rem;
     font-weight: 620;
@@ -270,7 +244,7 @@ html[lang='es'] [data-lang='en'] {
 }
 
 .btn-primary:hover {
-    color: #fcfaf4;
+    color: #ffffff;
     background: var(--action-hover);
     border-color: var(--action-hover);
     transform: translateY(-1px);
@@ -305,7 +279,7 @@ html[lang='es'] [data-lang='en'] {
     padding: 0.22rem 0.68rem;
     font-family: var(--font-mono);
     font-size: 0.74rem;
-    font-weight: 550;
+    font-weight: 560;
     color: var(--muted);
     background: var(--chip);
     border: 1px solid var(--border);
@@ -351,14 +325,14 @@ html[lang='es'] [data-lang='en'] {
     }
 
     .hero-visual {
-        animation-delay: 75ms;
+        animation-delay: 80ms;
     }
 }
 
 @keyframes rise {
     from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(14px);
     }
 }
 
@@ -399,8 +373,6 @@ html[lang='es'] [data-lang='en'] {
     .post-toc,
     .post-back,
     .code-copy,
-    #arena,
-    .mascot,
     .footer {
         display: none !important;
     }

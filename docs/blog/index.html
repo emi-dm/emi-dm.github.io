@@ -40,7 +40,6 @@
                         <li><a class="nav-link" href="/#about" data-i18n="nav.about">About</a></li>
                         <li><a class="nav-link" href="/#timeline" data-i18n="nav.timeline">Journey</a></li>
                         <li><a class="nav-link" href="/#research" data-i18n="nav.interests">Research</a></li>
-                        <li><a class="nav-link" href="/#projects" data-i18n="nav.projects">Projects</a></li>
                         <li><a class="nav-link" href="/#repositories" data-i18n="nav.repositories">Repositories</a></li>
                         <li><a class="nav-link" href="/#publications" data-i18n="nav.publications">Publications</a></li>
                         <li><a class="nav-link" href="/blog/" data-i18n="nav.blog">Blog</a></li>
@@ -60,12 +59,13 @@
     <main class="post-page" id="main-content" tabindex="-1">
         <div class="post-page__inner" data-page-title-en="Blog | Emilio Delgado" data-page-title-es="Blog | Emilio Delgado" data-page-description-en="Notes and tutorials at the intersection of AI and software engineering." data-page-description-es="Notas y tutoriales en la intersección entre IA e ingeniería de software.">
             <section data-lang="en">
-                <h1 class="post-title"><span class="px-badge px-badge--lg" data-px="quill" aria-hidden="true"></span>Blog</h1>
+                <p class="page-kicker">Writing &amp; Research Notes</p>
+                <h1 class="post-title">Blog</h1>
                 <p class="post-description">Notes and tutorials at the intersection of AI and software engineering.</p>
                 <ul class="blog-list">
-                    <li data-tone="violet">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M7 19h10"/></svg>
+                    <li data-tone="amber">
+                        <span class="blog-list__icon blog-list__icon--img" role="img" aria-label="gBench">
+                            <img src="/personal/logos/gbench-icon.png" alt="" width="30" height="30" />
                         </span>
                         <span class="blog-list__meta">2027-01-02 · Emi <span class="blog-list__badge">gBench · Evals</span></span>
                         <a href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/">Google DeepMind's gBench and the case for a single LLM benchmark standard</a>
@@ -91,35 +91,35 @@
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="aqua">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.8-7 10-3.5-1.2-7-5-7-10V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="IEEE">
+                            <span class="brand-mask brand-mask--wide" style="--logo: url('/personal/logos/ieee.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">ReSAISE 2026 · CWE</span></span>
+                        <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">ReSAISE 2026 · IEEE</span></span>
                         <a href="/blog/2026-09-02-security-knowledge-code-generation/">Our paper on security knowledge for code generation has been accepted at ReSAISE 2026</a>
                         <span class="blog-list__desc">How the abstraction level of security knowledge in the CWE hierarchy can shape LLM-based code generation.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="violet">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="GitHub Copilot">
+                            <span class="brand-mask" style="--logo: url('/personal/logos/githubcopilot.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-03-24 · Emi <span class="blog-list__badge">Copilot</span></span>
+                        <span class="blog-list__meta">2026-03-24 · Emi <span class="blog-list__badge">GitHub Copilot</span></span>
                         <a href="/blog/2026-03-24-awesome-copilot/">Awesome Copilot: the catalog you needed to get the most out of Copilot</a>
                         <span class="blog-list__desc">A practical introduction to Awesome Copilot and to why a well-curated resource list always helps.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="amber">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8l4-4z"/><path d="M8 4v4H4"/><path d="M8 13l1.8 1.8L13 11.6"/><path d="M15 13h2"/><path d="M8 17h9"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="GitHub">
+                            <span class="brand-mask" style="--logo: url('/personal/logos/github.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">SDD</span></span>
+                        <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">SDD · Spec Kit</span></span>
                         <a href="/blog/2026-02-04-sdd-didactico/">Specification Driven-Development: What SDD is and understanding its role</a>
                         <span class="blog-list__desc">A friendly introduction to Specification Driven Development (SDD) and its role in AI-assisted development.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="blue">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 10l3 2.5L7 15"/><path d="M13 15h4"/></svg>
+                        <span class="blog-list__icon blog-list__icon--img" role="img" aria-label="Visual Studio Code">
+                            <img src="/personal/logos/vscode.svg" alt="" width="24" height="24" />
                         </span>
                         <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">VS Code · Skills</span></span>
                         <a href="/blog/2026-02-04-skills-find-skills/">Skills: Using <code>find-skills</code> from VS Code</a>
@@ -130,12 +130,13 @@
             </section>
 
             <section data-lang="es">
-                <h1 class="post-title"><span class="px-badge px-badge--lg" data-px="quill" aria-hidden="true"></span>Blog</h1>
+                <p class="page-kicker">Artículos y Notas de Investigación</p>
+                <h1 class="post-title">Blog</h1>
                 <p class="post-description">Notas y tutoriales en la intersección entre IA e ingeniería de software.</p>
                 <ul class="blog-list">
-                    <li data-tone="violet">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M7 19h10"/></svg>
+                    <li data-tone="amber">
+                        <span class="blog-list__icon blog-list__icon--img" role="img" aria-label="gBench">
+                            <img src="/personal/logos/gbench-icon.png" alt="" width="30" height="30" />
                         </span>
                         <span class="blog-list__meta">2027-01-02 · Emi <span class="blog-list__badge">gBench · Evals</span></span>
                         <a href="/blog/2027-01-02-gbench-standardizing-llm-benchmarks/">gBench de Google DeepMind y la idea de una única herramienta para estandarizar benchmarks</a>
@@ -161,35 +162,35 @@
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="aqua">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.8-7 10-3.5-1.2-7-5-7-10V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.6-3.8"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="IEEE">
+                            <span class="brand-mask brand-mask--wide" style="--logo: url('/personal/logos/ieee.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">ReSAISE 2026 · CWE</span></span>
+                        <span class="blog-list__meta">2026-09-02 · Emi <span class="blog-list__badge">ReSAISE 2026 · IEEE</span></span>
                         <a href="/blog/2026-09-02-security-knowledge-code-generation/">Nuestro artículo sobre conocimiento de seguridad y generación de código, aceptado en ReSAISE 2026</a>
                         <span class="blog-list__desc">Cómo el nivel de abstracción del conocimiento de seguridad en la jerarquía CWE puede influir en la generación de código con LLM.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="violet">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 16.6l-1.9-4.9L5 9.8l5.1-1.9L12 3z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="GitHub Copilot">
+                            <span class="brand-mask" style="--logo: url('/personal/logos/githubcopilot.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-03-24 · Emi <span class="blog-list__badge">Copilot</span></span>
+                        <span class="blog-list__meta">2026-03-24 · Emi <span class="blog-list__badge">GitHub Copilot</span></span>
                         <a href="/blog/2026-03-24-awesome-copilot/">Awesome Copilot: el catálogo que necesitabas para exprimir Copilot</a>
                         <span class="blog-list__desc">Una introducción breve y práctica a Awesome Copilot y a por qué una buena curaduría de recursos siempre ayuda.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="amber">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8l4-4z"/><path d="M8 4v4H4"/><path d="M8 13l1.8 1.8L13 11.6"/><path d="M15 13h2"/><path d="M8 17h9"/></svg>
+                        <span class="blog-list__icon" role="img" aria-label="GitHub">
+                            <span class="brand-mask" style="--logo: url('/personal/logos/github.svg')"></span>
                         </span>
-                        <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">SDD</span></span>
+                        <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">SDD · Spec Kit</span></span>
                         <a href="/blog/2026-02-04-sdd-didactico/">Desarrollo guiado por especificaciones: qué es SDD y por qué importa</a>
                         <span class="blog-list__desc">Una introducción cercana al Desarrollo Guiado por Especificaciones (SDD) y su papel en el desarrollo asistido por IA.</span>
                         <span class="blog-list__arrow" aria-hidden="true">→</span>
                     </li>
                     <li data-tone="blue">
-                        <span class="blog-list__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 10l3 2.5L7 15"/><path d="M13 15h4"/></svg>
+                        <span class="blog-list__icon blog-list__icon--img" role="img" aria-label="Visual Studio Code">
+                            <img src="/personal/logos/vscode.svg" alt="" width="24" height="24" />
                         </span>
                         <span class="blog-list__meta">2026-02-04 · Emi <span class="blog-list__badge">VS Code · Skills</span></span>
                         <a href="/blog/2026-02-04-skills-find-skills/">Skills: usar <code>find-skills</code> desde VS Code</a>
@@ -216,7 +217,6 @@
     </footer>
 
     <script src="/personal/script.js" defer></script>
-    <script src="/personal/pixel-sprites.js" defer></script>
     <script>document.getElementById('footer-year').textContent = String(new Date().getFullYear());</script>
 </body>
 </html>
