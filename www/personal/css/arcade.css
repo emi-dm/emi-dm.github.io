@@ -39,11 +39,7 @@
 .arcade-page {
     min-height: calc(100svh - 8rem);
     padding-top: calc(var(--header-height) + clamp(2.35rem, 5vw, 3.75rem));
-    background:
-        var(--hero-glow),
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-        var(--page);
+    background: var(--hero-glow);
 }
 
 .arcade-hall {
@@ -458,19 +454,19 @@
 
 /* Machine Cabinet Chassis ------------------------------------------------- */
 .machine {
-    --cabinet: #60a5fa;
+    --cabinet: #e86f49;
     position: relative;
-    background: #0d1017;
-    border: 1px solid color-mix(in srgb, var(--cabinet) 32%, rgba(255, 255, 255, 0.12));
+    background: #151310;
+    border: 1px solid color-mix(in srgb, var(--cabinet) 28%, rgba(243, 238, 229, 0.14));
     border-radius: var(--radius-slab);
-    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 248, 236, 0.06);
     overflow: hidden;
-    color: #ededef;
+    color: #f3eee5;
 }
 
-.machine.has-slow { box-shadow: 0 0 0 1px rgba(120, 205, 255, 0.45), 0 24px 64px rgba(30, 90, 180, 0.35); }
-.machine.has-shield { box-shadow: 0 0 0 1px rgba(95, 255, 205, 0.45), 0 24px 64px rgba(20, 140, 110, 0.32); }
-.machine.has-double { box-shadow: 0 0 0 1px rgba(255, 176, 58, 0.5), 0 24px 64px rgba(180, 95, 15, 0.32); }
+.machine.has-slow { box-shadow: 0 0 0 1px rgba(126, 179, 224, 0.45), 0 24px 64px rgba(31, 80, 122, 0.35); }
+.machine.has-shield { box-shadow: 0 0 0 1px rgba(95, 209, 174, 0.45), 0 24px 64px rgba(20, 102, 86, 0.32); }
+.machine.has-double { box-shadow: 0 0 0 1px rgba(237, 195, 111, 0.5), 0 24px 64px rgba(146, 87, 10, 0.32); }
 
 .machine__top {
     position: relative;
@@ -478,8 +474,8 @@
     justify-content: center;
     padding: 0.78rem 1rem;
     background:
-        linear-gradient(180deg, color-mix(in srgb, var(--cabinet) 22%, #131620), #0d1017);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        linear-gradient(180deg, color-mix(in srgb, var(--cabinet) 20%, #1d1a16), #151310);
+    border-bottom: 1px solid rgba(243, 238, 229, 0.1);
 }
 
 .machine__top::before {
@@ -949,7 +945,7 @@
 
 .stand__awning {
     height: 3px;
-    background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4, #34d399);
+    background: linear-gradient(90deg, var(--accent), var(--amber-ink), var(--aqua-ink));
 }
 
 .stand__inner {
@@ -977,8 +973,7 @@
     gap: 0.75rem;
     padding: 1.2rem 1.05rem;
     background:
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+        radial-gradient(14rem 10rem at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
         var(--page);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);

@@ -85,24 +85,17 @@
                                 <span class="gbench-cover__sub">google-deepmind/gbench · Apache 2.0</span>
                                 <span class="kits-cover__tag">Unified Capability &amp; Serving Standard</span>
                             </div>
-                            <div class="gbench-cover__tui" aria-hidden="true">
-                                <div class="gbench-cover__tui-top">
-                                    <span>gbench · /v1</span>
-                                    <span>canonical</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>9 Pillars</span><b style="--w: 88%"></b><span>evals</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>Golden Set</span><b style="--w: 96%"></b><span>49 checks</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>Agent QA</span><b style="--w: 82%"></b><span>sandbox</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>Serving</span><b style="--w: 91%"></b><span>P99 SLO</span>
-                                </div>
-                            </div>
+                            <svg class="gbench-cover__gauge" viewBox="0 0 220 150" aria-hidden="true">
+                                <circle cx="110" cy="98" r="76" fill="none" stroke="rgba(232,111,73,0.25)" stroke-width="1.5" stroke-dasharray="5 6" class="gbench-cover__ring"/>
+                                <path d="M 46 116 A 68 68 0 1 1 174 116" fill="none" stroke="rgba(243,238,229,0.14)" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M 46 116 A 68 68 0 0 1 160 56" fill="none" stroke="#5fd1ae" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M 163 60 A 68 68 0 0 1 174 116" fill="none" stroke="#e86f49" stroke-width="10" stroke-linecap="round"/>
+                                <g class="gbench-cover__needle">
+                                    <line x1="110" y1="98" x2="110" y2="44" stroke="#f3eee5" stroke-width="3.2" stroke-linecap="round"/>
+                                    <circle cx="110" cy="98" r="7" fill="#e86f49"/>
+                                </g>
+                                <text x="110" y="136" text-anchor="middle" fill="#a79f91" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">/v1 · EVAL + SERVING</text>
+                            </svg>
                         </div>
                         <figcaption>Personal article about <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench</a> and LLM evaluation standardization (not affiliated with Google DeepMind).</figcaption>
                     </figure>
@@ -124,15 +117,79 @@
                         <li><strong>Incompatible reports:</strong> Every harness outputs its own format, making fair comparisons across models or hardware unnecessarily painful.</li>
                     </ul>
 
-                    <p>Switch between a fragmented multi-script setup and a unified harness below to see where comparability breaks down:</p>
+                    <p>Try toggling each silent harness bug below—chat template mismatch, thinking truncation, and timeouts scored as zero—to see how the exact same 72% model gets reported as 51% until you standardize the run:</p>
 
-                    <figure class="fig" data-figure="gbench-fragmentation">
-                        <figcaption>Disconnected benchmark scripts compared with a single standardized harness over <code>/v1</code>.</figcaption>
+                    <figure class="fig" data-figure="gbench-drift">
+                        <figcaption>Interactive drift experiment: toggle individual harness pitfalls or click <em>Apply gBench standard</em> to see how protocol noise distorts the same model's score.</figcaption>
                     </figure>
 
                     <h2>What Google DeepMind's <code>gBench</code> brings to the table</h2>
 
-                    <p>When Google DeepMind open-sourced <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> under Apache 2.0, what stood out to me was not just its breadth of benchmarks, but the philosophy laid out in <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Instead of treating inference speed and model quality as separate worlds, <code>gBench</code> evaluates both against the exact same OpenAI-compatible <code>/v1</code> server—whether it launches vLLM locally or connects to an existing vLLM, Ollama, or remote endpoint.</p>
+                    <p>When Google DeepMind open-sourced <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> under Apache 2.0, what stood out to me was not just its breadth of benchmarks, but the philosophy laid out in <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Instead of binding benchmarks to a single serving stack, <code>gBench</code> evaluates both serving speed and model capabilities over <strong>any OpenAI-compatible <code>/v1</code> endpoint</strong>—whether it launches vLLM locally or connects to an existing server with <code>--remote-endpoint</code>.</p>
+
+                    <div class="engine-strip" aria-label="Supported inference engines and OpenAI-compatible endpoints">
+                        <div class="engine-strip__head">
+                            <span class="engine-strip__eyebrow">Works with any OpenAI-compatible /v1 server</span>
+                            <span class="engine-strip__badge">--remote-endpoint &lt;URL&gt;/v1</span>
+                        </div>
+                        <div class="engine-grid">
+                            <div class="engine-card" style="--eng:#3b82f6">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L11.2 19l2-4.4L8.5 5.5H4.5z" fill="currentColor"/><path d="M19.5 5.5h-4.1L12.6 11h3.2l-2.8 6.4 6.5-11.9z" fill="currentColor" opacity="0.8"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>vLLM</strong>
+                                    <span>Local &amp; remote · validated</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#f59e0b">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V5.5a1.5 1.5 0 0 1 3 0V8h2V5.5a1.5 1.5 0 0 1 3 0V9a5 5 0 0 1 2 4v3a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-3a5 5 0 0 1 2-4z"/><circle cx="10" cy="13" r="0.9" fill="currentColor" stroke="none"/><circle cx="14" cy="13" r="0.9" fill="currentColor" stroke="none"/><path d="M10.5 16h3"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>Ollama</strong>
+                                    <span>Remote /v1 · validated</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#c84b28">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 9.5l2.5 2.5-2.5 2.5M13 14.5h3"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>llama.cpp</strong>
+                                    <span>llama-server /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#06b6d4">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="17.5" cy="17.5" r="2.2"/><path d="M12 7.7v3.3m0 0l-4.2 4.6M12 11l4.2 4.6"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>SGLang</strong>
+                                    <span>OpenAI /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#22c55e">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7L12 3.5z"/><path d="M12 12l7.5-4.3M12 12v8.5M12 12L4.5 7.7"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>TensorRT-LLM</strong>
+                                    <span>OpenAI /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card engine-card--any" style="--eng:#10b981">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7M12 8.5v7"/><path d="M12 3.5a12 12 0 0 1 0 17M12 3.5a12 12 0 0 0 0 17" opacity="0.45"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>Any /v1 API</strong>
+                                    <span>Any OpenAI-compatible</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="engine-strip__foot">Validated on <strong>vLLM</strong> and <strong>Ollama</strong>, and compatible with <strong>any OpenAI-compatible <code>/v1</code> server</strong>—including llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run, or custom gateways.</p>
+                    </div>
 
                     <p>It organizes evaluation into three capability tiers plus serving performance:</p>
 
@@ -165,10 +222,10 @@
 
                     <p>Two design choices make it especially trustworthy: every run records enough context to tell you whether two results are genuinely comparable, and when the infrastructure or endpoint fails, the score is marked as <em>withheld</em> rather than silently reported as <code>0</code>.</p>
 
-                    <p>Explore each layer of <code>gBench</code> below:</p>
+                    <p>Adjust traffic load and serving configuration below to see why measuring speed and quality together over the same <code>/v1</code> server matters—speed-only scripts miss both the latency knee and quantization accuracy drops:</p>
 
-                    <figure class="fig" data-figure="gbench-tiers">
-                        <figcaption>Overview of the three capability tiers and serving performance checks in <code>gBench</code>.</figcaption>
+                    <figure class="fig" data-figure="gbench-tradeoff">
+                        <figcaption>Interactive speed vs. quality experiment: switch between traffic loads and BF16 vs. aggressive quantization to see how throughput, P99 latency SLO, and accuracy interact.</figcaption>
                     </figure>
 
                     <h2>The bigger idea: one tool to concentrate and standardize benchmarks</h2>
@@ -186,15 +243,58 @@
                         <li><strong>One source of truth across workflows:</strong> Whether you launch evaluations from CI/CD, a web dashboard, a terminal, or inspect them with an AI assistant over MCP, every workflow should read the exact same results.</li>
                     </ul>
 
-                    <p>Click through each workflow below to see how one shared standard avoids duplicating effort:</p>
+                    <h2>Technical questions &amp; how <code>gBench</code> solves them</h2>
 
-                    <figure class="fig" data-figure="gbench-hub">
-                        <figcaption>One shared benchmark standard supporting CI pipelines, team dashboards, custom private suites, and AI assistants.</figcaption>
-                    </figure>
+                    <p>When engineers evaluate a new benchmark harness, the same practical doubts always come up. Here is how <code>gBench</code> handles the most common ones:</p>
+
+                    <div class="gb-faq">
+                        <details class="gb-faq__item" open>
+                            <summary><span>Does <code>gBench</code> only work with Gemma models or vLLM?</span></summary>
+                            <div class="gb-faq__body">
+                                <p>No. While Google DeepMind maintains it, <code>gBench</code> is decoupled from the serving engine and communicates over standard OpenAI-compatible <code>/v1</code> HTTP APIs. It can auto-launch a local vLLM server, or point <code>--remote-endpoint &lt;URL&gt;/v1</code> at <strong>any OpenAI-compatible server</strong>—Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio, or remote cloud endpoints—evaluating whatever model is served.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>How do I tell a weak model apart from a broken chat template or parser?</summary>
+                            <div class="gb-faq__body">
+                                <p>The Golden Set includes paired chat-template sensitivity cases and API contract checks (tool-call framing, streaming parity, Jinja invariants) specifically designed to isolate serving bugs. In addition, the shared eval client can recover generated token IDs when a server-side reasoning or tool-call parser accidentally strips part of a reply, rather than silently blaming the model.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>What happens if the server crashes, hits OOM, or times out mid-run?</summary>
+                            <div class="gb-faq__body">
+                                <p>Infrastructure failures are never turned into a fake <code>0%</code> score. Broken runs are hard-errored or reported as <code>withheld</code> so bad data never poisons a leaderboard. You can also run a fast <code>--preflight</code> or <code>--smoke</code> check before long sweeps and resume interrupted runs sample by sample with <code>--resume-samples</code>.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>How are serving speed and latency compared fairly across GPUs and frameworks?</summary>
+                            <div class="gb-faq__body">
+                                <p><code>gBench</code> runs fixed workload campaigns, checks repeatability across iterations using the coefficient of variation, and validates GPU counts against recommended tiers for the model size. Its open-loop stress sweep doubles request rates step by step until P99 time-to-first-token (TTFT) or inter-token latency (ITL) breaks the SLO, then statistically certifies the sustainable throughput limit.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>Is it safe to run model-generated code and multi-turn agents locally?</summary>
+                            <div class="gb-faq__body">
+                                <p>Code-execution suites isolate generated code inside OS sandboxes (bubblewrap on Linux, built-in Seatbelt on macOS), and the Tier 3 agentic QA suite runs inside a no-network Docker container with a read-only checkout. API keys never enter the container—only allowlisted model and judge calls pass through a narrow local relay.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>How do you keep reasoning ("thinking") models comparable with standard runs?</summary>
+                            <div class="gb-faq__body">
+                                <p>Reasoning mode is explicit (<code>--thinking</code> / <code>--no-thinking</code>) with pinned default output budgets (<code>32k</code> tokens for thinking, <code>16k</code> for non-thinking), and <code>gBench</code> tracks whenever a reply runs out of budget inside its thinking channel. Any run that deviates from a benchmark's canonical protocol is flagged as non-comparable alongside the reason.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>Can I plug in private or domain-specific benchmarks without building another runner?</summary>
+                            <div class="gb-faq__body">
+                                <p>Yes. You can evaluate custom JSONL datasets directly (<code>--eval-custom-jsonl</code>) or load your own evaluation plugins (<code>--eval-plugins-dir</code>), reusing the exact same <code>/v1</code> client, provenance recording, and run comparison tooling (<code>--compare</code>).</p>
+                            </div>
+                        </details>
+                    </div>
 
                     <h2>Getting started with <code>gBench</code></h2>
 
-                    <p>If you want to try <code>gBench</code> against a local Ollama or vLLM server, setup is straightforward:</p>
+                    <p>If you want to try <code>gBench</code> against Ollama, vLLM, or any OpenAI-compatible <code>/v1</code> server, setup is straightforward:</p>
 
                     <pre><code class="language-bash">pip install gbench
 
@@ -238,24 +338,17 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                                 <span class="gbench-cover__sub">google-deepmind/gbench · Apache 2.0</span>
                                 <span class="kits-cover__tag">Estándar unificado de eval y serving</span>
                             </div>
-                            <div class="gbench-cover__tui" aria-hidden="true">
-                                <div class="gbench-cover__tui-top">
-                                    <span>gbench · /v1</span>
-                                    <span>canónico</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>9 Pilares</span><b style="--w: 88%"></b><span>evals</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>Golden Set</span><b style="--w: 96%"></b><span>49 tests</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>QA Agente</span><b style="--w: 82%"></b><span>aislado</span>
-                                </div>
-                                <div class="gbench-cover__meter">
-                                    <span>Serving</span><b style="--w: 91%"></b><span>P99 SLO</span>
-                                </div>
-                            </div>
+                            <svg class="gbench-cover__gauge" viewBox="0 0 220 150" aria-hidden="true">
+                                <circle cx="110" cy="98" r="76" fill="none" stroke="rgba(232,111,73,0.25)" stroke-width="1.5" stroke-dasharray="5 6" class="gbench-cover__ring"/>
+                                <path d="M 46 116 A 68 68 0 1 1 174 116" fill="none" stroke="rgba(243,238,229,0.14)" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M 46 116 A 68 68 0 0 1 160 56" fill="none" stroke="#5fd1ae" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M 163 60 A 68 68 0 0 1 174 116" fill="none" stroke="#e86f49" stroke-width="10" stroke-linecap="round"/>
+                                <g class="gbench-cover__needle">
+                                    <line x1="110" y1="98" x2="110" y2="44" stroke="#f3eee5" stroke-width="3.2" stroke-linecap="round"/>
+                                    <circle cx="110" cy="98" r="7" fill="#e86f49"/>
+                                </g>
+                                <text x="110" y="136" text-anchor="middle" fill="#a79f91" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">/v1 · EVAL + SERVING</text>
+                            </svg>
                         </div>
                         <figcaption>Artículo personal sobre <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench</a> y la estandarización de evaluaciones de LLM (sin afiliación con Google DeepMind).</figcaption>
                     </figure>
@@ -277,15 +370,79 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                         <li><strong>Informes incompatibles:</strong> cada arnés guarda los datos a su manera, lo que vuelve tediosa cualquier comparación justa entre modelos o hardware.</li>
                     </ul>
 
-                    <p>Alterna abajo entre el enfoque fragmentado habitual y un estándar unificado para ver dónde se rompe la comparabilidad:</p>
+                    <p>Prueba a activar o corregir cada fallo silencioso del arnés abajo —plantilla de chat desajustada, razonamiento recortado y timeouts contados como cero— para ver cómo exactamente el mismo modelo de 72 % acaba reportando 51 % hasta que estandarizas la ejecución:</p>
 
-                    <figure class="fig" data-figure="gbench-fragmentation">
-                        <figcaption>Scripts de benchmark desconectados frente a un único arnés estandarizado sobre <code>/v1</code>.</figcaption>
+                    <figure class="fig" data-figure="gbench-drift">
+                        <figcaption>Experimento interactivo de deriva: activa o corrige cada fallo del arnés, o pulsa <em>Aplicar estándar gBench</em> para ver cómo el ruido del protocolo distorsiona la nota del mismo modelo.</figcaption>
                     </figure>
 
                     <h2>Qué aporta <code>gBench</code> de Google DeepMind</h2>
 
-                    <p>Cuando Google DeepMind publicó <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> bajo licencia Apache 2.0, lo que más me llamó la atención no fue solo la amplitud de sus pruebas, sino la filosofía resumida en <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. En vez de separar velocidad y calidad en herramientas distintas, <code>gBench</code> evalúa ambas sobre exactamente el mismo servidor <code>/v1</code> compatible con OpenAI, ya sea levantando vLLM en local o conectándose a vLLM, Ollama o un endpoint remoto.</p>
+                    <p>Cuando Google DeepMind publicó <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> bajo licencia Apache 2.0, lo que más me llamó la atención no fue solo la amplitud de sus pruebas, sino la filosofía resumida en <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. En lugar de atar los benchmarks a un único motor de inferencia, <code>gBench</code> evalúa tanto la velocidad en servicio como las capacidades del modelo sobre <strong>cualquier servidor <code>/v1</code> compatible con OpenAI</strong>, ya sea levantando vLLM en local o apuntando a un endpoint existente con <code>--remote-endpoint</code>.</p>
+
+                    <div class="engine-strip" aria-label="Motores de inferencia y servidores compatibles con OpenAI">
+                        <div class="engine-strip__head">
+                            <span class="engine-strip__eyebrow">Compatible con cualquier servidor /v1 OpenAI-compatible</span>
+                            <span class="engine-strip__badge">--remote-endpoint &lt;URL&gt;/v1</span>
+                        </div>
+                        <div class="engine-grid">
+                            <div class="engine-card" style="--eng:#3b82f6">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L11.2 19l2-4.4L8.5 5.5H4.5z" fill="currentColor"/><path d="M19.5 5.5h-4.1L12.6 11h3.2l-2.8 6.4 6.5-11.9z" fill="currentColor" opacity="0.8"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>vLLM</strong>
+                                    <span>Local y remoto · validado</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#f59e0b">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9V5.5a1.5 1.5 0 0 1 3 0V8h2V5.5a1.5 1.5 0 0 1 3 0V9a5 5 0 0 1 2 4v3a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-3a5 5 0 0 1 2-4z"/><circle cx="10" cy="13" r="0.9" fill="currentColor" stroke="none"/><circle cx="14" cy="13" r="0.9" fill="currentColor" stroke="none"/><path d="M10.5 16h3"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>Ollama</strong>
+                                    <span>Remoto /v1 · validado</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#c84b28">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 9.5l2.5 2.5-2.5 2.5M13 14.5h3"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>llama.cpp</strong>
+                                    <span>llama-server /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#06b6d4">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="17.5" cy="17.5" r="2.2"/><path d="M12 7.7v3.3m0 0l-4.2 4.6M12 11l4.2 4.6"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>SGLang</strong>
+                                    <span>OpenAI /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card" style="--eng:#22c55e">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7L12 3.5z"/><path d="M12 12l7.5-4.3M12 12v8.5M12 12L4.5 7.7"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>TensorRT-LLM</strong>
+                                    <span>OpenAI /v1</span>
+                                </div>
+                            </div>
+                            <div class="engine-card engine-card--any" style="--eng:#10b981">
+                                <span class="engine-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7M12 8.5v7"/><path d="M12 3.5a12 12 0 0 1 0 17M12 3.5a12 12 0 0 0 0 17" opacity="0.45"/></svg>
+                                </span>
+                                <div class="engine-meta">
+                                    <strong>Cualquier /v1</strong>
+                                    <span>API OpenAI-compatible</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="engine-strip__foot">Validado sobre <strong>vLLM</strong> y <strong>Ollama</strong>, y compatible con <strong>cualquier servidor <code>/v1</code> OpenAI-compatible</strong>: llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run o gateways propios.</p>
+                    </div>
 
                     <p>Organiza la evaluación en tres niveles de capacidades más pruebas de rendimiento en servicio:</p>
 
@@ -318,10 +475,10 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
 
                     <p>Hay dos detalles que lo hacen especialmente fiable: cada ejecución guarda el contexto necesario para saber si dos resultados son comparables de verdad, y cuando falla la infraestructura o el servidor la métrica queda marcada como <em>retenida</em> (<code>withheld</code>) en vez de inventar un <code>0</code>.</p>
 
-                    <p>Explora abajo cada capa de <code>gBench</code>:</p>
+                    <p>Ajusta la carga de tráfico y la configuración del servidor abajo para ver por qué importa medir velocidad y calidad juntas sobre el mismo endpoint <code>/v1</code>: los scripts de solo velocidad pasan por alto tanto la rodilla de latencia como la caída de precisión al cuantizar:</p>
 
-                    <figure class="fig" data-figure="gbench-tiers">
-                        <figcaption>Resumen de los tres niveles de capacidad y las pruebas de rendimiento en <code>gBench</code>.</figcaption>
+                    <figure class="fig" data-figure="gbench-tradeoff">
+                        <figcaption>Experimento interactivo de velocidad frente a calidad: combina carga de tráfico y BF16 frente a cuantización agresiva para observar cómo interactúan throughput, SLO de latencia P99 y precisión.</figcaption>
                     </figure>
 
                     <h2>La idea de fondo: una única herramienta para concentrar y estandarizar benchmarks</h2>
@@ -339,15 +496,58 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                         <li><strong>Una única fuente de verdad para cualquier flujo:</strong> da igual si lanzas evaluaciones desde CI/CD, un panel web, la terminal o las consultas con un asistente IA por MCP; todos deberían leer exactamente los mismos resultados.</li>
                     </ul>
 
-                    <p>Haz clic en cada flujo abajo para ver cómo un estándar común evita duplicar trabajo:</p>
+                    <h2>Preguntas técnicas frecuentes y cómo <code>gBench</code> lo soluciona</h2>
 
-                    <figure class="fig" data-figure="gbench-hub">
-                        <figcaption>Un estándar compartido que da soporte a pipelines de CI, paneles de equipo, suites privadas y asistentes IA.</figcaption>
-                    </figure>
+                    <p>Cuando un equipo de ingeniería evalúa adoptar un arnés de benchmarking, casi siempre surgen las mismas dudas prácticas. Así es como <code>gBench</code> resuelve las principales:</p>
+
+                    <div class="gb-faq">
+                        <details class="gb-faq__item" open>
+                            <summary><span>¿<code>gBench</code> solo sirve para modelos Gemma o para vLLM?</span></summary>
+                            <div class="gb-faq__body">
+                                <p>No. Aunque lo mantiene Google DeepMind, <code>gBench</code> está desacoplado del motor de inferencia y habla con APIs HTTP <code>/v1</code> compatibles con OpenAI. Puede arrancar vLLM en local de forma automática o apuntar con <code>--remote-endpoint &lt;URL&gt;/v1</code> a <strong>cualquier servidor OpenAI-compatible</strong> —Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio o endpoints en la nube— evaluando cualquier modelo que sirvan.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Cómo distingo un modelo flojo de una plantilla de chat o un parser roto?</summary>
+                            <div class="gb-faq__body">
+                                <p>El Golden Set incluye pares de sensibilidad de plantilla de chat y pruebas de contrato de API (formato de <em>tool calling</em>, paridad en streaming e invariantes Jinja) diseñadas justo para aislar fallos de servicio. Además, el cliente de evaluación puede recuperar los IDs de tokens generados cuando un parser del servidor recorta por error parte de la respuesta, en lugar de culpar en silencio al modelo.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Qué pasa si el servidor se cae, se queda sin VRAM o da timeout a mitad de una prueba?</summary>
+                            <div class="gb-faq__body">
+                                <p>Los fallos de infraestructura nunca se convierten en un falso <code>0 %</code>. Las ejecuciones rotas fallan explícitamente o se marcan como <code>withheld</code> (retenidas) para no contaminar comparativas. También ofrece comprobaciones rápidas antes de lanzar barridos largos (<code>--preflight</code> y <code>--smoke</code>) y reanudación muestra a muestra (<code>--resume-samples</code>).</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Cómo se comparan velocidad y latencia de forma justa entre distintas GPUs o motores?</summary>
+                            <div class="gb-faq__body">
+                                <p><code>gBench</code> usa campañas de carga fijas, verifica la repetibilidad entre iteraciones mediante el coeficiente de variación y comprueba el número de GPUs frente a los niveles recomendados para el tamaño del modelo. Su barrido de estrés en lazo abierto dobla la tasa de peticiones hasta que la latencia P99 (TTFT o ITL) rompe el SLO y certifica estadísticamente el límite sostenible.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Es seguro ejecutar código generado por el modelo y agentes multiturno en local?</summary>
+                            <div class="gb-faq__body">
+                                <p>Las suites de ejecución de código aíslan el código generado en sandboxes del sistema operativo (<em>bubblewrap</em> en Linux y <em>Seatbelt</em> en macOS), y la suite agéntica del Nivel 3 corre dentro de un contenedor Docker sin acceso a internet y con código en solo lectura. Las claves de API nunca entran al contenedor: pasan únicamente por un relay local controlado.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Cómo mantiene comparables los modelos con modo razonamiento («thinking»)?</summary>
+                            <div class="gb-faq__body">
+                                <p>El modo de razonamiento es explícito (<code>--thinking</code> / <code>--no-thinking</code>) con presupuestos de tokens de salida fijados por defecto (<code>32k</code> para razonamiento, <code>16k</code> sin él), y <code>gBench</code> registra cuándo una respuesta agota el presupuesto dentro del canal de pensamiento. Cualquier ejecución que se aparte del protocolo canónico se marca como no comparable junto con el motivo.</p>
+                            </div>
+                        </details>
+                        <details class="gb-faq__item">
+                            <summary>¿Puedo enchufar benchmarks privados o de mi dominio sin programar otro arnés?</summary>
+                            <div class="gb-faq__body">
+                                <p>Sí. Puedes evaluar datasets propios en JSONL directamente (<code>--eval-custom-jsonl</code>) o cargar plugins externos de evaluación (<code>--eval-plugins-dir</code>), reutilizando exactamente el mismo cliente <code>/v1</code>, registro de procedencia y herramienta de comparación entre ejecuciones (<code>--compare</code>).</p>
+                            </div>
+                        </details>
+                    </div>
 
                     <h2>Primeros pasos con <code>gBench</code></h2>
 
-                    <p>Si quieres probar <code>gBench</code> contra un servidor local de Ollama o vLLM, empezar lleva un momento:</p>
+                    <p>Si quieres probar <code>gBench</code> contra Ollama, vLLM o cualquier servidor <code>/v1</code> compatible con OpenAI, empezar lleva un momento:</p>
 
                     <pre><code class="language-bash">pip install gbench
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Reset, Typography, Controls, Utilities & Accessibility
+   Base Reset, Tactile Background Atmosphere, Typography, Controls & A11y
    ========================================================================== */
 
 *,
@@ -15,21 +15,37 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: var(--site-header-offset);
-    background: var(--page);
+    background-color: var(--page);
     -webkit-text-size-adjust: 100%;
 }
 
 body {
+    position: relative;
     min-width: 320px;
     margin: 0;
     overflow-x: clip;
     color: var(--text);
-    background: var(--page);
+    background-color: var(--page);
+    background-image: var(--bg-atmosphere);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.66;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle paper / film grain texture for tactile architectural materiality */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
 }
 
 /* Crisp Pixel-Art Sprites (transparent, integrated directly into layout) -- */
@@ -65,19 +81,19 @@ body {
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.18));
+    filter: drop-shadow(0 2px 3px rgba(20, 16, 12, 0.22));
 }
 
 .section-title:hover .px-badge,
 .timeline-item-compact:hover .px-badge--tile {
-    transform: translateY(-2px) scale(1.1);
+    transform: translateY(-2px) scale(1.08);
 }
 
 /* Scroll Reveal Animations ------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
     .reveal {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(14px);
         transition:
             opacity 520ms var(--ease) var(--reveal-delay, 0ms),
             transform 520ms var(--ease) var(--reveal-delay, 0ms),
@@ -97,9 +113,9 @@ h2,
 h3,
 h4 {
     font-family: var(--font-display);
-    font-stretch: 106%;
+    font-stretch: 105%;
     text-wrap: balance;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.028em;
 }
 
 a {
@@ -119,8 +135,8 @@ kbd {
 }
 
 code {
-    padding: 0.14em 0.38em;
-    font-size: 0.875em;
+    padding: 0.14em 0.4em;
+    font-size: 0.87em;
     background: var(--chip);
     border: 1px solid var(--border);
     border-radius: 5px;
@@ -131,14 +147,14 @@ kbd {
     align-items: center;
     justify-content: center;
     min-width: 1.55em;
-    padding: 0.1em 0.42em;
+    padding: 0.1em 0.44em;
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-bottom-width: 2px;
-    border-radius: 5px;
+    border-radius: 6px;
 }
 
 img {
@@ -147,14 +163,14 @@ img {
 }
 
 ::selection {
-    color: #ffffff;
-    background: #2563eb;
+    color: #fcfaf4;
+    background: var(--accent);
 }
 
 :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 5px;
 }
 
 main:focus {
@@ -215,10 +231,10 @@ html[lang='es'] [data-lang='en'] {
 .post-header p a {
     color: var(--link);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
-    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--link) 42%, transparent);
+    text-decoration-thickness: 1.5px;
     text-underline-offset: 0.22em;
-    transition: color 140ms ease, text-decoration-color 140ms ease;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 
 .meta-link:hover,
@@ -236,27 +252,29 @@ html[lang='es'] [data-lang='en'] {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 2.6rem;
-    padding: 0.55rem 1.15rem;
-    border-radius: 8px;
+    min-height: 2.65rem;
+    padding: 0.55rem 1.2rem;
+    border-radius: 10px;
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 620;
     letter-spacing: -0.01em;
     cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms var(--ease), box-shadow 150ms ease;
+    transition: background 170ms ease, border-color 170ms ease, color 170ms ease, transform 150ms var(--ease), box-shadow 170ms ease;
 }
 
 .btn-primary {
     color: var(--on-action);
     background: var(--action);
     border: 1px solid var(--action);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-primary:hover {
+    color: #fcfaf4;
     background: var(--action-hover);
     border-color: var(--action-hover);
     transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
 }
 
 .btn-primary:active,
@@ -268,11 +286,12 @@ html[lang='es'] [data-lang='en'] {
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary:hover {
     background: var(--surface-hover);
-    border-color: color-mix(in srgb, var(--text) 32%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
     transform: translateY(-1px);
 }
 
@@ -283,14 +302,14 @@ html[lang='es'] [data-lang='en'] {
     align-items: center;
     justify-content: center;
     min-height: 1.9rem;
-    padding: 0.2rem 0.65rem;
+    padding: 0.22rem 0.68rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: 0.74rem;
+    font-weight: 550;
     color: var(--muted);
     background: var(--chip);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 7px;
     cursor: pointer;
     transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
 }
@@ -332,14 +351,14 @@ html[lang='es'] [data-lang='en'] {
     }
 
     .hero-visual {
-        animation-delay: 70ms;
+        animation-delay: 75ms;
     }
 }
 
 @keyframes rise {
     from {
         opacity: 0;
-        transform: translateY(18px);
+        transform: translateY(16px);
     }
 }
 
@@ -372,6 +391,7 @@ html[lang='es'] [data-lang='en'] {
 }
 
 @media print {
+    body::before,
     .site-header,
     .skip-link,
     .hero-actions,
