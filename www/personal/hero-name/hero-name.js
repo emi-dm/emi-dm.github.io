@@ -1,13 +1,12 @@
 // The name in the header comes apart under the pointer and recomposes. The
 // physics run in Blood (tools/hero-name). At rest the page shows the real
 // heading; the canvas only replaces it while something moves.
-const title = document.getElementById('hero-heading');
-const names = title ? [...title.querySelectorAll('.hero-name')] : [];
 const STRIDE = 3;
 const MARGIN = 170; // Room around the letters for the particles to fly
 const NEAR = 90;
 
-async function start() {
+/** Makes the text of `names`, inside `title`, react to the pointer over `area`. */
+export async function loosen(title, names, area) {
     const response = await fetch('/personal/hero-name/name.wasm');
     if (!response.ok) throw new Error(`name.wasm: ${response.status}`);
     const { instance } = await WebAssembly.instantiate(await response.arrayBuffer(), {});
@@ -38,7 +37,7 @@ async function start() {
         const width = Math.ceil(outer.width) + MARGIN * 2;
         const height = Math.ceil(outer.height) + MARGIN * 2;
         const size = parseFloat(style.fontSize);
-        const key = `${width} ${height} ${size}`;
+        const key = `${width} ${height} ${size} ${names.map((name) => name.textContent).join()}`;
         box = { width, height };
         color = style.color;
         accent = getComputedStyle(document.documentElement).getPropertyValue('--spark').trim() || color;
@@ -133,7 +132,7 @@ async function start() {
             && event.clientY > line.top - NEAR / 2 && event.clientY < line.bottom + NEAR / 2;
     });
 
-    title.closest('.hero').addEventListener('pointermove', (event) => {
+    area.addEventListener('pointermove', (event) => {
         if (event.pointerType === 'touch') return;
         const next = locate(event);
         const elapsed = Math.max(4, next.time - pointer.time);
@@ -156,8 +155,9 @@ async function start() {
     });
 }
 
-if (names.length && 'WebAssembly' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const heading = document.getElementById('hero-heading');
+if (heading && 'WebAssembly' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
     // After the intro of the heading, and without competing with the page
-    addEventListener('load', () => idle(() => start().catch((error) => console.warn('Name particles:', error))));
+    addEventListener('load', () => idle(() => loosen(heading, [...heading.querySelectorAll('.hero-name')], heading.closest('.hero')).catch((error) => console.warn('Name particles:', error))));
 }

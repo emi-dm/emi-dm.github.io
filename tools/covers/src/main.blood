@@ -1,0 +1,65 @@
+/// The functions the browser calls.
+namespace covers
+
+@export("cover_open")
+pub fn cover_open(text: [u8], width: u32, height: u32) -> u64 {
+    std.hot.box_new<Cover>(cover_new(text, width, height))
+}
+
+@export("cover_close")
+pub fn cover_close(h: u64) {
+    let _ = std.hot.try_box_take<Cover>(h)
+}
+
+@export("cover_settle")
+pub fn cover_settle(h: u64) {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return }
+    settle(mut c)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+}
+
+@export("cover_poke")
+pub fn cover_poke(h: u64, px: f32, py: f32) {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return }
+    poke(mut c, px, py)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+}
+
+@export("cover_wave")
+pub fn cover_wave(h: u64, px: f32, py: f32) {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return }
+    wave(mut c, px, py)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+}
+
+@export("cover_letter")
+pub fn cover_letter(h: u64, px: f32, py: f32) -> u32 {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return 0u32 }
+    let i: u64 = letter_at(c, px, py)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+    return i.to_u32()
+}
+
+@export("cover_step")
+pub fn cover_step(h: u64, dt: f32) -> u32 {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return 0u32 }
+    let moving: u32 = step(mut c, dt)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+    return moving
+}
+
+@export("cover_paint")
+pub fn cover_paint(h: u64, mut image: [u32]) {
+    let .Some(c) = std.hot.try_box_take<Cover>(h) else { return }
+    paint(mut c, mut image)
+    let _ = std.hot.try_box_put<Cover>(h, move c)
+}
+
+@export("cover_root")
+pub fn root(version: u32) -> u32 { return version }
+
+/// One of the four colours of a title, so that the page can match them.
+@export("cover_color")
+pub fn cover_color(title: [u8], i: u32) -> u32 {
+    color(palette_of(title), i % 4u32)
+}

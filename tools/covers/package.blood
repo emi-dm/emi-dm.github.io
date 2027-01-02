@@ -1,0 +1,9 @@
+/// Covers of the blog posts: each letter of the title is a geometric piece.
+Package {
+    name: "covers"
+    src: "src"
+    entry: "covers.root"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["cover_*"] }
+}

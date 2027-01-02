@@ -1,0 +1,204 @@
+/// A cover: the letters of a title on a grid, from left to right, again and
+/// again until it is full. Each word has a colour and vowels are drawn in negative. Blood paints every pixel, and
+/// only repaints the tiles that move.
+namespace covers
+
+const SPACE: u8 = 32u8
+
+pub struct Cover {
+    pub text: Vec<u8>
+    pub width: u64
+    pub height: u64
+    pub cols: u64
+    pub rows: u64
+    pub cell: f32
+    pub left: f32
+    pub top: f32
+    pub paper: u32
+    pub ink: Vec<u32>
+    pub base: Vec<u32>
+    /// Quarter turns: where each tile is and where it is going
+    pub turn: Vec<f32>
+    pub goal: Vec<f32>
+    pub grow: Vec<f32>
+    pub wait: Vec<f32>
+    pub dirty: Vec<bool>
+    pub fresh: bool
+}
+
+/// Packs a colour as the browser stores it: red in the lowest byte.
+fn rgb(hex: u32) -> u32 {
+    return 0xff00_0000u32 | ((hex & 255u32) << 16u32) | (hex & 0xff00u32) | (hex >> 16u32)
+}
+
+/// The palette of a title.
+pub fn palette_of(title: [u8]) -> u32 {
+    return hash(title) % 6u32
+}
+
+/// The paper and three inks of each palette.
+pub fn color(palette: u32, i: u32) -> u32 {
+    let set: [u32; 24] = [
+        0x10203du32, 0xcde45fu32, 0x86b0ffu32, 0xf0a3c4u32,
+        0xcde45fu32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
+        0x1f52c7u32, 0xcde45fu32, 0xffffffu32, 0xf0a3c4u32,
+        0xf3c67au32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
+        0xf0a3c4u32, 0x0f1e38u32, 0x1f52c7u32, 0xffffffu32,
+        0x0f4a47u32, 0xf3c67au32, 0xcde45fu32, 0xf0a3c4u32,
+    ]
+    return rgb(set[(palette * 4u32 + i).to_u64()])
+}
+
+pub fn hash(text: [u8]) -> u32 {
+    let h: u32 = 2166136261u32
+    for c in text { h = (h ^ c.to_u32()).wrapping_mul(16777619u32) }
+    return h ^ (h >> 15u32)
+}
+
+fn is_vowel(c: u8) -> bool {
+    return c == 97u8 || c == 101u8 || c == 105u8 || c == 111u8 || c == 117u8
+}
+
+/// `text` in lowercase ASCII.
+pub fn cover_new(title: [u8], width: u32, height: u32) -> Cover {
+    let n: u64 = title.len()
+    let w: f32 = width.to_f32()
+    let h: f32 = height.to_f32()
+    // The fewest rows that hold the whole title, so pieces are large
+    let rows: u64 = 1u64
+    let cols: u64 = 1u64
+    while true {
+        cols = std.num.max((rows.to_f32() * w / h + 0.35f32).to_u64(), 1u64)
+        if rows * cols >= n { break }
+        rows += 1u64
+    }
+    let cell: f32 = std.f32.floor(std.f32.min(w / cols.to_f32(), h / rows.to_f32()))
+    let seed: u32 = hash(title)
+    let text: Vec<u8> = []
+    for i in 0u64..rows * cols {
+        let k: u64 = i % (title.len() + 1u64)
+        text.push(if k < title.len() { title[k] } else { SPACE })
+    }
+    n = text.len()
+    let palette: u32 = palette_of(title)
+    let paper: u32 = color(palette, 0u32)
+    let ink: Vec<u32> = []
+    let base: Vec<u32> = []
+    let turn: Vec<f32> = []
+    let wait: Vec<f32> = []
+    let word: u32 = seed >> 8u32
+    for i in 0u64..n {
+        if text[i] == SPACE { word += 1u32 }
+        let tint: u32 = color(palette, 1u32 + word % 3u32)
+        ink.push(if is_vowel(text[i]) { paper } else { tint })
+        base.push(if is_vowel(text[i]) { tint } else { paper })
+        turn.push(-1.0f32)
+        wait.push((i % cols + i / cols).to_f32() * 0.045f32)
+    }
+    return Cover {
+        text: move text, width: width.to_u64(), height: height.to_u64(), cols: cols, rows: rows, cell: cell,
+        left: std.f32.floor((w - cell * cols.to_f32()) * 0.5f32), top: std.f32.floor((h - cell * rows.to_f32()) * 0.5f32),
+        paper: paper, ink: move ink, base: move base, turn: move turn, goal: Vec.filled<f32>(n, 0.0f32),
+        grow: Vec.filled<f32>(n, 0.0f32), wait: move wait, dirty: Vec.filled<bool>(n, true), fresh: true,
+    }
+}
+
+/// Everything in place, for visitors who prefer less motion.
+pub fn settle(mut c: Cover) {
+    for i in 0u64..c.text.len() {
+        c.turn[i] = c.goal[i]
+        c.grow[i] = 1.0f32
+        c.wait[i] = 0.0f32
+        c.dirty[i] = true
+    }
+}
+
+/// The position in the title of the letter at a pixel, or the length if none.
+pub fn letter_at(c: Cover, px: f32, py: f32) -> u64 {
+    let x: f32 = (px - c.left) / c.cell
+    let y: f32 = (py - c.top) / c.cell
+    if x < 0.0f32 || y < 0.0f32 || x >= c.cols.to_f32() { return c.text.len() }
+    return std.num.min(y.to_u64() * c.cols + x.to_u64(), c.text.len())
+}
+
+/// Turns one tile.
+pub fn poke(mut c: Cover, px: f32, py: f32) {
+    let i: u64 = letter_at(c, px, py)
+    if i < c.text.len() && c.goal[i] - c.turn[i] < 0.5f32 { c.goal[i] += 1.0f32 }
+}
+
+/// Turns every tile, in a wave that starts at a pixel.
+pub fn wave(mut c: Cover, px: f32, py: f32) {
+    for i in 0u64..c.text.len() {
+        let x: f32 = c.left + ((i % c.cols).to_f32() + 0.5f32) * c.cell - px
+        let y: f32 = c.top + ((i / c.cols).to_f32() + 0.5f32) * c.cell - py
+        if c.wait[i] <= 0.0f32 && c.goal[i] - c.turn[i] < 0.5f32 {
+            c.wait[i] = length(x, y) / c.cell * 0.045f32
+            c.goal[i] += 1.0f32
+        }
+    }
+}
+
+/// Advances the turns. Returns how many tiles are still moving.
+pub fn step(mut c: Cover, dt: f32) -> u32 {
+    let moving: u32 = 0u32
+    let ease: f32 = 1.0f32 - std.f32.exp(-dt * 8.0f32)
+    for i in 0u64..c.text.len() {
+        if c.wait[i] > 0.0f32 {
+            c.wait[i] -= dt
+            moving += 1u32
+        } else if c.turn[i] != c.goal[i] || c.grow[i] != 1.0f32 {
+            c.turn[i] += (c.goal[i] - c.turn[i]) * ease
+            c.grow[i] += (1.0f32 - c.grow[i]) * ease
+            if std.f32.abs(c.goal[i] - c.turn[i]) < 0.004f32 { c.turn[i] = c.goal[i] }
+            if 1.0f32 - c.grow[i] < 0.004f32 { c.grow[i] = 1.0f32 }
+            c.dirty[i] = true
+            moving += 1u32
+        }
+    }
+    return moving
+}
+
+fn mix(a: u32, b: u32, t: f32) -> u32 {
+    if t <= 0.0f32 { return a }
+    if t >= 1.0f32 { return b }
+    let k: u32 = (t * 256.0f32).to_u32()
+    let j: u32 = 256u32 - k
+    let rb: u32 = (((a & 0xff00ffu32) * j + (b & 0xff00ffu32) * k) >> 8u32) & 0xff00ffu32
+    let g: u32 = (((a & 0xff00u32) * j + (b & 0xff00u32) * k) >> 8u32) & 0xff00u32
+    return 0xff00_0000u32 | rb | g
+}
+
+/// Paints the tiles that changed into a width x height image.
+pub fn paint(mut c: Cover, mut image: [u32]) {
+    if image.len() != c.width * c.height { return () }
+    if c.fresh {
+        for i in 0u64..image.len() { image[i] = c.paper }
+        c.fresh = false
+    }
+    let side: u64 = c.cell.to_u64()
+    for i in 0u64..c.text.len() {
+        if c.dirty[i] && c.text[i] != SPACE {
+            let x0: u64 = c.left.to_u64() + (i % c.cols) * side
+            let y0: u64 = c.top.to_u64() + (i / c.cols) * side
+            let angle: f32 = c.turn[i] * 1.5707964f32
+            let cos: f32 = std.f32.cos(angle)
+            let sin: f32 = std.f32.sin(angle)
+            let scale: f32 = std.f32.max(c.grow[i], 0.01f32)
+            let ink: u32 = c.ink[i]
+            let base: u32 = mix(c.paper, c.base[i], c.grow[i])
+            for row in 0u64..side {
+                let y: f32 = ((row.to_f32() + 0.5f32) / c.cell - 0.5f32) / scale
+                for col in 0u64..side {
+                    let x: f32 = ((col.to_f32() + 0.5f32) / c.cell - 0.5f32) / scale
+                    let u: f32 = x * cos + y * sin
+                    let v: f32 = y * cos - x * sin
+                    let inside: f32 = std.f32.max(std.f32.abs(u), std.f32.abs(v)) - 0.5f32
+                    let d: f32 = std.f32.max(piece(c.text[i], u, v), inside)
+                    image[(y0 + row) * c.width + x0 + col] = mix(base, ink, 0.5f32 - d * c.cell * scale)
+                }
+            }
+        }
+        c.dirty[i] = false
+    }
+}

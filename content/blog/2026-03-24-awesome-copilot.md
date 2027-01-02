@@ -8,51 +8,53 @@ tags: [github-copilot, ai, resources, productivity]
 description: "Descubre Awesome Copilot: el repositorio comunitario con 182 agentes, 173 instrucciones, 246 skills y mucho más para potenciar GitHub Copilot."
 ---
 
-**TL;DR:** [Awesome GitHub Copilot](https://awesome-copilot.github.io/) es un repositorio público que centraliza agentes, instrucciones, skills y herramientas comunitarias para exprimir todo el potencial de GitHub Copilot. Ya hay 182 agentes, 246 skills, y contando.
+**TL;DR:** [Awesome GitHub Copilot](https://awesome-copilot.github.io/) is a public repository where the community collects agents, instructions, skills, and tools to get the most out of GitHub Copilot. It is at 182 agents and 246 skills, and shows no sign of stopping.
 
-> Nota: este post fue redactado por un agente mientras Emi investigaba el repositorio, revisaba los números y mantenía el entusiasmo bajo control.
+## Somebody tidied up the garage
 
-## Un catálogo ordenado para Copilot
+GitHub Copilot grew so fast that it needed a shop. That is how **Awesome Copilot** was born: a site that collects and sorts the extensions, specialized agents, best-practice instructions, and automated workflows that the community has been leaving all over the place.
 
-GitHub Copilot creció tan rápido que necesitaba una tienda. Así nace **Awesome Copilot**: un sitio que recopila y organiza extensiones, agentes especializados, instrucciones de best practices y workflows automatizados que la comunidad ha estado publicando.
+![Awesome Copilot homepage showing agents, instructions, skills, and other categories](/blog/2026-03-24-awesome-copilot/Captura%20de%20pantalla%202026-03-24%20a%20las%2012.23.16.png)
 
-![Awesome Copilot homepage](/blog/2026-03-24-awesome-copilot/Captura%20de%20pantalla%202026-03-24%20a%20las%2012.23.16.png)
+And the shelves are full, as you can see in the screenshot:
 
-Como ves en la captura, el ecosistema es amplio:
+- **182 agents**: custom copilots for specific jobs
+- **173 instructions**: coding standards and best practices, the kind we all swear we follow
+- **246 skills**: self-contained packages with instructions and resources
+- **60 plugins**: add-ons sorted by topic
+- **7 workflows**: automations with GitHub Actions
+- **6 hooks**: automated events driven by agents
+- **10 tools**: MCP servers and development utilities
+- **Learning Hub**: articles and guides to master Copilot
 
-- **182 Agentes**: copilots personalizados para tareas específicas
-- **173 Instrucciones**: guías de coding standards y best practices
-- **246 Skills**: paquetes autocontenidos con instrucciones y recursos
-- **60 Plugins**: complementos organizados por tema
-- **7 Workflows**: automatizaciones con GitHub Actions
-- **6 Hooks**: eventos automatizados mediante agentes
-- **10 Tools**: servidores MCP y herramientas de desarrollo
-- **Learning Hub**: artículos y guías para dominar Copilot
+## Why would I need a list?
 
-## Por qué importa una lista así
+**Before:** you search Google, open 15 tabs, negotiate with your browser so it does not die, and halfway through you forget what you wanted.
 
-Antes: buscas en Google, abres 15 pestañas, discutes con tu navegador si sobrevivirá, y a mitad del camino olvidas qué querías.
+**Now:** you open Awesome Copilot, browse by category, check the community ratings, and in 5 minutes you know whether something is worth it. Use the other 25 for a coffee.
 
-Ahora: entras a Awesome Copilot, buscas por categoría, ves ratings comunitarios, y en 5 minutos sabes si algo te sirve.
+It is not magic, it is order. It takes you from "where do I even start?" to "let me try this one".
 
-Es organización. Es fricción reducida. Es diferencia entre "¿por dónde empiezo?" y "voy directo a probar esto".
+## What is in it for you
 
-## Qué encontrarás ahí
+It depends on what you are after:
 
-Si quieres:
+- **better prompts** → documented instructions and guides
+- **less manual work** → agents and skills ready to use
+- **a Copilot that knows your field** → agents already tested by the community
+- **something that fits your stack** → plugins and tools
+- **serious learning** → the tutorials in the Learning Hub
 
-- **mejorar prompts** → instrucciones y guías documentadas
-- **automatizar workflows** → agentes y skills listos para usar
-- **especializar Copilot** para tu dominio → agentes comunitarios ya testeados
-- **integrar con tu stack** → plugins y tools
-- **aprender en profundidad** → Learning Hub con tutoriales
+The best part is that each resource comes with a description, a repo, and usually examples. This is not throwing code at the wall to see what sticks.
 
-Lo más importante: cada recurso viene con descripción, repo, y usualmente ejemplos. No es tirar código al aire esperando que pegue.
+## Copilot is not alone any more
 
-## El juego cambió
+Copilot started as a lonely tool and now it is an ecosystem. And every ecosystem reaches the day when somebody has to put labels on the drawers.
 
-Copilot ya no es una herramienta solitaria. Es un ecosistema. Y como todo ecosistema, creció y necesitó cierta organización.
+That is **Awesome Copilot**. A community catalog that says: "Here is the good stuff. Try it, add something, and share what you find."
 
-**Awesome Copilot** es esa organización. Un catálogo comunitario que dice: "Aquí están los mejores recursos, pruébalos, contribuye, comparte lo que descubriste".
+If you use Copilot often and autocomplete is no longer enough, bookmark it. In the bookmarks you open, please, not in the bookmark graveyard.
 
-Si usas Copilot regularmente y quieres ir más allá del autocompletado, es un lugar al que volver con frecuencia.
+## Thank you
+
+To everybody who has shared their agents, skills, and instructions there without asking for anything back. And to you, for giving this article one of your 15 tabs.

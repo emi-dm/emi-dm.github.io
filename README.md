@@ -8,6 +8,7 @@ Personal site and blog for **Emilio Delgado**, published on GitHub Pages from th
 - **`docs/`** — publishing root for GitHub Pages. On each push to `main`, [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `rsync` from `www/` into `docs/` and commits if there are changes.
 - **`tools/cwe-map/`** — source of the interactive CWE map on the home page: a Blood engine compiled to WebAssembly. See its [README](tools/cwe-map/README.md).
 - **`tools/hero-name/`** — source of the particles of the name in the header, also in Blood. See its [README](tools/hero-name/README.md).
+- **`tools/covers/`** — source of the generated post covers, also in Blood. See its [README](tools/covers/README.md).
 - **`content/`** — optional Markdown copies of blog posts and the intro doc (reference only; the live site uses the HTML under `www/`).
 
 ## Local preview

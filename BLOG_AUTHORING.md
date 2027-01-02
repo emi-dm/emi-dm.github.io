@@ -343,6 +343,18 @@ La primera entrada se muestra sola como tarjeta grande destacada; al publicar ot
 
 El SVG se pinta en blanco. Sin `--logo` se usa el de Docker. El logo solo se ve mientras la entrada es la primera.
 
+## Portada generada y tono
+
+Cada entrada lleva una portada que se dibuja a partir de su título en inglés, con un emblema de su tema. Usa el mismo título y el mismo emblema en los dos idiomas, en `www/blog/index.html` y en la home:
+
+```html
+<figure class="post-art" data-emblem="shield" data-cover="Title in English" aria-hidden="true"></figure>
+```
+
+La página necesita `<script src="/personal/covers/covers.js" type="module"></script>`. Los emblemas están en `www/personal/covers/emblems.js`. Si el tema es nuevo, añade uno allí con formas planas.
+
+El tono es casual y con humor, en primera persona. Las bromas no cambian los datos, y cada entrada termina con un agradecimiento.
+
 ## Copia opcional en Markdown
 
 Si se crea `content/blog/<slug>.md`, usa frontmatter compatible con los artículos actuales:

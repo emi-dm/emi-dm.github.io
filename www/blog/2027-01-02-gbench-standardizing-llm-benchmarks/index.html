@@ -90,24 +90,24 @@
                 </header>
 
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> Evaluating an open-weights model today usually means stitching together several incompatible scripts for speed, academic benchmarks, sanity checks, and agent loops. Google DeepMind's <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> addresses that gap by measuring both serving performance and model capabilities through a single OpenAI-compatible <code>/v1</code> interface. It aligns closely with an idea I have been exploring across my own benchmarking work: the ecosystem needs <strong>one shared, extensible tool</strong> to concentrate and standardize how benchmarks are run and compared.</p>
+                    <p><strong>TL;DR:</strong> Evaluating an open-weights model today is like building furniture with parts from four different shops: one script for speed, one for academic benchmarks, one for sanity checks, and one for agents. Google DeepMind's <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> measures both serving performance and model capabilities through a single OpenAI-compatible <code>/v1</code> interface. That makes me very happy, because I have been boring people with the same idea for a while: we need <strong>one shared, extensible tool</strong> to run and compare benchmarks.</p>
 
-                    <h2>The problem: why LLM benchmarking feels fragmented</h2>
+                    <h2>The problem: everybody brings their own ruler</h2>
 
-                    <p>Anyone who evaluates open-weights models regularly knows the drill. You use one script to measure tokens per second on vLLM, a second harness to run reasoning or coding benchmarks, a third tool for tool calling, and an ad-hoc check to see whether a chat template breaks multi-turn conversations.</p>
+                    <p>If you evaluate open-weights models, you know the dance. One script to measure tokens per second on vLLM, a second harness for reasoning or coding, a third tool for tool calling, and a few loose checks to see whether the chat template breaks multi-turn conversations. And a folder called <em>good_scripts</em>, of course.</p>
 
-                    <p>Even worse, two people running "the same benchmark" on the exact same model frequently end up with noticeably different scores because every tool makes its own silent decisions:</p>
+                    <p>It gets better. Two people run "the same benchmark" on the exact same model and get noticeably different scores, because every tool makes its own decisions and tells nobody:</p>
 
                     <ul>
-                        <li><strong>Speed separated from quality:</strong> Throughput scripts tell you how fast a server responds, without checking whether quantization or aggressive serving settings quietly hurt accuracy.</li>
-                        <li><strong>Unpinned setups:</strong> Small differences in prompts, chat templates, reasoning token limits, or answer parsing can shift scores by several points.</li>
-                        <li><strong>Errors disguised as zero:</strong> When a server times out or fails halfway through, many scripts quietly record a <code>0</code> instead of telling you the run itself broke.</li>
-                        <li><strong>Incompatible reports:</strong> Every harness outputs its own format, making fair comparisons across models or hardware unnecessarily painful.</li>
+                        <li><strong>Speed on one side, quality on the other:</strong> throughput scripts tell you how fast a server responds, but not whether quantization or aggressive settings have made it dumber. Being wrong very quickly is also a skill.</li>
+                        <li><strong>Nobody pins the setup:</strong> a small change in the prompt, the chat template, the reasoning token limit, or the answer parsing can move the score by several points.</li>
+                        <li><strong>Errors disguised as zero:</strong> the server times out or fails halfway through, and many scripts quietly write down a <code>0</code> instead of telling you the run itself broke.</li>
+                        <li><strong>Reports that do not speak to each other:</strong> every harness has its own format, so a fair comparison across models or hardware becomes archaeology.</li>
                     </ul>
 
-                    <h2>What Google DeepMind's <code>gBench</code> brings to the table</h2>
+                    <h2>What <code>gBench</code> brings</h2>
 
-                    <p>When Google DeepMind open-sourced <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> under Apache 2.0, what stood out to me was not just its breadth of benchmarks, but the philosophy laid out in <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Instead of binding benchmarks to a single serving stack, <code>gBench</code> evaluates both serving speed and model capabilities over <strong>any OpenAI-compatible <code>/v1</code> endpoint</strong>—whether it launches vLLM locally or connects to an existing server with <code>--remote-endpoint</code>.</p>
+                    <p>Google DeepMind open-sourced <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> under Apache 2.0, and what stood out to me was not the number of benchmarks but the philosophy, laid out in <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Yes, the file is called "gospel". Modesty is overrated. Instead of tying itself to one serving stack, <code>gBench</code> evaluates both serving speed and model capabilities over <strong>any OpenAI-compatible <code>/v1</code> endpoint</strong>: it can launch vLLM locally or connect to a server you already have with <code>--remote-endpoint</code>.</p>
 
                     <div class="engine-strip" aria-label="Supported inference engines and OpenAI-compatible endpoints">
                         <div class="engine-strip__head">
@@ -170,10 +170,10 @@
                                 </div>
                             </div>
                         </div>
-                        <p class="engine-strip__foot">Validated on <strong>vLLM</strong> and <strong>Ollama</strong>, and compatible with <strong>any OpenAI-compatible <code>/v1</code> server</strong>—including llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run, or custom gateways.</p>
+                        <p class="engine-strip__foot">It is validated on <strong>vLLM</strong> and <strong>Ollama</strong>, and compatible with <strong>any OpenAI-compatible <code>/v1</code> server</strong>: llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run, or that gateway you built yourself.</p>
                     </div>
 
-                    <p>It organizes evaluation into three capability tiers plus serving performance:</p>
+                    <p>The evaluation comes in three capability tiers, plus serving performance:</p>
 
                     <table>
                         <thead>
@@ -202,75 +202,75 @@
                         </tbody>
                     </table>
 
-                    <p>Two design choices make it especially trustworthy: every run records enough context to tell you whether two results are genuinely comparable, and when the infrastructure or endpoint fails, the score is marked as <em>withheld</em> rather than silently reported as <code>0</code>.</p>
+                    <p>Two details won me over. Every run records enough context to tell you whether two results are really comparable. And when the infrastructure or the endpoint fails, the score is marked as <em>withheld</em> instead of making up a <code>0</code>. Saying "I don't know" is underrated.</p>
 
-                    <h2>The bigger idea: one tool to concentrate and standardize benchmarks</h2>
+                    <h2>My pet topic: one tool for everybody</h2>
 
-                    <p>Working on <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> and collaborating around <code>gBench</code> reinforced a conviction I keep coming back to: <strong>we should stop reinventing a brand-new evaluation harness for every model family, lab, or paper, and instead converge on one shared, modular standard.</strong></p>
+                    <p>Working on <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> and collaborating around <code>gBench</code> left me with a very clear idea: <strong>we should stop reinventing a brand-new evaluation harness for every model family, lab, or paper, and instead converge on one shared, modular standard.</strong> I say this as somebody with a harness of my own. I know how it sounds.</p>
 
-                    <p>That does <em>not</em> mean everyone should only run one fixed list of public benchmarks. Private, domain-specific evaluations are still essential to catch overfitting and <em>benchmaxxing</em>. What should be standardized is the <strong>shared evaluation layer</strong>—how we talk to models, isolate executed code, record conditions, and compare runs.</p>
+                    <p>That does <em>not</em> mean everybody should run the same fixed list of public benchmarks. Private, domain-specific evaluations are still essential to catch overfitting and <em>benchmaxxing</em>, which is studying the exam instead of the subject. What should be standardized is the <strong>shared evaluation layer</strong>: how we talk to models, isolate generated code, record conditions, and compare runs.</p>
 
-                    <p>In practice, a unified benchmarking tool works best when it rests on four simple principles:</p>
+                    <p>In practice, a tool like this works if it does four simple things:</p>
 
                     <ul>
-                        <li><strong>One interface for speed and quality:</strong> Measure latency under real load and model accuracy against the exact same <code>/v1</code> server and configuration.</li>
-                        <li><strong>Honest, comparable results:</strong> Track the conditions behind every number and never turn network errors or timeouts into a fake <code>0%</code>.</li>
-                        <li><strong>Open to private and domain suites:</strong> Make it easy to plug in specialized evaluations—such as security and CWE benchmarks, small local models, or internal company tasks—without writing a new runner from scratch.</li>
-                        <li><strong>One source of truth across workflows:</strong> Whether you launch evaluations from CI/CD, a web dashboard, a terminal, or inspect them with an AI assistant over MCP, every workflow should read the exact same results.</li>
+                        <li><strong>One interface for speed and quality:</strong> measure latency under real load and model accuracy against the exact same <code>/v1</code> server and configuration.</li>
+                        <li><strong>Honest results:</strong> always write down the conditions behind a number, and never turn a network error or a timeout into a fake <code>0%</code>.</li>
+                        <li><strong>Open to your own stuff:</strong> plug in specialized evaluations, such as security and CWE benchmarks, small local models, or internal tasks, without writing a new runner from scratch. Another one, I mean.</li>
+                        <li><strong>One source of truth:</strong> whether you launch evaluations from CI/CD, a web dashboard, or a terminal, or inspect them with an AI assistant over MCP, everybody should read the exact same results.</li>
                     </ul>
 
-                    <h2>Technical questions &amp; how <code>gBench</code> solves them</h2>
+                    <h2>The usual questions, and what <code>gBench</code> says</h2>
 
-                    <p>When engineers evaluate a new benchmark harness, the same practical doubts always come up. Here is how <code>gBench</code> handles the most common ones:</p>
+                    <p>When a team considers a new benchmark harness, the same doubts always come up. Here they are, with answers:</p>
 
                     <div class="gb-faq">
                         <details class="gb-faq__item" open>
                             <summary><span>Does <code>gBench</code> only work with Gemma models or vLLM?</span></summary>
                             <div class="gb-faq__body">
-                                <p>No. While Google DeepMind maintains it, <code>gBench</code> is decoupled from the serving engine and communicates over standard OpenAI-compatible <code>/v1</code> HTTP APIs. It can auto-launch a local vLLM server, or point <code>--remote-endpoint &lt;URL&gt;/v1</code> at <strong>any OpenAI-compatible server</strong>—Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio, or remote cloud endpoints—evaluating whatever model is served.</p>
+                                <p>No. Google DeepMind maintains it, but <code>gBench</code> is not married to any serving engine: it talks to standard OpenAI-compatible <code>/v1</code> HTTP APIs. It can launch a local vLLM server by itself, or point <code>--remote-endpoint &lt;URL&gt;/v1</code> at <strong>any OpenAI-compatible server</strong>, such as Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio, or cloud endpoints, and evaluate whatever model is served.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>How do I tell a weak model apart from a broken chat template or parser?</span></summary>
                             <div class="gb-faq__body">
-                                <p>The Golden Set includes paired chat-template sensitivity cases and API contract checks (tool-call framing, streaming parity, Jinja invariants) specifically designed to isolate serving bugs. In addition, the shared eval client can recover generated token IDs when a server-side reasoning or tool-call parser accidentally strips part of a reply, rather than silently blaming the model.</p>
+                                <p>The Golden Set includes paired chat-template sensitivity cases and API contract checks (tool-call framing, streaming parity, Jinja invariants) designed precisely to isolate serving bugs. Also, if a server-side parser eats part of a reply by accident, the eval client can recover the generated token IDs, instead of blaming the model behind its back.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>What happens if the server crashes, hits OOM, or times out mid-run?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Infrastructure failures are never turned into a fake <code>0%</code> score. Broken runs are hard-errored or reported as <code>withheld</code> so bad data never poisons a leaderboard. You can also run a fast <code>--preflight</code> or <code>--smoke</code> check before long sweeps and resume interrupted runs sample by sample with <code>--resume-samples</code>.</p>
+                                <p>You find out. Infrastructure failures are never turned into a fake <code>0%</code>: broken runs fail in plain sight or are reported as <code>withheld</code>, so bad data never poisons a leaderboard. You can also run a fast <code>--preflight</code> or <code>--smoke</code> check before long sweeps, and resume sample by sample with <code>--resume-samples</code>, so nobody starts from zero at three in the morning.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>How are serving speed and latency compared fairly across GPUs and frameworks?</span></summary>
                             <div class="gb-faq__body">
-                                <p><code>gBench</code> runs fixed workload campaigns, checks repeatability across iterations using the coefficient of variation, and validates GPU counts against recommended tiers for the model size. Its open-loop stress sweep doubles request rates step by step until P99 time-to-first-token (TTFT) or inter-token latency (ITL) breaks the SLO, then statistically certifies the sustainable throughput limit.</p>
+                                <p><code>gBench</code> runs fixed workload campaigns, checks that results repeat across iterations using the coefficient of variation, and validates the GPU count against the recommended tier for the model size. Its open-loop stress sweep doubles the request rate step by step until P99 time-to-first-token (TTFT) or inter-token latency (ITL) breaks the SLO, and then statistically certifies the sustainable limit. In other words, it pushes until something creaks and writes down where.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>Is it safe to run model-generated code and multi-turn agents locally?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Code-execution suites isolate generated code inside OS sandboxes (bubblewrap on Linux, built-in Seatbelt on macOS), and the Tier 3 agentic QA suite runs inside a no-network Docker container with a read-only checkout. API keys never enter the container—only allowlisted model and judge calls pass through a narrow local relay.</p>
+                                <p>Generated code runs isolated inside OS sandboxes (bubblewrap on Linux, built-in Seatbelt on macOS), and the Tier 3 agentic QA suite runs inside a no-network Docker container with a read-only checkout. API keys never enter the container: only allowlisted model and judge calls pass through a narrow local relay.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>How do you keep reasoning ("thinking") models comparable with standard runs?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Reasoning mode is explicit (<code>--thinking</code> / <code>--no-thinking</code>) with pinned default output budgets (<code>32k</code> tokens for thinking, <code>16k</code> for non-thinking), and <code>gBench</code> tracks whenever a reply runs out of budget inside its thinking channel. Any run that deviates from a benchmark's canonical protocol is flagged as non-comparable alongside the reason.</p>
+                                <p>Reasoning mode is explicit (<code>--thinking</code> / <code>--no-thinking</code>), with pinned default output budgets (<code>32k</code> tokens for thinking, <code>16k</code> for non-thinking). <code>gBench</code> also records when a reply spends its whole budget thinking, which happens to the best of us. Any run that leaves the canonical protocol is flagged as non-comparable, along with the reason.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>Can I plug in private or domain-specific benchmarks without building another runner?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Yes. You can evaluate custom JSONL datasets directly (<code>--eval-custom-jsonl</code>) or load your own evaluation plugins (<code>--eval-plugins-dir</code>), reusing the exact same <code>/v1</code> client, provenance recording, and run comparison tooling (<code>--compare</code>).</p>
+                                <p>Yes. You can evaluate your own JSONL datasets directly (<code>--eval-custom-jsonl</code>) or load your own plugins (<code>--eval-plugins-dir</code>), with the same <code>/v1</code> client, the same provenance recording, and the same tool to compare runs (<code>--compare</code>).</p>
                             </div>
                         </details>
                     </div>
 
-                    <h2>Getting started with <code>gBench</code></h2>
+                    <h2>Try it yourself</h2>
 
-                    <p>If you want to try <code>gBench</code> against Ollama, vLLM, or any OpenAI-compatible <code>/v1</code> server, setup is straightforward:</p>
+                    <p>Ollama, vLLM, or any OpenAI-compatible <code>/v1</code> server will do. Getting started takes less time than choosing which model to test:</p>
 
                     <pre><code class="language-bash">pip install gbench
 
@@ -278,13 +278,15 @@
 gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
 </code></pre>
 
-                    <h2>Conclusion</h2>
+                    <h2>In short</h2>
 
-                    <p>The easiest way to make LLM evaluations more credible is to eliminate accidental differences between harnesses. Google DeepMind's <code>gBench</code> is a strong step in that direction: server-agnostic over <code>/v1</code>, honest when runs fail, and designed to cover both speed and capability together.</p>
+                    <p>The most direct way to trust LLM evaluations is to remove the accidental differences between harnesses. <code>gBench</code> is heading the right way: it does not care about the server thanks to <code>/v1</code>, it is honest when runs fail, and it measures speed and capability together.</p>
 
-                    <p>Converging on a single, extensible benchmark standard will not solve every challenge in AI evaluation—but it removes the noise so we can spend our energy on better benchmarks instead of maintaining five incompatible scripts.</p>
+                    <p>A common tool will not solve every problem in AI evaluation. But it removes noise, so we can spend our time designing better benchmarks instead of babysitting five scripts that do not talk to each other.</p>
 
-                    <h2>Sources and references</h2>
+                    <h2>Thank you</h2>
+<p>To the <code>gBench</code> team, for releasing it in the open and for preferring an "I don't know" to a fake zero. And to you, for reading this far without timing out.</p>
+<h2>Sources and references</h2>
                     <ul>
                         <li><a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">google-deepmind/gbench repository</a></li>
                         <li><a href="https://google-deepmind.github.io/gbench/" target="_blank" rel="noreferrer">Official gBench documentation</a></li>
@@ -321,24 +323,24 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                 </header>
 
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> Evaluar hoy un modelo de pesos abiertos suele obligarte a combinar varios scripts incompatibles para velocidad, benchmarks académicos, pruebas rápidas y agentes. <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a>, el proyecto open source de Google DeepMind, ataca esa fragmentación midiendo tanto el rendimiento en servicio como las capacidades del modelo a través de una única interfaz <code>/v1</code> compatible con OpenAI. Encaja de lleno con una idea en la que llevo tiempo insistiendo: necesitamos <strong>una única herramienta compartida y extensible</strong> para concentrar y estandarizar cómo lanzamos y comparamos benchmarks.</p>
+                    <p><strong>TL;DR:</strong> Evaluar hoy un modelo de pesos abiertos es como montar un mueble con piezas de cuatro tiendas distintas: un script para la velocidad, otro para los benchmarks académicos, otro para las pruebas rápidas y otro para los agentes. <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a>, el proyecto open source de Google DeepMind, mide el rendimiento en servicio y las capacidades del modelo con una única interfaz <code>/v1</code> compatible con OpenAI. Y me viene de maravilla, porque llevo tiempo dando la tabarra con lo mismo: necesitamos <strong>una única herramienta compartida y extensible</strong> para lanzar y comparar benchmarks.</p>
 
-                    <h2>El problema: por qué el benchmarking de LLM está tan fragmentado</h2>
+                    <h2>El problema: cada uno mide con su regla</h2>
 
-                    <p>Quien evalúa modelos de pesos abiertos con frecuencia conoce bien la rutina. Un script para medir tokens por segundo en vLLM, otro arnés distinto para razonamiento o código, una tercera herramienta para <em>tool calling</em> y pruebas sueltas para ver si la plantilla de chat rompe las conversaciones multiturno.</p>
+                    <p>Si evalúas modelos de pesos abiertos, ya te sabes la coreografía. Un script para medir tokens por segundo en vLLM, otro arnés para razonamiento o código, una tercera herramienta para <em>tool calling</em> y unas cuantas pruebas sueltas para ver si la plantilla de chat rompe las conversaciones multiturno. Y una carpeta llamada <em>scripts_buenos</em>, por supuesto.</p>
 
-                    <p>Lo peor es que dos personas ejecutando «el mismo benchmark» sobre exactamente el mismo modelo suelen obtener cifras muy distintas porque cada herramienta toma decisiones silenciosas por su cuenta:</p>
+                    <p>Lo mejor viene después. Dos personas lanzan «el mismo benchmark» sobre exactamente el mismo modelo y sacan cifras muy distintas, porque cada herramienta toma decisiones por su cuenta y no se lo cuenta a nadie:</p>
 
                     <ul>
-                        <li><strong>Velocidad separada de la calidad:</strong> los scripts de rendimiento miden lo rápido que responde el servidor, pero no comprueban si la cuantización o los ajustes agresivos han degradado la precisión.</li>
-                        <li><strong>Configuraciones sin fijar:</strong> pequeñas variaciones en prompts, plantillas de chat, límites de tokens de razonamiento o parseo de respuestas cambian varios puntos el resultado.</li>
-                        <li><strong>Errores disfrazados de cero:</strong> cuando un servidor da timeout o falla a mitad de una prueba, muchos scripts apuntan un <code>0</code> en silencio en lugar de avisar de que falló la ejecución.</li>
-                        <li><strong>Informes incompatibles:</strong> cada arnés guarda los datos a su manera, lo que vuelve tediosa cualquier comparación justa entre modelos o hardware.</li>
+                        <li><strong>La velocidad va por un lado y la calidad por otro:</strong> los scripts de rendimiento te dicen lo rápido que responde el servidor, pero no si la cuantización o los ajustes agresivos lo han vuelto más tonto. Equivocarse muy rápido también es una habilidad.</li>
+                        <li><strong>Nadie fija la configuración:</strong> un cambio pequeño en el prompt, la plantilla de chat, el límite de tokens de razonamiento o el parseo de respuestas mueve varios puntos el resultado.</li>
+                        <li><strong>Errores disfrazados de cero:</strong> el servidor da timeout o se cae a mitad de la prueba, y muchos scripts apuntan un <code>0</code> sin decir ni mu, en lugar de avisar de que falló la ejecución.</li>
+                        <li><strong>Informes que no se entienden entre sí:</strong> cada arnés guarda los datos a su manera, así que comparar modelos o hardware de forma justa es un trabajo de arqueología.</li>
                     </ul>
 
-                    <h2>Qué aporta <code>gBench</code> de Google DeepMind</h2>
+                    <h2>Qué trae <code>gBench</code></h2>
 
-                    <p>Cuando Google DeepMind publicó <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> bajo licencia Apache 2.0, lo que más me llamó la atención no fue solo la amplitud de sus pruebas, sino la filosofía resumida en <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. En lugar de atar los benchmarks a un único motor de inferencia, <code>gBench</code> evalúa tanto la velocidad en servicio como las capacidades del modelo sobre <strong>cualquier servidor <code>/v1</code> compatible con OpenAI</strong>, ya sea levantando vLLM en local o apuntando a un endpoint existente con <code>--remote-endpoint</code>.</p>
+                    <p>Google DeepMind publicó <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer"><code>gBench</code></a> con licencia Apache 2.0, y lo que más me llamó la atención no fue la cantidad de pruebas, sino la filosofía, resumida en <a href="https://github.com/google-deepmind/gbench/blob/main/docs/GOSPEL.md" target="_blank" rel="noreferrer"><code>docs/GOSPEL.md</code></a>. Sí, el archivo se llama «evangelio». Modestia, la justa. En lugar de atarse a un único motor de inferencia, <code>gBench</code> evalúa la velocidad en servicio y las capacidades del modelo sobre <strong>cualquier servidor <code>/v1</code> compatible con OpenAI</strong>: levanta vLLM en local o apunta a uno que ya tengas con <code>--remote-endpoint</code>.</p>
 
                     <div class="engine-strip" aria-label="Motores de inferencia y servidores compatibles con OpenAI">
                         <div class="engine-strip__head">
@@ -401,10 +403,10 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                                 </div>
                             </div>
                         </div>
-                        <p class="engine-strip__foot">Validado sobre <strong>vLLM</strong> y <strong>Ollama</strong>, y compatible con <strong>cualquier servidor <code>/v1</code> OpenAI-compatible</strong>: llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run o gateways propios.</p>
+                        <p class="engine-strip__foot">Está validado sobre <strong>vLLM</strong> y <strong>Ollama</strong>, y es compatible con <strong>cualquier servidor <code>/v1</code> OpenAI-compatible</strong>: llama.cpp, SGLang, TensorRT-LLM, LM Studio, LiteLLM, Cloud Run o el gateway que te hayas montado tú.</p>
                     </div>
 
-                    <p>Organiza la evaluación en tres niveles de capacidades más pruebas de rendimiento en servicio:</p>
+                    <p>La evaluación va en tres niveles de capacidades, más las pruebas de rendimiento en servicio:</p>
 
                     <table>
                         <thead>
@@ -433,75 +435,75 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
                         </tbody>
                     </table>
 
-                    <p>Hay dos detalles que lo hacen especialmente fiable: cada ejecución guarda el contexto necesario para saber si dos resultados son comparables de verdad, y cuando falla la infraestructura o el servidor la métrica queda marcada como <em>retenida</em> (<code>withheld</code>) en vez de inventar un <code>0</code>.</p>
+                    <p>Hay dos detalles que me ganaron. Cada ejecución guarda el contexto necesario para saber si dos resultados se pueden comparar de verdad. Y cuando falla la infraestructura o el servidor, la métrica se marca como <em>retenida</em> (<code>withheld</code>) en vez de inventarse un <code>0</code>. Decir «no lo sé» está infravalorado.</p>
 
-                    <h2>La idea de fondo: una única herramienta para concentrar y estandarizar benchmarks</h2>
+                    <h2>Mi tabarra: una sola herramienta para todos</h2>
 
-                    <p>Trabajar en <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> y colaborar alrededor de <code>gBench</code> me ha reafirmado en una idea muy clara: <strong>deberíamos dejar de crear un arnés de evaluación distinto para cada familia de modelos, laboratorio o artículo, y converger hacia un único estándar compartido y modular.</strong></p>
+                    <p>Trabajar en <a href="https://github.com/emi-dm/slm-bench" target="_blank" rel="noreferrer"><code>slm-bench</code></a> y colaborar alrededor de <code>gBench</code> me ha dejado una idea muy clara: <strong>deberíamos dejar de crear un arnés de evaluación distinto para cada familia de modelos, laboratorio o artículo, y converger hacia un único estándar compartido y modular.</strong> Lo digo yo, que tengo un arnés propio. Ya sé cómo suena.</p>
 
-                    <p>Eso <em>no</em> significa que todo el mundo deba evaluar solo una lista cerrada de benchmarks públicos. Los conjuntos privados y específicos de dominio siguen siendo clave para detectar sobreajuste y <em>benchmaxxing</em>. Lo que conviene estandarizar es la <strong>base común de evaluación</strong>: cómo hablamos con el modelo, cómo aislamos código generado, cómo registramos las condiciones y cómo comparamos resultados.</p>
+                    <p>Eso <em>no</em> significa que todo el mundo tenga que pasar la misma lista cerrada de benchmarks públicos. Los conjuntos privados y de cada dominio siguen haciendo falta para pillar el sobreajuste y el <em>benchmaxxing</em>, que es estudiarse el examen en vez del temario. Lo que conviene estandarizar es la <strong>base común de evaluación</strong>: cómo hablamos con el modelo, cómo aislamos el código generado, cómo registramos las condiciones y cómo comparamos resultados.</p>
 
-                    <p>En la práctica, una herramienta unificada de benchmarking funciona cuando se apoya en cuatro principios sencillos:</p>
+                    <p>En la práctica, una herramienta así funciona si cumple cuatro cosas sencillas:</p>
 
                     <ul>
-                        <li><strong>Una sola interfaz para velocidad y calidad:</strong> medir latencia bajo carga real y precisión del modelo contra exactamente el mismo servidor <code>/v1</code> y la misma configuración.</li>
-                        <li><strong>Resultados honestos y comparables:</strong> registrar siempre bajo qué condiciones se obtuvo cada cifra y no convertir nunca un timeout o fallo de red en un falso <code>0 %</code>.</li>
-                        <li><strong>Abierta a suites privadas y de dominio:</strong> permitir enchufar evaluaciones especializadas —como benchmarks de seguridad y CWE, modelos pequeños en local o tareas internas— sin programar otro runner desde cero.</li>
-                        <li><strong>Una única fuente de verdad para cualquier flujo:</strong> da igual si lanzas evaluaciones desde CI/CD, un panel web, la terminal o las consultas con un asistente IA por MCP; todos deberían leer exactamente los mismos resultados.</li>
+                        <li><strong>Una sola interfaz para velocidad y calidad:</strong> medir la latencia bajo carga real y la precisión del modelo contra exactamente el mismo servidor <code>/v1</code> y la misma configuración.</li>
+                        <li><strong>Resultados honestos:</strong> apuntar siempre en qué condiciones salió cada cifra y no convertir nunca un timeout o un fallo de red en un falso <code>0 %</code>.</li>
+                        <li><strong>Abierta a lo tuyo:</strong> poder enchufar evaluaciones especializadas, como benchmarks de seguridad y CWE, modelos pequeños en local o tareas internas, sin programar otro runner desde cero. Otro más, digo.</li>
+                        <li><strong>Una única fuente de verdad:</strong> da igual si lanzas las evaluaciones desde CI/CD, un panel web o la terminal, o si las consultas con un asistente de IA por MCP. Todos deberían leer exactamente los mismos resultados.</li>
                     </ul>
 
-                    <h2>Preguntas técnicas frecuentes y cómo <code>gBench</code> lo soluciona</h2>
+                    <h2>Las preguntas de siempre, y qué responde <code>gBench</code></h2>
 
-                    <p>Cuando un equipo de ingeniería evalúa adoptar un arnés de benchmarking, casi siempre surgen las mismas dudas prácticas. Así es como <code>gBench</code> resuelve las principales:</p>
+                    <p>Cuando un equipo se plantea adoptar un arnés nuevo, siempre salen las mismas dudas. Estas son, con sus respuestas:</p>
 
                     <div class="gb-faq">
                         <details class="gb-faq__item" open>
                             <summary><span>¿<code>gBench</code> solo sirve para modelos Gemma o para vLLM?</span></summary>
                             <div class="gb-faq__body">
-                                <p>No. Aunque lo mantiene Google DeepMind, <code>gBench</code> está desacoplado del motor de inferencia y habla con APIs HTTP <code>/v1</code> compatibles con OpenAI. Puede arrancar vLLM en local de forma automática o apuntar con <code>--remote-endpoint &lt;URL&gt;/v1</code> a <strong>cualquier servidor OpenAI-compatible</strong> —Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio o endpoints en la nube— evaluando cualquier modelo que sirvan.</p>
+                                <p>No. Lo mantiene Google DeepMind, pero <code>gBench</code> no está casado con ningún motor de inferencia: habla con APIs HTTP <code>/v1</code> compatibles con OpenAI. Puede arrancar vLLM en local él solo o apuntar con <code>--remote-endpoint &lt;URL&gt;/v1</code> a <strong>cualquier servidor OpenAI-compatible</strong>, como Ollama, llama.cpp, SGLang, TensorRT-LLM, LM Studio o endpoints en la nube, y evaluar el modelo que sirvan.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Cómo distingo un modelo flojo de una plantilla de chat o un parser roto?</span></summary>
                             <div class="gb-faq__body">
-                                <p>El Golden Set incluye pares de sensibilidad de plantilla de chat y pruebas de contrato de API (formato de <em>tool calling</em>, paridad en streaming e invariantes Jinja) diseñadas justo para aislar fallos de servicio. Además, el cliente de evaluación puede recuperar los IDs de tokens generados cuando un parser del servidor recorta por error parte de la respuesta, en lugar de culpar en silencio al modelo.</p>
+                                <p>El Golden Set lleva pares de sensibilidad de plantilla de chat y pruebas de contrato de API (formato de <em>tool calling</em>, paridad en streaming e invariantes Jinja) pensadas justo para aislar fallos de servicio. Además, si un parser del servidor se come por error parte de la respuesta, el cliente puede recuperar los IDs de los tokens generados, en lugar de echarle la culpa al modelo por la espalda.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Qué pasa si el servidor se cae, se queda sin VRAM o da timeout a mitad de una prueba?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Los fallos de infraestructura nunca se convierten en un falso <code>0 %</code>. Las ejecuciones rotas fallan explícitamente o se marcan como <code>withheld</code> (retenidas) para no contaminar comparativas. También ofrece comprobaciones rápidas antes de lanzar barridos largos (<code>--preflight</code> y <code>--smoke</code>) y reanudación muestra a muestra (<code>--resume-samples</code>).</p>
+                                <p>Que te enteras. Los fallos de infraestructura nunca se convierten en un falso <code>0 %</code>: las ejecuciones rotas fallan a la vista de todos o se marcan como <code>withheld</code> (retenidas) para no ensuciar las comparativas. También hay comprobaciones rápidas antes de lanzar barridos largos (<code>--preflight</code> y <code>--smoke</code>) y puedes reanudar muestra a muestra (<code>--resume-samples</code>), para no empezar de cero a las tres de la mañana.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Cómo se comparan velocidad y latencia de forma justa entre distintas GPUs o motores?</span></summary>
                             <div class="gb-faq__body">
-                                <p><code>gBench</code> usa campañas de carga fijas, verifica la repetibilidad entre iteraciones mediante el coeficiente de variación y comprueba el número de GPUs frente a los niveles recomendados para el tamaño del modelo. Su barrido de estrés en lazo abierto dobla la tasa de peticiones hasta que la latencia P99 (TTFT o ITL) rompe el SLO y certifica estadísticamente el límite sostenible.</p>
+                                <p><code>gBench</code> usa campañas de carga fijas, comprueba que los resultados se repiten entre iteraciones con el coeficiente de variación y revisa que el número de GPUs sea el recomendado para el tamaño del modelo. Su barrido de estrés en lazo abierto dobla la tasa de peticiones hasta que la latencia P99 (TTFT o ITL) rompe el SLO, y entonces certifica estadísticamente el límite sostenible. Vamos, que aprieta hasta que cruje y apunta dónde.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Es seguro ejecutar código generado por el modelo y agentes multiturno en local?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Las suites de ejecución de código aíslan el código generado en sandboxes del sistema operativo (<em>bubblewrap</em> en Linux y <em>Seatbelt</em> en macOS), y la suite agéntica del Nivel 3 corre dentro de un contenedor Docker sin acceso a internet y con código en solo lectura. Las claves de API nunca entran al contenedor: pasan únicamente por un relay local controlado.</p>
+                                <p>El código generado se ejecuta aislado en sandboxes del sistema operativo (<em>bubblewrap</em> en Linux y <em>Seatbelt</em> en macOS), y la suite agéntica del Nivel 3 corre en un contenedor Docker sin acceso a internet y con el código en solo lectura. Las claves de API nunca entran al contenedor: pasan únicamente por un relay local controlado.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Cómo mantiene comparables los modelos con modo razonamiento («thinking»)?</span></summary>
                             <div class="gb-faq__body">
-                                <p>El modo de razonamiento es explícito (<code>--thinking</code> / <code>--no-thinking</code>) con presupuestos de tokens de salida fijados por defecto (<code>32k</code> para razonamiento, <code>16k</code> sin él), y <code>gBench</code> registra cuándo una respuesta agota el presupuesto dentro del canal de pensamiento. Cualquier ejecución que se aparte del protocolo canónico se marca como no comparable junto con el motivo.</p>
+                                <p>El modo de razonamiento se elige de forma explícita (<code>--thinking</code> / <code>--no-thinking</code>), con presupuestos de tokens de salida fijados por defecto (<code>32k</code> para razonamiento, <code>16k</code> sin él). <code>gBench</code> también apunta cuándo una respuesta se gasta todo el presupuesto pensando, que nos pasa a los mejores. Si una ejecución se aparta del protocolo canónico, se marca como no comparable y se dice por qué.</p>
                             </div>
                         </details>
                         <details class="gb-faq__item">
                             <summary><span>¿Puedo enchufar benchmarks privados o de mi dominio sin programar otro arnés?</span></summary>
                             <div class="gb-faq__body">
-                                <p>Sí. Puedes evaluar datasets propios en JSONL directamente (<code>--eval-custom-jsonl</code>) o cargar plugins externos de evaluación (<code>--eval-plugins-dir</code>), reutilizando exactamente el mismo cliente <code>/v1</code>, registro de procedencia y herramienta de comparación entre ejecuciones (<code>--compare</code>).</p>
+                                <p>Sí. Puedes evaluar tus datasets en JSONL directamente (<code>--eval-custom-jsonl</code>) o cargar plugins externos (<code>--eval-plugins-dir</code>), con el mismo cliente <code>/v1</code>, el mismo registro de procedencia y la misma herramienta para comparar ejecuciones (<code>--compare</code>).</p>
                             </div>
                         </details>
                     </div>
 
-                    <h2>Primeros pasos con <code>gBench</code></h2>
+                    <h2>Pruébalo tú</h2>
 
-                    <p>Si quieres probar <code>gBench</code> contra Ollama, vLLM o cualquier servidor <code>/v1</code> compatible con OpenAI, empezar lleva un momento:</p>
+                    <p>Te vale Ollama, vLLM o cualquier servidor <code>/v1</code> compatible con OpenAI. Empezar lleva menos que elegir qué modelo probar:</p>
 
                     <pre><code class="language-bash">pip install gbench
 
@@ -509,13 +511,15 @@ gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
 gbench --golden-only --remote-endpoint http://127.0.0.1:8000/v1 --models MODEL
 </code></pre>
 
-                    <h2>Conclusión</h2>
+                    <h2>En resumen</h2>
 
-                    <p>La forma más directa de ganar confianza en las evaluaciones de LLM es eliminar las diferencias accidentales entre arneses. <code>gBench</code> de Google DeepMind es un paso muy sólido en esa dirección: independiente del servidor gracias a <code>/v1</code>, honesto cuando algo falla y pensado para medir velocidad y capacidad de forma conjunta.</p>
+                    <p>La forma más directa de fiarnos de las evaluaciones de LLM es quitar las diferencias accidentales entre arneses. <code>gBench</code> va muy bien encaminado: le da igual el servidor gracias a <code>/v1</code>, es honesto cuando algo falla y mide la velocidad y la capacidad juntas.</p>
 
-                    <p>Converger en una única herramienta extensible no resolverá todos los retos de evaluar IA, pero limpia el ruido suficiente para dedicar el tiempo a diseñar mejores benchmarks en lugar de mantener cinco scripts incompatibles.</p>
+                    <p>Una herramienta común no va a resolver todos los problemas de evaluar IA. Pero quita ruido, y así podemos dedicar el tiempo a diseñar mejores benchmarks en lugar de cuidar cinco scripts que no se hablan.</p>
 
-                    <h2>Fuentes y referencias</h2>
+                    <h2>Gracias</h2>
+<p>Al equipo de <code>gBench</code>, por publicarlo en abierto y por preferir un «no lo sé» a un cero falso. Y a ti, por leer hasta aquí sin dar timeout.</p>
+<h2>Fuentes y referencias</h2>
                     <ul>
                         <li><a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noreferrer">Repositorio oficial google-deepmind/gbench</a></li>
                         <li><a href="https://google-deepmind.github.io/gbench/" target="_blank" rel="noreferrer">Documentación oficial de gBench</a></li>

@@ -8,59 +8,61 @@ tags: [skills, find-skills, vscode]
 description: "How to use the 'npx skills' CLI and discover/install skills from VS Code"
 ---
 
-# Skills and using `find-skills` in VS Code
+**TL;DR:** `npx skills` is like an app store, but for your agent. You find a skill, you install it, and your agent learns a new trick. All from the VS Code terminal, without leaving your chair.
 
-This post explains how to use the `npx skills` command (the skills manager) and how to integrate it into your workflow in Visual Studio Code.
+## Why would I want this?
+
+Because explaining the same thing to your agent every Monday gets old. Here is how to use `npx skills`, the skills manager, and how to make it part of your day in Visual Studio Code.
 
 ## What is `npx skills`?
 
-`npx skills` is the CLI for the skills ecosystem: it helps you search, install, and update packages called *skills* that extend the agent's capabilities.
+`npx skills` is the CLI for the skills ecosystem. It helps you find, install, and update packages called _skills_ that extend what the agent can do. Think of Neo learning kung fu, but with a Markdown file.
 
-Key commands:
+Three commands will take you far:
 
 - Search: `npx skills find [query]`
 - Install: `npx skills add <owner/repo@skill>`
 - Update: `npx skills update`
 
-## Quick usage from VS Code
+## Let's go, from VS Code
 
-1. Open the integrated terminal (View → Terminal or `Ctrl+\``).
-2. Search for relevant skills:
+1. Open the integrated terminal (View → Terminal or `` Ctrl+` ``). Yes, the black screen that impresses your family.
+2. Look for something useful:
 
-```bash
+```
 # search for skills by keywords
 npx skills find react performance
 ```
 
-3. Review the output and, if interested, install one:
+3. Have a look at the results and, if one makes you smile, install it:
 
-```bash
+```
 # install a skill (global installation is optional, you can use npx directly)
 npx skills add vercel-labs/agent-skills@vercel-react-best-practices
 ```
 
-4. Optional: install globally and avoid typing `npx`:
+4. Optional: install it globally and never type `npx` again:
 
-```bash
+```
 npm i -g @skills/cli
 skills find "react testing"
 ```
 
-### Practical tip
-If you want to work with skills frequently from VS Code, keep the terminal pinned and use searches with specific words (e.g., `react testing`, `docs`, `deploy`).
+### A small trick
 
-## Example flow
+If you are going to use skills a lot, keep the terminal pinned and search with specific words, such as `react testing`, `docs`, or `deploy`. Searching for "something that fixes my project" does not work yet.
+
+## An example from start to finish
 
 - Search: `npx skills find changelog`
 - Install: `npx skills add composio/changelog-skill`
-- Execute the task the skill provides: depends on the installed skill (check the documentation at skills.sh).
+- Use it: what it does depends on the skill you installed, so check its documentation at skills.sh. Reading before installing is still fashionable, especially when you are handing it to your agent.
 
-## Resources
+## Keep playing
 
-- Website: https://skills.sh/ 🔗
-- Documentation and examples (use `npx skills find` to discover specific skills)
+- Website: [skills.sh](https://skills.sh/)
+- Documentation and examples: `npx skills find` is the best way to discover specific skills.
 
 ---
 
-If you want, I can install a sample skill here and show step-by-step how to use it. Which category interests you (tests, docs, deploy, productivity)?
-
+**Thank you** to everybody who writes skills and shares them, because they save us from explaining the same thing a hundred times. And thank you for reading this far. If you find a skill that does the dishes, let me know.

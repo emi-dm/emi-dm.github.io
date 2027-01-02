@@ -103,15 +103,15 @@
                 </header>
 
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> In Docker Sandboxes v3, <strong>kits</strong> let you stop reconfiguring your coding agent on every fresh sandbox. Package your <em>skills</em> once as a lightweight <code>mixin</code>, test it live against Pi with <code>--kit</code>, and compile a digest-pinned <code>set</code> when you want a reproducible one-command environment with controlled <code>--kit-arg</code> inputs.</p>
+                    <p><strong>TL;DR:</strong> With the <strong>kits</strong> in Docker Sandboxes v3, you stop setting up your coding agent from zero on every fresh sandbox. Put your <em>skills</em> once in a lightweight <code>mixin</code>, test it live against Pi with <code>--kit</code>, and when you like it, compile a digest-pinned <code>set</code>: a reproducible environment, a single command, and only the <code>--kit-arg</code> inputs you choose.</p>
 
-                    <p>If you work with coding agents inside isolated environments, you eventually hit the same snag: every time you spin up a new sandbox, you have to set up your <em>skills</em>, instructions, and tooling all over again. In <strong>Docker Sandboxes v3</strong>, the answer is <strong>kits</strong>: <code>workload</code>, <code>mixin</code>, and <code>set</code>.</p>
+                    <p>Sandboxes are great until you open the fifth one of the week and have to explain to your agent, again, who you are, which <em>skills</em> you use, and where the tools live. It is like having a colleague with amnesia, a very nice one. In <strong>Docker Sandboxes v3</strong>, the cure is called <strong>kits</strong>, and it comes in three flavors: <code>workload</code>, <code>mixin</code>, and <code>set</code>.</p>
 
-                    <p>In this post we break down what each piece does with concrete use cases, compare composing kits on the fly against publishing a pinned set, walk step by step through packaging a <em>code review</em> skill for <strong>Pi</strong>, and show how to expose configurable arguments with <code>--kit-arg</code>.</p>
+                    <p>Here I go through what each one is for, when to mix them on the fly and when to publish a pinned set, how to package a <em>code review</em> skill for <strong>Pi</strong> step by step, and how to let other people touch only the right buttons with <code>--kit-arg</code>.</p>
 
-                    <h2>1. Comparison: <code>workload</code>, <code>mixin</code>, and <code>set</code></h2>
+                    <h2>1. The three flavors: <code>workload</code>, <code>mixin</code>, and <code>set</code></h2>
 
-                    <p>In Docker Sandboxes v3, a kit is a packaged image that describes one part of the execution environment through a YAML descriptor (<code>schemaVersion: "3"</code>). There are three types based on their <code>kind</code>:</p>
+                    <p>A kit is a packaged image that describes one part of the environment through a YAML descriptor (<code>schemaVersion: "3"</code>). Yes, more YAML, I am sorry. There are three types, based on their <code>kind</code>:</p>
 
                     <table>
                         <thead>
@@ -150,36 +150,36 @@
                         </tbody>
                     </table>
 
-                    <p>Switch between the kit types below to see how each one assembles inside the sandbox and what artifact it publishes:</p>
+                    <p>Switch between them to see how the layers come together inside the sandbox and what gets published in each case:</p>
 
                     <figure class="fig" data-figure="kit-anatomy">
                         <figcaption>Interactive anatomy of <code>workload</code>, <code>mixin</code>, and both kinds of <code>set</code> in Docker Sandboxes v3.</figcaption>
                     </figure>
 
-                    <h3>Detailed use cases and examples</h3>
+                    <h3>And when do I use each one?</h3>
 
                     <h4>When to create a <code>workload</code></h4>
                     <ul>
-                        <li><strong>Use case:</strong> You are packaging your own coding agent, shipping a specific version of an existing agent on a hardened base image, or controlling the exact launch command (<code>entrypoint</code>) when the sandbox boots.</li>
-                        <li><strong>Example:</strong> A platform team publishing <code>docker.io/my-org/pi-workload:1.2.0</code> with a standard Node.js/Python base and a preconfigured Pi binary so every developer starts from the same baseline.</li>
+                        <li><strong>When:</strong> you are packaging your own agent, you need a specific version of an existing one on a hardened base image, or you want to control the exact launch command (<code>entrypoint</code>) when the sandbox boots.</li>
+                        <li><strong>Example:</strong> a platform team publishes <code>docker.io/my-org/pi-workload:1.2.0</code> with a Node.js/Python base and Pi already configured. Everybody starts from the same square, and "it works on my machine" can finally retire.</li>
                     </ul>
 
                     <h4>When to create a <code>mixin</code></h4>
                     <ul>
-                        <li><strong>Use case:</strong> You want portable, cross-cutting capabilities that work across different agents (Pi, Codex, etc.) without maintaining a separate <em>workload</em> for every combination.</li>
-                        <li><strong>Example:</strong> A mixin <code>docker.io/my-org/pi-skills:1.0.0</code> containing only your <code>SKILL.md</code> files and agent instructions (<code>agent-context</code>), or <code>docker.io/my-org/bandit-linter:1.0.0</code> adding a static analyzer and its ruleset.</li>
+                        <li><strong>When:</strong> you want capabilities that work with several agents (Pi, Codex, etc.) without maintaining a <em>workload</em> for every combination, because those multiply like odd socks.</li>
+                        <li><strong>Example:</strong> a mixin <code>docker.io/my-org/pi-skills:1.0.0</code> with only your <code>SKILL.md</code> files and the agent instructions (<code>agent-context</code>), or a <code>docker.io/my-org/bandit-linter:1.0.0</code> that adds a static analyzer and its rules.</li>
                     </ul>
 
                     <h4>When to create a <code>set</code></h4>
                     <ul>
-                        <li><strong>Use case:</strong> You need to distribute a turnkey environment runnable with a single command and pinned by <em>digest</em> (ideal for teams, workshops, or CI/CD pipelines), while optionally adding shared network rules or instructions.</li>
-                        <li><strong>Example A (set with a workload):</strong> <code>pi-with-skills.yaml</code> combines <code>pi-workload:1.2.0</code> + <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>. When built, it publishes as a single <code>workload</code> ready to launch with <code>sbx run</code>.</li>
-                        <li><strong>Example B (mixins-only set):</strong> <code>team-tools-set.yaml</code> bundles <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code> without a workload. When built, it publishes as a single <code>mixin</code> that anyone can attach to their favorite agent using <code>--kit</code>.</li>
+                        <li><strong>When:</strong> you want to hand out a closed environment that starts with a single command and has its versions frozen by <em>digest</em>. It is perfect for teams, workshops, and CI/CD pipelines, and you can also add shared network rules or instructions.</li>
+                        <li><strong>Example A (set with a workload):</strong> <code>pi-with-skills.yaml</code> combines <code>pi-workload:1.2.0</code> + <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>. Build it and out comes a single <code>workload</code>, ready to launch with <code>sbx run</code>.</li>
+                        <li><strong>Example B (mixins-only set):</strong> <code>team-tools-set.yaml</code> combines <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>, without a workload. Build it and out comes a single <code>mixin</code> that people can add to their favorite agent with <code>--kit</code>. No holy wars.</li>
                     </ul>
 
-                    <h2>2. Compose with <code>--kit</code> in <code>sbx run</code> or publish a <code>kit set</code>?</h2>
+                    <h2>2. Improvise with <code>--kit</code> in <code>sbx run</code> or publish a <code>kit set</code>?</h2>
 
-                    <p>Even though the runtime outcome looks similar, each approach fits a different stage of the workflow:</p>
+                    <p>What ends up running is very similar, but each option has its moment:</p>
 
                     <table>
                         <thead>
@@ -223,19 +223,19 @@
                         </tbody>
                     </table>
 
-                    <p><strong>A practical workflow:</strong> start by combining kits on the fly with <code>--kit</code> in <code>sbx run</code> while iterating and debugging; once the setup is stable and free of collisions, compile it as a <code>set</code> and publish it.</p>
+                    <p><strong>What usually works:</strong> start improvising with <code>--kit</code> in <code>sbx run</code> while you test and debug. When the mix is stable and nobody steps on anybody, compile it as a <code>set</code> and publish it. First you cook, then you write the recipe.</p>
 
-                    <p>Test how both modes react to clean paths, file collisions, and mutable <code>:latest</code> tags:</p>
+                    <p>See how each option reacts to separate paths, files that collide, and <code>:latest</code> tags that change when you least expect it:</p>
 
                     <figure class="fig" data-figure="kit-collision">
                         <figcaption>Compare strict conflict checks and tag drift in <code>sbx run --kit</code> against layered builds and pinned digests in <code>kind: set</code>.</figcaption>
                     </figure>
 
-                    <h2>3. Hands-on example: a <code>mixin</code> with a skill for Pi</h2>
+                    <h2>3. Getting our hands dirty: a <code>mixin</code> with a skill for Pi</h2>
 
-                    <p>Because <code>kind: set</code> does not allow local files or a <code>Dockerfile</code>, the first step is always packaging your <em>skills</em> as a <strong>mixin</strong>.</p>
+                    <p>A <code>kind: set</code> does not accept local files or a <code>Dockerfile</code>, so the first step is always putting your <em>skills</em> in a <strong>mixin</strong>.</p>
 
-                    <h3>Project structure</h3>
+                    <h3>The files you need</h3>
 
                     <pre><code class="language-text">pi-skills-mixin/
 ├── pi-skills.yaml
@@ -245,7 +245,7 @@
         └── SKILL.md
 </code></pre>
 
-                    <h3>Step 1: Define the skill (<code>skills/code-review/SKILL.md</code>)</h3>
+                    <h3>Step 1: Write the skill (<code>skills/code-review/SKILL.md</code>)</h3>
 
                     <pre><code class="language-markdown">---
 name: code-review
@@ -262,7 +262,7 @@ When the user asks to review code:
 
                     <h3>Step 2: Create the <code>Dockerfile</code></h3>
 
-                    <p>If your skill consists solely of static files (Markdown, YAML, templates), starting from <code>scratch</code> keeps the image tiny and fast to apply. If you also need a CLI (such as <code>jq</code> or a Python linter), swap <code>FROM scratch</code> for <code>FROM alpine:3.21</code>.</p>
+                    <p>If your skill is only static files (Markdown, YAML, templates), starting from <code>scratch</code> gives you a tiny image that applies in no time. If you also need a CLI (such as <code>jq</code> or a Python linter), swap <code>FROM scratch</code> for <code>FROM alpine:3.21</code>.</p>
 
                     <pre><code class="language-dockerfile">FROM scratch
 
@@ -293,14 +293,14 @@ capabilities:
         Read it and follow its instructions whenever you are asked to review code.
 </code></pre>
 
-                    <p>Three details stand out here:</p>
+                    <p>Three lines deserve a moment:</p>
                     <ul>
-                        <li><code># syntax=docker/sandbox-kit:3</code> is required so Docker Buildx uses the Sandboxes v3 frontend.</li>
-                        <li><code>provides</code> declares what the mixin supplies and detects collisions if another kit claims the same capability.</li>
-                        <li><code>com.docker.sandbox/agent-context@1</code> injects instructions into the agent without hardcoding an instruction filename (since the workload decides what filename it reads).</li>
+                        <li><code># syntax=docker/sandbox-kit:3</code> looks like a comment, but it is required: it tells Docker Buildx to use the Sandboxes v3 frontend. Do not delete it in a cleaning frenzy.</li>
+                        <li><code>provides</code> says what the mixin brings, and it detects the collision if another kit claims the same thing.</li>
+                        <li><code>com.docker.sandbox/agent-context@1</code> passes the instructions to the agent without choosing the filename, because that is the workload's business.</li>
                     </ul>
 
-                    <h3>Step 4: Build, test, and publish</h3>
+                    <h3>Step 4: Build, test, and show off</h3>
 
                     <pre><code class="language-bash"># 1. Build locally
 docker buildx build ./pi-skills-mixin -f ./pi-skills-mixin/pi-skills.yaml \
@@ -316,15 +316,15 @@ docker login
 docker push docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
-                    <p>Replace <code>NAMESPACE</code> with your Docker Hub username or organization and <code>WORKLOAD_REFERENCE_FOR_PI</code> with the Pi workload image reference (for example, <code>sbx/pi:latest</code>).</p>
+                    <p>Replace <code>NAMESPACE</code> with your Docker Hub username or organization and <code>WORKLOAD_REFERENCE_FOR_PI</code> with the Pi workload image (for example, <code>sbx/pi:latest</code>).</p>
 
                     <figure class="fig" data-figure="skill-pipeline">
-                        <figcaption>Step through or animate the complete packaging pipeline, from <code>SKILL.md</code> to a digest-pinned kit set.</figcaption>
+                        <figcaption>The whole process, step by step or in one go, from <code>SKILL.md</code> to a digest-pinned kit set.</figcaption>
                     </figure>
 
-                    <h2>4. The final step: compose the <code>kit set</code></h2>
+                    <h2>4. The finishing touch: the <code>kit set</code></h2>
 
-                    <p>Once both the Pi workload and your mixin live in a registry, you can combine them into a single descriptor (<code>pi-with-skills.yaml</code>):</p>
+                    <p>Once the Pi workload and your mixin are both in a registry, put them together in a single descriptor (<code>pi-with-skills.yaml</code>):</p>
 
                     <pre><code class="language-yaml"># syntax=docker/sandbox-kit:3
 schemaVersion: "3"
@@ -337,7 +337,7 @@ kits:
   - ref: docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
-                    <p>Build and push the set:</p>
+                    <p>Build it and push it:</p>
 
                     <pre><code class="language-bash">docker buildx build ./pi-with-skills -f ./pi-with-skills/pi-with-skills.yaml \
   -t docker.io/NAMESPACE/pi-with-skills:1.0.0 --load
@@ -345,20 +345,20 @@ kits:
 docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
 </code></pre>
 
-                    <p>Because the set includes a workload, it is automatically published as <code>kind: workload</code> with every component's digest pinned. From then on, anyone can boot the complete environment with a single command:</p>
+                    <p>Because the set has a workload inside, it is automatically published as <code>kind: workload</code>, with the digest of every component pinned. From then on, anybody can start the complete environment with one command:</p>
 
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 --name my-project
 </code></pre>
 
-                    <p>And if you prefer keeping your skills portable rather than tied to a specific Pi version, simply omit the workload from <code>kits:</code>. The set will publish as <code>kind: mixin</code> so you can attach it to any agent with <code>--kit</code>.</p>
+                    <p>Not ready to marry a specific version of Pi? Remove the workload from <code>kits:</code> and that is it. The set will publish as <code>kind: mixin</code>, and you can add it to any agent with <code>--kit</code>.</p>
 
-                    <h2>5. Controlling and exposing arguments with <code>--kit-arg</code></h2>
+                    <h2>5. Which buttons people can touch: <code>--kit-arg</code></h2>
 
-                    <p>Inside a <code>kit set</code>, you decide which component options stay locked and which ones sandbox users are allowed to customize.</p>
+                    <p>Inside a <code>kit set</code>, you decide which options stay under lock and key and which ones can be changed by whoever creates the sandbox. A bit like the office thermostat.</p>
 
-                    <h3>Option A: Lock a value when publishing the set</h3>
+                    <h3>Option A: under lock and key</h3>
 
-                    <p>If you want a mixin (such as a linter) to always run in <code>check</code> mode with no overrides allowed:</p>
+                    <p>If you want a mixin (such as a linter) to run always in <code>check</code> mode, whatever its users say:</p>
 
                     <pre><code class="language-yaml">kits:
   - ref: docker.io/my-org/linter-kit:1.0.0
@@ -366,9 +366,9 @@ docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
       mode: check
 </code></pre>
 
-                    <h3>Option B: Expose the argument to users with <code>--kit-arg</code></h3>
+                    <h3>Option B: let people choose with <code>--kit-arg</code></h3>
 
-                    <p>To let your team choose the mode when starting the sandbox, declare the argument at the root of the set (matching the component's <code>default</code> and <code>enum</code>) and forward it with <code>${{ kit.args.name }}</code>:</p>
+                    <p>To let your team choose the mode at startup, declare the argument at the root of the set (matching the component's <code>default</code> and <code>enum</code>) and pass it on with <code>${{ kit.args.name }}</code>:</p>
 
                     <pre><code class="language-yaml"># syntax=docker/sandbox-kit:3
 schemaVersion: "3"
@@ -389,24 +389,26 @@ kits:
       mode: ${{ kit.args.lint_mode }}
 </code></pre>
 
-                    <p>Once rebuilt and pushed, users can override that argument when creating the sandbox:</p>
+                    <p>Rebuild the set, publish it, and that argument can be changed when creating the sandbox:</p>
 
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 \
   --kit-arg lint_mode=fix \
   --name my-project
 </code></pre>
 
-                    <p>Any other component argument that you do not explicitly expose under the set's root <code>args:</code> section remains hidden and cannot be modified via <code>--kit-arg</code>. Try both policies below:</p>
+                    <p>Whatever you do not expose in the <code>args:</code> section of the set stays hidden, and <code>--kit-arg</code> cannot touch it, not even if you say please. Try both options:</p>
 
                     <figure class="fig" data-figure="kit-args">
                         <figcaption>See how the set's root <code>args:</code> section acts as a gate between user <code>--kit-arg</code> flags and underlying component kits.</figcaption>
                     </figure>
 
-                    <h2>Conclusion</h2>
+                    <h2>To take away</h2>
 
-                    <p>Docker Sandboxes Kits (v3) turn agent customization into versioned, composable artifacts. Start small by shipping your <em>skills</em> as a <code>FROM scratch</code> mixin, validate it interactively with <code>sbx run --kit</code>, and promote the combination to a digest-pinned <code>kit set</code>—exposing only the <code>--kit-arg</code> knobs your team genuinely needs.</p>
+                    <p>Docker Sandboxes Kits (v3) turn your habits with agents into versioned artifacts that you can combine. Start by putting your <em>skills</em> in a <code>FROM scratch</code> mixin, test it live with <code>sbx run --kit</code>, and promote it to a digest-pinned <code>kit set</code> when it is time to share. With <code>--kit-arg</code>, expose only what your team really needs to change.</p>
 
-                    <p>If you are new to Docker Sandboxes and want to see how the underlying microVM, network proxy, and secret decoys behave in practice, read the previous post: <a href="/blog/2026-12-22-docker-sandboxes-local-development/">Docker Sandboxes: let the agent loose without handing over your laptop</a>.</p>
+                    <p>Lost with the microVM, the network proxy, or the secret decoys? It is all in the previous post, escape attempts included: <a href="/blog/2026-12-22-docker-sandboxes-local-development/">Docker Sandboxes: let the agent loose without handing over your laptop</a>.</p>
+<h2>Thank you</h2>
+<p>To the people at Docker and Pi, for the pieces. And to you, for surviving an article with this much YAML. You have earned a break, and a next sandbox that already knows who you are.</p>
 
                     <h2>Sources and references</h2>
                     <ul>
@@ -458,15 +460,15 @@ kits:
                 </header>
 
                 <div class="post-prose">
-                    <p><strong>TL;DR:</strong> En Docker Sandboxes v3, los <strong>kits</strong> evitan tener que reconfigurar tu agente de código en cada sandbox nuevo. Empaqueta tus <em>skills</em> una sola vez en un <code>mixin</code> ligero, pruébalo al vuelo con Pi usando <code>--kit</code> y compila un <code>set</code> con <em>digests</em> fijados cuando necesites un entorno reproducible de un solo comando y argumentos controlados con <code>--kit-arg</code>.</p>
+                    <p><strong>TL;DR:</strong> Con los <strong>kits</strong> de Docker Sandboxes v3 dejas de configurar tu agente desde cero cada vez que estrenas sandbox. Metes tus <em>skills</em> una sola vez en un <code>mixin</code> ligero, lo pruebas al vuelo con Pi usando <code>--kit</code> y, cuando te guste, compilas un <code>set</code> con los <em>digests</em> fijados: un entorno reproducible, un solo comando y los argumentos justos con <code>--kit-arg</code>.</p>
 
-                    <p>Si trabajas con agentes de código en entornos aislados, tarde o temprano te encuentras con el mismo problema: cada vez que levantas un sandbox nuevo, tienes que volver a configurar tus <em>skills</em>, instrucciones y herramientas. En <strong>Docker Sandboxes v3</strong>, la solución a esto son los <strong>kits</strong>: <code>workload</code>, <code>mixin</code> y <code>set</code>.</p>
+                    <p>Los sandboxes son estupendos hasta que estrenas el quinto de la semana y te toca explicarle otra vez a tu agente quién eres, qué <em>skills</em> usas y dónde están las herramientas. Es como tener un compañero con amnesia, muy majo. En <strong>Docker Sandboxes v3</strong>, el remedio son los <strong>kits</strong>, y vienen en tres sabores: <code>workload</code>, <code>mixin</code> y <code>set</code>.</p>
 
-                    <p>En este post vamos a ver qué es exactamente cada pieza con casos de uso detallados, cuándo conviene combinarlas al vuelo frente a publicar un conjunto cerrado, un ejemplo práctico paso a paso para empaquetar una <em>skill</em> de <em>code review</em> y usarla con <strong>Pi</strong>, y cómo exponer argumentos configurables con <code>--kit-arg</code>.</p>
+                    <p>Aquí te cuento qué es cada uno y para qué sirve, cuándo conviene combinarlos al vuelo y cuándo publicar un conjunto cerrado, cómo empaquetar paso a paso una <em>skill</em> de <em>code review</em> para <strong>Pi</strong> y cómo dejar que otros toquen los botones justos con <code>--kit-arg</code>.</p>
 
-                    <h2>1. Comparativa: <code>workload</code>, <code>mixin</code> y <code>set</code></h2>
+                    <h2>1. Los tres sabores: <code>workload</code>, <code>mixin</code> y <code>set</code></h2>
 
-                    <p>En Docker Sandboxes v3, un kit es una imagen empaquetada que describe una parte del entorno de ejecución mediante un descriptor YAML (<code>schemaVersion: "3"</code>). Existen tres tipos según su <code>kind</code>:</p>
+                    <p>Un kit es una imagen empaquetada que describe una parte del entorno con un descriptor YAML (<code>schemaVersion: "3"</code>). Sí, más YAML, lo siento. Hay tres tipos, según su <code>kind</code>:</p>
 
                     <table>
                         <thead>
@@ -505,36 +507,36 @@ kits:
                         </tbody>
                     </table>
 
-                    <p>Alterna entre los tipos de kit para ver cómo se ensamblan las capas dentro del sandbox y qué artefacto genera cada uno:</p>
+                    <p>Cambia de tipo y mira cómo se montan las capas dentro del sandbox y qué sale publicado en cada caso:</p>
 
                     <figure class="fig" data-figure="kit-anatomy">
                         <figcaption>Anatomía interactiva de <code>workload</code>, <code>mixin</code> y ambos tipos de <code>set</code> en Docker Sandboxes v3.</figcaption>
                     </figure>
 
-                    <h3>Casos de uso detallados y ejemplos</h3>
+                    <h3>¿Y cuándo uso cada uno?</h3>
 
                     <h4>Cuándo crear un <code>workload</code></h4>
                     <ul>
-                        <li><strong>Caso de uso:</strong> Estás empaquetando un agente de código propio, una versión específica de un agente existente con una imagen base endurecida, o necesitas controlar exactamente qué comando (<code>entrypoint</code>) se ejecuta al arrancar el sandbox.</li>
-                        <li><strong>Ejemplo:</strong> Un equipo de plataforma que publica <code>docker.io/mi-org/pi-workload:1.2.0</code> con Node.js/Python base y el binario de Pi preconfigurado para que todos los desarrolladores partan del mismo punto.</li>
+                        <li><strong>Cuándo:</strong> estás empaquetando tu propio agente, necesitas una versión concreta de uno existente sobre una imagen base endurecida, o quieres controlar exactamente qué comando (<code>entrypoint</code>) se ejecuta al arrancar.</li>
+                        <li><strong>Ejemplo:</strong> un equipo de plataforma publica <code>docker.io/mi-org/pi-workload:1.2.0</code> con una base de Node.js/Python y Pi ya configurado. Así todo el mundo sale de la misma casilla y se acaba el «en mi máquina funciona».</li>
                     </ul>
 
                     <h4>Cuándo crear un <code>mixin</code></h4>
                     <ul>
-                        <li><strong>Caso de uso:</strong> Quieres añadir capacidades transversales y portables que puedan reutilizarse con distintos agentes (Pi, Codex, etc.) sin tener que mantener un <em>workload</em> diferente por cada combinación.</li>
-                        <li><strong>Ejemplo:</strong> Un mixin <code>docker.io/mi-org/pi-skills:1.0.0</code> que solo contiene tus archivos <code>SKILL.md</code> e instrucciones para el agente (<code>agent-context</code>), o un mixin <code>docker.io/mi-org/bandit-linter:1.0.0</code> que añade un analizador estático y sus reglas.</li>
+                        <li><strong>Cuándo:</strong> quieres capacidades que valgan para varios agentes (Pi, Codex, etc.) sin mantener un <em>workload</em> por cada combinación, que eso se multiplica como los calcetines sueltos.</li>
+                        <li><strong>Ejemplo:</strong> un mixin <code>docker.io/mi-org/pi-skills:1.0.0</code> que solo lleva tus archivos <code>SKILL.md</code> y las instrucciones para el agente (<code>agent-context</code>), o un <code>docker.io/mi-org/bandit-linter:1.0.0</code> que añade un analizador estático y sus reglas.</li>
                     </ul>
 
                     <h4>Cuándo crear un <code>set</code></h4>
                     <ul>
-                        <li><strong>Caso de uso:</strong> Necesitas distribuir un entorno cerrado, listo para usar con un solo comando y con versiones congeladas por <em>digest</em> (ideal para equipos, talleres o pipelines de CI/CD), además de poder añadir reglas de red o instrucciones compartidas.</li>
-                        <li><strong>Ejemplo A (set con workload):</strong> <code>pi-with-skills.yaml</code> combina <code>pi-workload:1.2.0</code> + <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>. Al compilarlo se publica como un <code>workload</code> único listo para lanzar con <code>sbx run</code>.</li>
-                        <li><strong>Ejemplo B (set solo de mixins):</strong> <code>equipo-tools-set.yaml</code> agrupa <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code> sin ningún workload. Al compilarlo se publica como un <code>mixin</code> único que cualquiera puede añadir al agente que prefiera con <code>--kit</code>.</li>
+                        <li><strong>Cuándo:</strong> quieres repartir un entorno cerrado que arranque con un solo comando y con las versiones congeladas por <em>digest</em>. Va de perlas para equipos, talleres y pipelines de CI/CD, y además puedes añadir reglas de red o instrucciones compartidas.</li>
+                        <li><strong>Ejemplo A (set con workload):</strong> <code>pi-with-skills.yaml</code> junta <code>pi-workload:1.2.0</code> + <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>. Al compilarlo sale un único <code>workload</code>, listo para lanzar con <code>sbx run</code>.</li>
+                        <li><strong>Ejemplo B (set solo de mixins):</strong> <code>equipo-tools-set.yaml</code> junta <code>pi-skills:1.0.0</code> + <code>bandit-linter:1.0.0</code>, sin workload. Al compilarlo sale un único <code>mixin</code> que cada cual añade a su agente favorito con <code>--kit</code>. Sin guerras de religión.</li>
                     </ul>
 
-                    <h2>2. ¿Combinar con <code>--kit</code> en <code>sbx run</code> o publicar un <code>kit set</code>?</h2>
+                    <h2>2. ¿Improvisar con <code>--kit</code> en <code>sbx run</code> o publicar un <code>kit set</code>?</h2>
 
-                    <p>Aunque el resultado final en ejecución es parecido, suelen encajar en momentos distintos del flujo de trabajo:</p>
+                    <p>Lo que acaba corriendo se parece mucho, pero cada opción tiene su momento:</p>
 
                     <table>
                         <thead>
@@ -578,19 +580,19 @@ kits:
                         </tbody>
                     </table>
 
-                    <p><strong>Un flujo habitual:</strong> empieza combinando tus kits con <code>--kit</code> en <code>sbx run</code> mientras pruebas y depuras; cuando la combinación sea estable y no tenga colisiones, compílala como un <code>set</code> y publícala.</p>
+                    <p><strong>Lo que suele funcionar:</strong> empieza improvisando con <code>--kit</code> en <code>sbx run</code> mientras pruebas y depuras. Cuando la mezcla sea estable y nadie se pise, compílala como un <code>set</code> y publícala. Primero cocinas, luego escribes la receta.</p>
 
-                    <p>Prueba aquí cómo responde cada enfoque ante rutas separadas, colisiones de archivos y etiquetas <code>:latest</code> que cambian con el tiempo:</p>
+                    <p>Mira cómo reacciona cada opción ante rutas separadas, archivos que chocan y etiquetas <code>:latest</code> que cambian cuando menos te lo esperas:</p>
 
                     <figure class="fig" data-figure="kit-collision">
                         <figcaption>Compara el control estricto y el desvío de etiquetas en <code>sbx run --kit</code> frente a las capas y los <em>digests</em> fijados de <code>kind: set</code>.</figcaption>
                     </figure>
 
-                    <h2>3. Ejemplo práctico: un <code>mixin</code> con una <em>skill</em> para Pi</h2>
+                    <h2>3. Manos a la obra: un <code>mixin</code> con una <em>skill</em> para Pi</h2>
 
-                    <p>Como un <code>kind: set</code> no permite incluir archivos locales ni un <code>Dockerfile</code>, el primer paso siempre es empaquetar tus <em>skills</em> en un <strong>mixin</strong>.</p>
+                    <p>Un <code>kind: set</code> no admite archivos locales ni un <code>Dockerfile</code>, así que el primer paso es siempre meter tus <em>skills</em> en un <strong>mixin</strong>.</p>
 
-                    <h3>Estructura del proyecto</h3>
+                    <h3>Qué archivos necesitas</h3>
 
                     <pre><code class="language-text">pi-skills-mixin/
 ├── pi-skills.yaml
@@ -600,7 +602,7 @@ kits:
         └── SKILL.md
 </code></pre>
 
-                    <h3>Paso 1: Define la <em>skill</em> (<code>skills/code-review/SKILL.md</code>)</h3>
+                    <h3>Paso 1: Escribe la <em>skill</em> (<code>skills/code-review/SKILL.md</code>)</h3>
 
                     <pre><code class="language-markdown">---
 name: code-review
@@ -617,7 +619,7 @@ Cuando el usuario pida revisar código:
 
                     <h3>Paso 2: Crea el <code>Dockerfile</code></h3>
 
-                    <p>Si la <em>skill</em> son solo archivos estáticos (Markdown, YAML, plantillas), partir de <code>scratch</code> mantiene la imagen mínima y rápida de aplicar. Si además necesitases algún CLI (como <code>jq</code> o un linter en Python), cambiarías <code>FROM scratch</code> por <code>FROM alpine:3.21</code>.</p>
+                    <p>Si tu <em>skill</em> son solo archivos estáticos (Markdown, YAML, plantillas), partir de <code>scratch</code> deja una imagen diminuta que se aplica en nada. Si además necesitas algún CLI (como <code>jq</code> o un linter en Python), cambia <code>FROM scratch</code> por <code>FROM alpine:3.21</code>.</p>
 
                     <pre><code class="language-dockerfile">FROM scratch
 
@@ -648,14 +650,14 @@ capabilities:
         Léela y sigue sus instrucciones cuando te pidan revisar código.
 </code></pre>
 
-                    <p>Aquí destacan tres puntos:</p>
+                    <p>Hay tres líneas que merecen un momento:</p>
                     <ul>
-                        <li><code># syntax=docker/sandbox-kit:3</code> es obligatorio para que Docker Buildx use el frontend de Sandboxes v3.</li>
-                        <li><code>provides</code> declara qué aporta el mixin y permite detectar colisiones si otro kit declara lo mismo.</li>
-                        <li><code>com.docker.sandbox/agent-context@1</code> inyecta las instrucciones en el agente sin fijar un nombre de archivo (porque el nombre del archivo de instrucciones lo decide el workload).</li>
+                        <li><code># syntax=docker/sandbox-kit:3</code> parece un comentario, pero es obligatorio: así sabe Docker Buildx que tiene que usar el frontend de Sandboxes v3. No lo borres en un ataque de limpieza.</li>
+                        <li><code>provides</code> dice qué aporta el mixin, y sirve para detectar el choque si otro kit dice aportar lo mismo.</li>
+                        <li><code>com.docker.sandbox/agent-context@1</code> le pasa las instrucciones al agente sin decidir cómo se llama el archivo, porque eso es cosa del workload.</li>
                     </ul>
 
-                    <h3>Paso 4: Construye, prueba y publica</h3>
+                    <h3>Paso 4: Construye, prueba y presume</h3>
 
                     <pre><code class="language-bash"># 1. Construir localmente
 docker buildx build ./pi-skills-mixin -f ./pi-skills-mixin/pi-skills.yaml \
@@ -671,15 +673,15 @@ docker login
 docker push docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
-                    <p>Sustituye <code>NAMESPACE</code> por tu usuario u organización en Docker Hub y <code>WORKLOAD_REFERENCE_DE_PI</code> por la imagen del workload de Pi (por ejemplo, <code>sbx/pi:latest</code>).</p>
+                    <p>Cambia <code>NAMESPACE</code> por tu usuario u organización en Docker Hub y <code>WORKLOAD_REFERENCE_DE_PI</code> por la imagen del workload de Pi (por ejemplo, <code>sbx/pi:latest</code>).</p>
 
                     <figure class="fig" data-figure="skill-pipeline">
-                        <figcaption>Recorre paso a paso o reproduce el flujo completo, desde <code>SKILL.md</code> hasta un <code>kit set</code> con <em>digests</em> fijados.</figcaption>
+                        <figcaption>El proceso entero, paso a paso o del tirón, desde <code>SKILL.md</code> hasta un <code>kit set</code> con <em>digests</em> fijados.</figcaption>
                     </figure>
 
-                    <h2>4. El paso final: componer el <code>kit set</code></h2>
+                    <h2>4. El remate: montar el <code>kit set</code></h2>
 
-                    <p>Una vez que tanto el workload de Pi como tu mixin estén publicados en un registry, puedes combinarlos en un único descriptor (<code>pi-with-skills.yaml</code>):</p>
+                    <p>Cuando el workload de Pi y tu mixin estén publicados en un registry, los juntas en un único descriptor (<code>pi-with-skills.yaml</code>):</p>
 
                     <pre><code class="language-yaml"># syntax=docker/sandbox-kit:3
 schemaVersion: "3"
@@ -692,7 +694,7 @@ kits:
   - ref: docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
-                    <p>Al compilarlo y subirlo:</p>
+                    <p>Lo compilas y lo subes:</p>
 
                     <pre><code class="language-bash">docker buildx build ./pi-with-skills -f ./pi-with-skills/pi-with-skills.yaml \
   -t docker.io/NAMESPACE/pi-with-skills:1.0.0 --load
@@ -700,20 +702,20 @@ kits:
 docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
 </code></pre>
 
-                    <p>Como el set incluye un workload, se publica automáticamente como <code>kind: workload</code> con los <em>digests</em> de cada componente fijados. A partir de ahí, cualquiera puede levantar el entorno completo con un solo comando:</p>
+                    <p>Como el set lleva un workload dentro, se publica él solito como <code>kind: workload</code>, con los <em>digests</em> de cada componente fijados. A partir de ahí, cualquiera levanta el entorno completo con un comando:</p>
 
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 --name my-project
 </code></pre>
 
-                    <p>Y si en lugar de atar tus skills a una versión concreta de Pi prefieres mantenerlas portables, basta con omitir el workload en <code>kits:</code>: se publicará como <code>kind: mixin</code> y podrás añadirlo a cualquier agente con <code>--kit</code>.</p>
+                    <p>¿Prefieres no casarte con una versión concreta de Pi? Quita el workload de <code>kits:</code> y listo: se publicará como <code>kind: mixin</code> y podrás añadirlo a cualquier agente con <code>--kit</code>.</p>
 
-                    <h2>5. Cómo controlar y exponer argumentos con <code>--kit-arg</code></h2>
+                    <h2>5. Qué botones dejas tocar: <code>--kit-arg</code></h2>
 
-                    <p>En un <code>kit set</code>, tú decides qué opciones de los componentes quedan bloqueadas y cuáles puede modificar quien cree el sandbox.</p>
+                    <p>En un <code>kit set</code>, tú decides qué opciones van bajo llave y cuáles puede cambiar quien cree el sandbox. Un poco como el termostato de la oficina.</p>
 
-                    <h3>Opción A: Fijar un valor al publicar el set</h3>
+                    <h3>Opción A: bajo llave</h3>
 
-                    <p>Si quieres que un mixin (por ejemplo, un linter) se ejecute siempre en modo <code>check</code> sin permitir cambios:</p>
+                    <p>Si quieres que un mixin (por ejemplo, un linter) vaya siempre en modo <code>check</code>, diga lo que diga quien lo use:</p>
 
                     <pre><code class="language-yaml">kits:
   - ref: docker.io/my-org/linter-kit:1.0.0
@@ -721,9 +723,9 @@ docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
       mode: check
 </code></pre>
 
-                    <h3>Opción B: Exponer el argumento al usuario con <code>--kit-arg</code></h3>
+                    <h3>Opción B: que elija cada cual con <code>--kit-arg</code></h3>
 
-                    <p>Para dejar que el equipo elija el modo al arrancar el sandbox, declara el argumento en la raíz del set (respetando el <code>default</code> y <code>enum</code> que defina el componente) y pásalo usando <code>${{ kit.args.nombre }}</code>:</p>
+                    <p>Para que tu equipo elija el modo al arrancar, declara el argumento en la raíz del set (respetando el <code>default</code> y el <code>enum</code> del componente) y pásalo con <code>${{ kit.args.nombre }}</code>:</p>
 
                     <pre><code class="language-yaml"># syntax=docker/sandbox-kit:3
 schemaVersion: "3"
@@ -744,24 +746,26 @@ kits:
       mode: ${{ kit.args.lint_mode }}
 </code></pre>
 
-                    <p>Una vez reconstruido y publicado el set, los usuarios podrán sobrescribir ese argumento al crear el sandbox:</p>
+                    <p>Reconstruyes el set, lo publicas y ya se puede cambiar ese argumento al crear el sandbox:</p>
 
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 \
   --kit-arg lint_mode=fix \
   --name my-project
 </code></pre>
 
-                    <p>Cualquier otro argumento de los componentes que no expongas explícitamente en la sección <code>args:</code> del set quedará oculto y no podrá modificarse con <code>--kit-arg</code>. Prueba ambas configuraciones aquí:</p>
+                    <p>Lo que no expongas en la sección <code>args:</code> del set se queda oculto, y no se puede tocar con <code>--kit-arg</code>, ni pidiéndolo por favor. Prueba las dos opciones:</p>
 
                     <figure class="fig" data-figure="kit-args">
                         <figcaption>Comprueba cómo la sección <code>args:</code> de la raíz del set actúa como frontera entre los flags <code>--kit-arg</code> del usuario y los kits internos.</figcaption>
                     </figure>
 
-                    <h2>Conclusión</h2>
+                    <h2>Para llevar</h2>
 
-                    <p>Los Kits de Docker Sandboxes (v3) convierten la personalización de agentes en artefactos versionados y componibles. Empieza empaquetando tus <em>skills</em> en un mixin desde <code>scratch</code>, valídalo al vuelo con <code>sbx run --kit</code> y promueve la receta a un <code>kit set</code> con <em>digests</em> fijados cuando necesites distribuirla, exponiendo solo los argumentos con <code>--kit-arg</code> que tu equipo realmente necesite cambiar.</p>
+                    <p>Los kits de Docker Sandboxes (v3) convierten tus manías con los agentes en artefactos con versión que se pueden combinar. Empieza metiendo tus <em>skills</em> en un mixin desde <code>scratch</code>, pruébalo al vuelo con <code>sbx run --kit</code> y pásalo a un <code>kit set</code> con <em>digests</em> fijados cuando toque repartirlo. Con <code>--kit-arg</code>, expón solo lo que tu equipo necesite cambiar de verdad.</p>
 
-                    <p>Si quieres repasar cómo funcionan por debajo la microVM, el proxy de red y los señuelos de credenciales en Docker Sandboxes, tienes el artículo anterior aquí: <a href="/blog/2026-12-22-docker-sandboxes-local-development/">Docker Sandboxes: suelta al agente sin entregarle tu portátil</a>.</p>
+                    <p>¿Te has perdido con la microVM, el proxy de red o los señuelos de las claves? Lo cuento en el artículo anterior, con intentos de fuga incluidos: <a href="/blog/2026-12-22-docker-sandboxes-local-development/">Docker Sandboxes: suelta al agente sin entregarle tu portátil</a>.</p>
+<h2>Gracias</h2>
+<p>A la gente de Docker y de Pi, por las piezas. Y a ti, por aguantar un artículo con tanto YAML. Te has ganado un descanso, y que tu próximo sandbox ya sepa quién eres.</p>
 
                     <h2>Fuentes y referencias</h2>
                     <ul>

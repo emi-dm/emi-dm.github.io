@@ -1,0 +1,256 @@
+/* ==========================================================================
+   Generated covers (covers.js) and the demos of the Blood article
+   ========================================================================== */
+
+[data-cover] {
+    position: relative;
+    overflow: hidden;
+}
+
+/* The generated part must not inherit the sizes of the logos it replaces */
+[data-cover] > .cover-tiles,
+.latest-post [data-cover] > .cover-tiles {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    scale: none;
+}
+
+.cover-tiles canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The emblem takes a square on the left, and the letters the rest */
+[data-cover] {
+    --emblem: min(50%, 15rem);
+}
+
+[data-cover].cover--plain {
+    --emblem: 100%;
+}
+
+[data-cover].cover--emblem > .cover-tiles {
+    left: var(--emblem);
+}
+
+[data-cover] > .cover-emblem,
+.latest-post [data-cover] > .cover-emblem {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: grid;
+    place-items: center;
+    width: var(--emblem);
+    height: auto;
+    background: var(--c1);
+    scale: none;
+}
+
+/* Without the engine there is no palette to follow */
+.cover--plain > .cover-emblem {
+    --c0: #cde45f;
+    --c1: #0f1e38;
+    --c2: #1f52c7;
+    --c3: #ffffff;
+}
+
+.cover-emblem svg {
+    width: 74%;
+    height: 74%;
+    transition: scale 300ms var(--ease);
+}
+
+li:hover > [data-cover] .cover-emblem svg {
+    scale: 1.08;
+}
+
+/* The logo below is only the fallback */
+[data-cover].has-cover > :not(.cover-tiles, .cover-emblem) {
+    visibility: hidden;
+}
+
+.post-art {
+    --emblem: 40%;
+    aspect-ratio: 2.5;
+    margin: 1.75rem 0 0;
+    background: var(--night);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+/* Blog index: pictures instead of icons */
+.blog-list li:has([data-cover]) {
+    grid-template-columns: 11rem minmax(0, 1fr);
+}
+
+.blog-list__icon[data-cover] {
+    width: 11rem;
+    height: 7.2rem;
+}
+
+@media (max-width: 720px) {
+    .blog-list li:has([data-cover]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .blog-list li:has([data-cover]) > * {
+        grid-column: 1;
+    }
+
+    .blog-list__icon[data-cover] {
+        grid-row: auto;
+        width: 100%;
+        height: 8.5rem;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Demos ------------------------------------------------------------------- */
+.demo {
+    display: grid;
+    gap: 1rem;
+}
+
+.demo-stage,
+.demo-cover {
+    overflow: hidden;
+    background: var(--night);
+    border-radius: 10px;
+}
+
+.demo-name {
+    display: grid;
+    place-items: center;
+    height: 15rem;
+    color: var(--leaf);
+    touch-action: pan-y;
+    cursor: pointer;
+    --spark: #ffffff;
+}
+
+.post-prose .demo-name__word {
+    margin: 0;
+    position: relative;
+    max-width: 100%;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 7.4vw, 4.6rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+}
+
+.demo-name__word.is-loose .hero-name {
+    color: transparent;
+}
+
+.demo-name__word .hero-name {
+    animation: none;
+}
+
+.demo-name__word.is-loose .hero-particles {
+    visibility: visible;
+}
+
+.demo-cover {
+    aspect-ratio: 2;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.demo-field {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 620;
+}
+
+.demo-field input {
+    width: 100%;
+    min-height: 2.9rem;
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--page);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+}
+
+.post-prose .demo-note {
+    min-height: 1.5em;
+    color: var(--muted);
+}
+
+.demo-map {
+    display: block;
+    width: 100%;
+    height: min(30rem, 92vw);
+}
+
+.demo-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.demo-controls input {
+    accent-color: var(--accent);
+}
+
+.demo-controls output {
+    grid-column: 1 / -1;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+}
+
+.demo > button {
+    justify-self: start;
+}
+
+.demo button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+.demo-bench {
+    display: grid;
+    gap: 1.4rem;
+}
+
+.demo-bench:empty {
+    display: none;
+}
+
+.demo-round {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.demo-bar {
+    display: grid;
+    grid-template-columns: 5.6rem minmax(0, 1fr) 5rem;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.demo-bar i {
+    width: calc(var(--share) * 100%);
+    height: 1.1rem;
+    background: var(--border-strong);
+    border-radius: 4px;
+}
+
+.demo-bar--blood i {
+    background: var(--accent);
+}
+
+.demo-bar b {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
