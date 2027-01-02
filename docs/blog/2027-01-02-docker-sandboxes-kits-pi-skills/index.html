@@ -281,9 +281,7 @@ version: "1.0.0"
 provides:
   - pi-skills
 
-build:
-  dockerfile: Dockerfile
-  context: .
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/agent-context@1
@@ -297,6 +295,7 @@ capabilities:
                     <ul>
                         <li><code># syntax=docker/sandbox-kit:3</code> looks like a comment, but it is required: it tells Docker Buildx to use the Sandboxes v3 frontend. Do not delete it in a cleaning frenzy.</li>
                         <li><code>provides</code> says what the mixin brings, and it detects the collision if another kit claims the same thing.</li>
+                        <li><code>dockerfile</code> says which file has the contents. Without it, the kit builds without a complaint and without your skills. <em>Correction: the first version of this post had a <code>build:</code> block here, and it did not build. I found out when I took these screenshots. Sorry!</em></li>
                         <li><code>com.docker.sandbox/agent-context@1</code> passes the instructions to the agent without choosing the filename, because that is the workload's business.</li>
                     </ul>
 
@@ -317,6 +316,19 @@ docker push docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
                     <p>Replace <code>NAMESPACE</code> with your Docker Hub username or organization and <code>WORKLOAD_REFERENCE_FOR_PI</code> with the Pi workload image (for example, <code>sbx/pi:latest</code>).</p>
+
+                    <p>This is the real thing, with a local registry instead of Docker Hub:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-build.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-build.webp" alt="Output of docker buildx build for pi-skills.yaml, finished without errors" width="1640" height="966" loading="lazy" /></a>
+                        <figcaption>The <code>sandbox-kit:3</code> frontend reads the YAML first and the Dockerfile second.</figcaption>
+                    </figure>
+                    <p>And what comes out is tiny: your skill and a copy of the recipe. The set further down weighs 1.32 GB, because it brings the whole of Pi along.</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-inside.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-inside.webp" alt="The pi-skills image takes 58.5 kB and contains SKILL.md, kit.dockerfile and kit.yaml" width="1640" height="437" loading="lazy" /></a>
+                        <figcaption>58.5 kB of kit. I have email signatures that are bigger.</figcaption>
+                    </figure>
 
                     <figure class="fig" data-figure="skill-pipeline">
                         <figcaption>The whole process, step by step or in one go, from <code>SKILL.md</code> to a digest-pinned kit set.</figcaption>
@@ -350,6 +362,12 @@ docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 --name my-project
 </code></pre>
 
+                    <p>Here is Pi, started from that set. I opened it as an ordinary container with <code>docker run</code>, without <code>sbx</code> or a key, which is why it complains that it has no models:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/pi.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/pi.webp" alt="Pi 1.12.0 in the terminal, started from the kit set, with the warning No models available" width="1640" height="686" loading="lazy" /></a>
+                        <figcaption>Pi 1.12.0, from the <code>pi-with-skills</code> set. With <code>sbx run</code>, the proxy takes care of the key.</figcaption>
+                    </figure>
                     <p>Not ready to marry a specific version of Pi? Remove the workload from <code>kits:</code> and that is it. The set will publish as <code>kind: mixin</code>, and you can add it to any agent with <code>--kit</code>.</p>
 
                     <h2>5. Which buttons people can touch: <code>--kit-arg</code></h2>
@@ -638,9 +656,7 @@ version: "1.0.0"
 provides:
   - pi-skills
 
-build:
-  dockerfile: Dockerfile
-  context: .
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/agent-context@1
@@ -654,6 +670,7 @@ capabilities:
                     <ul>
                         <li><code># syntax=docker/sandbox-kit:3</code> parece un comentario, pero es obligatorio: así sabe Docker Buildx que tiene que usar el frontend de Sandboxes v3. No lo borres en un ataque de limpieza.</li>
                         <li><code>provides</code> dice qué aporta el mixin, y sirve para detectar el choque si otro kit dice aportar lo mismo.</li>
+                        <li><code>dockerfile</code> dice en qué archivo está el contenido. Sin esa línea, el kit se construye sin rechistar y sin tus skills. <em>Corrección: la primera versión de este post llevaba aquí un bloque <code>build:</code> y no compilaba. Me enteré al hacer estas capturas. ¡Perdón!</em></li>
                         <li><code>com.docker.sandbox/agent-context@1</code> le pasa las instrucciones al agente sin decidir cómo se llama el archivo, porque eso es cosa del workload.</li>
                     </ul>
 
@@ -674,6 +691,19 @@ docker push docker.io/NAMESPACE/pi-skills:1.0.0
 </code></pre>
 
                     <p>Cambia <code>NAMESPACE</code> por tu usuario u organización en Docker Hub y <code>WORKLOAD_REFERENCE_DE_PI</code> por la imagen del workload de Pi (por ejemplo, <code>sbx/pi:latest</code>).</p>
+
+                    <p>Así queda de verdad, con un registry local en lugar de Docker Hub:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-build.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-build.webp" alt="Salida de docker buildx build con pi-skills.yaml, terminada sin errores" width="1640" height="966" loading="lazy" /></a>
+                        <figcaption>El frontend <code>sandbox-kit:3</code> lee primero el YAML y después el Dockerfile.</figcaption>
+                    </figure>
+                    <p>Y lo que sale es minúsculo: tu skill y una copia de la receta. El set de más abajo pesa 1,32 GB, porque se trae a Pi entero.</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-inside.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/kit-inside.webp" alt="La imagen pi-skills ocupa 58,5 kB y contiene SKILL.md, kit.dockerfile y kit.yaml" width="1640" height="437" loading="lazy" /></a>
+                        <figcaption>58,5 kB de kit. Hay firmas de correo que pesan más.</figcaption>
+                    </figure>
 
                     <figure class="fig" data-figure="skill-pipeline">
                         <figcaption>El proceso entero, paso a paso o del tirón, desde <code>SKILL.md</code> hasta un <code>kit set</code> con <em>digests</em> fijados.</figcaption>
@@ -707,6 +737,12 @@ docker push docker.io/NAMESPACE/pi-with-skills:1.0.0
                     <pre><code class="language-bash">sbx run docker.io/NAMESPACE/pi-with-skills:1.0.0 --name my-project
 </code></pre>
 
+                    <p>Aquí está Pi, arrancado desde ese set. Lo abrí como un contenedor corriente con <code>docker run</code>, sin <code>sbx</code> y sin clave, y por eso se queja de que no tiene modelos:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/pi.webp"><img src="/blog/2027-01-02-docker-sandboxes-kits-pi-skills/shots/pi.webp" alt="Pi 1.12.0 en la terminal, arrancado desde el kit set, con el aviso No models available" width="1640" height="686" loading="lazy" /></a>
+                        <figcaption>Pi 1.12.0, desde el set <code>pi-with-skills</code>. Con <code>sbx run</code>, de la clave se encarga el proxy.</figcaption>
+                    </figure>
                     <p>¿Prefieres no casarte con una versión concreta de Pi? Quita el workload de <code>kits:</code> y listo: se publicará como <code>kind: mixin</code> y podrás añadirlo a cualquier agente con <code>--kit</code>.</p>
 
                     <h2>5. Qué botones dejas tocar: <code>--kit-arg</code></h2>

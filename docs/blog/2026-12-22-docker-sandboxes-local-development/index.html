@@ -169,6 +169,18 @@ sbx login
 sbx run --name my-project claude
 </code></pre>
                     <p>The first time, <code>sbx</code> asks for a network preset. Choose <strong>Balanced</strong>: it allows the usual things for programming, such as package registries and code hosts, and blocks everything else until you approve it. Then sign in with <code>/login</code>, or save an API key first with <code>sbx secret set anthropic</code>.</p>
+                    <p>Not sure whether your machine qualifies? <code>sbx diagnose</code> checks it for you. This is what it said on a cloud machine without virtualization:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-diagnose.webp"><img src="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-diagnose.webp" alt="Output of sbx diagnose: Virtualization, no hypervisor present, /dev/kvm does not exist" width="1640" height="437" loading="lazy" /></a>
+                        <figcaption><code>sbx</code> 0.57 on a Linux machine without KVM. No virtual machine, no padded room.</figcaption>
+                    </figure>
+                    <p>And if you get lost, <code>sbx --help</code> lists everything. There is also a dashboard in the terminal, <code>sbx tui</code>:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-help.webp"><img src="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-help.webp" alt="Commands of sbx: create, exec, run, stop, policy, secret, tui and others" width="1640" height="1277" loading="lazy" /></a>
+                        <figcaption>Most of the commands of <code>sbx</code> 0.57.</figcaption>
+                    </figure>
                     <p>One detail is scary the first time: Claude Code starts with <code>--dangerously-skip-permissions</code>. On your laptop that flag earns its name. Here, the virtual machine sets the limits.</p>
                     <h2>Not only Claude: OpenCode, Pi and kits</h2>
                     <p>The sandbox does not care who you put inside. The only thing that changes is the last word of the command:</p>
@@ -211,6 +223,7 @@ sbx run --name my-project claude
 schemaVersion: "3"
 kind: mixin
 displayName: Company CLI
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1
@@ -446,6 +459,18 @@ sbx login
 sbx run --name my-project claude
 </code></pre>
                     <p>La primera vez, <code>sbx</code> te pide una política de red. Elige <strong>Balanced</strong>: permite lo habitual para programar, como los registros de paquetes y los alojamientos de código, y bloquea lo demás hasta que lo apruebes. Después inicia sesión con <code>/login</code>, o guarda antes una clave de API con <code>sbx secret set anthropic</code>.</p>
+                    <p>¿No sabes si tu equipo sirve? <code>sbx diagnose</code> lo comprueba por ti. Esto es lo que dijo en una máquina en la nube sin virtualización:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-diagnose.webp"><img src="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-diagnose.webp" alt="Salida de sbx diagnose: Virtualization, no hypervisor present, /dev/kvm does not exist" width="1640" height="437" loading="lazy" /></a>
+                        <figcaption><code>sbx</code> 0.57 en una máquina Linux sin KVM. Sin máquina virtual no hay habitación acolchada.</figcaption>
+                    </figure>
+                    <p>Y si te pierdes, <code>sbx --help</code> lo lista todo. También hay un panel en la terminal, <code>sbx tui</code>:</p>
+
+                    <figure class="shot">
+                        <a href="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-help.webp"><img src="/blog/2026-12-22-docker-sandboxes-local-development/shots/sbx-help.webp" alt="Comandos de sbx: create, exec, run, stop, policy, secret, tui y otros" width="1640" height="1277" loading="lazy" /></a>
+                        <figcaption>Casi todos los comandos de <code>sbx</code> 0.57.</figcaption>
+                    </figure>
                     <p>Un detalle que asusta la primera vez: Claude Code arranca con <code>--dangerously-skip-permissions</code>. En tu portátil, esa opción se gana el nombre a pulso. Aquí, los límites los pone la máquina virtual.</p>
                     <h2>No solo Claude: OpenCode, Pi y los kits</h2>
                     <p>Al sandbox le da igual a quién metas dentro. Lo único que cambia es la última palabra del comando:</p>
@@ -488,6 +513,7 @@ sbx run --name my-project claude
 schemaVersion: "3"
 kind: mixin
 displayName: Company CLI
+dockerfile: Dockerfile
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1
