@@ -273,7 +273,7 @@ function initializeApp() {
                 subtitle: 'Libraries, benchmarking suites, and MCP servers built for AI & software engineering research.',
                 cwe: 'Zero-dependency Python library & CLI to navigate the MITRE CWE hierarchy (View 1000) via terminal trees, ancestor/descendant queries, and interactive web graphs.',
                 slmbench: 'Benchmarking suite with TUI and CLI for evaluating Small Language Models (1B–14B) on coding, tool calling, long context, and agentic tasks via lighteval.',
-                gbench: "Contributor to Google DeepMind's gbench benchmark harness (merged PR #230: gbench-tui / gbt), adding an optional Textual terminal UI to configure, launch, and compare canonical LLM evaluations.",
+                gbench: "Contributor to Google DeepMind's gbench benchmark harness, adding an optional Textual terminal UI (gbench-tui) to configure, launch, and compare canonical LLM evaluations.",
                 deepmindFork: 'Google DeepMind · Contributor',
                 copy: 'Copy',
                 copied: 'Copied',
@@ -384,7 +384,7 @@ function initializeApp() {
                 subtitle: 'Librerías, suites de benchmarking y servidores MCP creados para investigación en IA e ingeniería del software.',
                 cwe: 'Librería Python y CLI sin dependencias para explorar la jerarquía MITRE CWE (View 1000) con árboles en terminal, consultas de ancestros/descendientes y grafos web interactivos.',
                 slmbench: 'Suite de benchmarking con TUI y CLI para evaluar Small Language Models (1B–14B) en código, tool calling, contexto largo y tareas agénticas con lighteval.',
-                gbench: 'Colaborador en el harness de benchmarking gbench de Google DeepMind (PR #230 integrada: gbench-tui / gbt), añadiendo una interfaz de terminal opcional en Textual para configurar, lanzar y comparar evaluaciones canónicas de LLM.',
+                gbench: 'Colaborador en el harness de benchmarking gbench de Google DeepMind, añadiendo una interfaz de terminal opcional en Textual (gbench-tui) para configurar, lanzar y comparar evaluaciones canónicas de LLM.',
                 deepmindFork: 'Google DeepMind · Colaborador',
                 copy: 'Copiar',
                 copied: 'Copiado',
@@ -693,7 +693,7 @@ function initializeApp() {
 
     // Cursor-style interactive radial spotlight following pointer on cards
     if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-        document.querySelectorAll('.repo-card, .project-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel').forEach((card) => {
+        document.querySelectorAll('.repo-card, .project-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel, .blog-list li').forEach((card) => {
             card.addEventListener('pointermove', (event) => {
                 const rect = card.getBoundingClientRect();
                 card.style.setProperty('--mx', `${event.clientX - rect.left}px`);

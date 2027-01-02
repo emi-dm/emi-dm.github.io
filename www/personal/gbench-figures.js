@@ -8,204 +8,121 @@ const TEXT = {
         copy: 'Copy',
         copied: 'Copied',
         frag: {
-            modeLabel: 'Benchmarking setup',
+            modeLabel: 'Benchmarking approach',
             modes: ['Fragmented scripts (5 tools)', 'Unified standard (gBench)'],
-            leftTitle: 'Evaluation harnesses',
-            rightTitle: 'Reported verdict',
+            leftTitle: 'Evaluation tools',
+            rightTitle: 'Final verdict',
             fragmented: {
                 tools: [
-                    { name: 'throughput.py', tag: 'vLLM only', issue: 'No accuracy check' },
-                    { name: 'lm-eval fork', tag: 'custom prompt', issue: 'Template mismatch' },
-                    { name: 'code_runner.sh', tag: 'host python', issue: 'Timeout → 0.0%' },
-                    { name: 'agent_eval.py', tag: 'ad-hoc JSON', issue: 'Unpinned budget' },
+                    { name: 'Speed script', tag: 'One server', issue: 'No quality check' },
+                    { name: 'Academic harness', tag: 'Custom prompts', issue: 'Different chat template' },
+                    { name: 'Code runner', tag: 'Local Python', issue: 'Timeout counted as 0%' },
+                    { name: 'Agent script', tag: 'Ad-hoc JSON', issue: 'Different token limits' },
                 ],
-                outputTitle: 'Uncomparable scores',
-                badges: ['4 schemas', 'No provenance', 'Silent 0 on error'],
+                outputTitle: 'Scores you cannot compare',
+                badges: ['Different formats', 'Hidden settings', 'Errors become 0%'],
                 verdict: 'Apples to oranges.',
-                text: 'Each tool uses its own prompt template, token cap, serving flags, and error policy. Two runs of the "same" benchmark cannot be reliably compared.',
+                text: 'Each tool uses its own prompts, token limits, serving settings, and error handling. Running "the same benchmark" twice produces numbers you cannot reliably compare.',
             },
             unified: {
                 tools: [
-                    { name: 'Tier 1: Academic (9 pillars)', tag: 'canonical', issue: 'Pinned prompts' },
-                    { name: 'Tier 2: Golden Set (49)', tag: 'deterministic', issue: 'Chat-template check' },
-                    { name: 'Tier 3: Agentic QA', tag: 'sandboxed', issue: 'No-net container' },
-                    { name: 'Serving + SpecDec', tag: 'Poisson SLO', issue: 'Same /v1 server' },
+                    { name: 'Tier 1: Academic (9 pillars)', tag: 'Standardized', issue: 'Fixed prompts & scoring' },
+                    { name: 'Tier 2: Golden Set (49)', tag: 'Deterministic', issue: 'Catches broken templates' },
+                    { name: 'Tier 3: Agentic QA', tag: 'Isolated', issue: 'Safe container, no network' },
+                    { name: 'Serving performance', tag: 'Under load', issue: 'Tested on the same /v1 API' },
                 ],
-                outputTitle: 'Canonical artifact bundle',
-                badges: ['scaffold_id: 9f3c…', 'leaderboard_comparable: true', 'withheld ≠ 0'],
-                verdict: 'Reproducible & comparable.',
-                text: 'One OpenAI-compatible /v1 contract drives both serving speed and capability checks, stamping every run with scaffold versioning and honest withheld errors.',
+                outputTitle: 'Comparable results bundle',
+                badges: ['Same /v1 server', 'Comparable: yes', 'Errors withheld (not 0)'],
+                verdict: 'Reproducible and comparable.',
+                text: 'One OpenAI-compatible /v1 interface measures both serving speed and model quality under the exact same setup, recording how each score was produced.',
             },
         },
         tiers: {
-            label: 'gBench evaluation layer',
-            endpoint: 'OpenAI-compatible /v1 server (vLLM · Ollama · remote)',
+            label: 'What gBench measures',
+            endpoint: 'Any OpenAI-compatible /v1 server (vLLM · Ollama · remote API)',
             items: [
                 {
                     tab: 'Tier 1: Academic',
                     badge: '9 capability pillars',
-                    flag: '--evals',
+                    flag: 'Reasoning, code, vision & more',
                     metrics: [
                         { label: 'Reasoning & Math', val: 'GPQA · AIME · MATH', pct: 86 },
-                        { label: 'Coding & Long Context', val: 'LCB · Codeforces · RULER', pct: 78 },
+                        { label: 'Coding & Long Context', val: 'LiveCodeBench · Codeforces · RULER', pct: 78 },
                         { label: 'Tools, Vision, Audio & Safety', val: 'BFCL · MMMU-Pro · CoVoST', pct: 92 },
                     ],
-                    command: 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --tokenizer MODEL --evals gpqa mmlu --thinking',
-                    text: 'Canonical Python suites across 9 pillars with --thinking / --no-thinking budgets, custom plugins (--eval-plugins-dir), distributed --shard / --merge, and --rescore-only.',
+                    command: 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --evals gpqa mmlu --thinking',
+                    text: 'Covers nine core capability pillars with reasoning on or off, plus support for custom plugins and private datasets so domain benchmarks live inside the same standard.',
                 },
                 {
                     tab: 'Tier 2: Golden Set',
-                    badge: '49 deterministic checks',
-                    flag: '--golden-only',
+                    badge: '49 quick smoke checks',
+                    flag: 'Fast pre-release sanity test',
                     metrics: [
-                        { label: 'Capability track', val: '33 cases (code, tools, vision, audio)', pct: 96 },
-                        { label: 'API contract track', val: '16 cases (SSE, 34K canary, Jinja)', pct: 100 },
-                        { label: 'Chat-template pairs', val: '4 paired sensitivity checks', pct: 88 },
+                        { label: 'Core capabilities', val: '33 checks (code, tools, vision, audio)', pct: 96 },
+                        { label: 'API contract', val: '16 checks (streaming, long context, flags)', pct: 100 },
+                        { label: 'Chat-template pairs', val: 'Separates template bugs from model quality', pct: 88 },
                     ],
-                    command: 'gbench --golden-only --models google/gemma-4-12B-it --num-gpus 1 --tool-call-parser gemma4',
-                    text: 'Fast pre-release smoke suite split into capability and api_contract tracks—including paired tests that tell a broken chat template apart from a weak model.',
+                    command: 'gbench --golden-only --models google/gemma-4-12B-it --num-gpus 1',
+                    text: 'A fast, deterministic sanity suite before committing to multi-hour runs—including paired tests that catch broken chat templates immediately.',
                 },
                 {
                     tab: 'Tier 3: Agentic QA',
-                    badge: 'GemmaClaw / OpenClaw',
-                    flag: '--quality-only',
+                    badge: 'Multi-turn agent scenarios',
+                    flag: 'Isolated container',
                     metrics: [
-                        { label: 'Multi-turn scenarios', val: '60 pinned QA scenarios', pct: 84 },
-                        { label: 'Container isolation', val: '0 network · unix-socket key relay', pct: 100 },
-                        { label: 'Honest scoring', val: 'Harness error → withheld (never 0)', pct: 95 },
+                        { label: 'Real agent workflows', val: 'Tool calling, memory & plugin routing', pct: 84 },
+                        { label: 'Safe execution', val: 'Isolated Docker container, no internet', pct: 100 },
+                        { label: 'Honest reporting', val: 'Infrastructure errors withheld, never 0', pct: 95 },
                     ],
-                    command: 'gbench --quality-only --models MODEL --remote-endpoint http://127.0.0.1:8000/v1 --tokenizer MODEL',
-                    text: 'Exercises multi-turn tool calling, session memory, and plugin routing inside gBench\'s isolated Docker container without exposing API keys to the model under test.',
+                    command: 'gbench --quality-only --models MODEL --remote-endpoint http://127.0.0.1:8000/v1',
+                    text: 'Tests how well a model behaves across multi-turn agent sessions with tools and memory, running safely inside an isolated container.',
                 },
                 {
-                    tab: 'Serving & SpecDec',
-                    badge: 'Poisson stress + tau',
-                    flag: '--stress-test / --specdec',
+                    tab: 'Serving Speed',
+                    badge: 'Latency & throughput under load',
+                    flag: 'Same endpoint, real traffic',
                     metrics: [
-                        { label: 'Open-loop stress sweep', val: 'P99 TTFT & ITL certified SLOs', pct: 90 },
-                        { label: 'Repeatability gate', val: 'CV% <= --max-cv-percent (5%)', pct: 94 },
-                        { label: 'Speculative decoding', val: 'MTP · Eagle3 · draft speedup (tau)', pct: 82 },
+                        { label: 'Load & latency limits', val: 'Time to first token & per-token latency', pct: 90 },
+                        { label: 'Repeatability checks', val: 'Verifies runs stay stable across repeats', pct: 94 },
+                        { label: 'Speculative decoding', val: 'Measures real speedup vs. baseline', pct: 82 },
                     ],
                     command: 'gbench --models google/gemma-4-12B-it --num-gpus 1 --campaign agentic --stress-test',
-                    text: 'Measures TTFT, TPOT, inter-token latency, GPU tier fit, repeatability, and speculative decoding acceptance length on the exact same server tested for quality.',
-                },
-            ],
-        },
-        tui: {
-            viewLabel: 'gbench-tui (gbt) view',
-            lockLabel: 'Process lock simulation',
-            locks: ['Owner mode (read/write)', 'Shared lock (read-only inspect)'],
-            lockStatusOwner: 'LOCK: owner (.gbench_web.scheduler.lock)',
-            lockStatusReadonly: 'READ-ONLY: gbench-web owns lock — mutations disabled',
-            preflightBtn: 'Run Preflight check',
-            preflightRunning: 'Checking endpoint & Docker…',
-            preflightDone: 'Preflight passed',
-            footerHint: '1-5 Views · / Search · f Zoom · Ctrl+K Palette · t Theme · q Quit',
-            views: [
-                {
-                    key: '1',
-                    name: 'Dashboard',
-                    title: '1 · Dashboard — Recent runs & host summary',
-                    lines: [
-                        { cols: ['RUN ID', 'MODEL', 'PILLAR / SUITE', 'SCORE', 'STATUS'], head: true },
-                        { cols: ['01-01-1952', 'gemma-4-12B-it', 'golden_set (49)', '98.0%', 'PASS'] },
-                        { cols: ['01-01-1740', 'gemma-4-12B-it', 'gpqa_diamond', '64.2%', 'PASS'] },
-                        { cols: ['12-31-2215', 'qwen3-8b-q8', 'serving (batch 8)', '142 tok/s', 'PASS'] },
-                    ],
-                    callout: 'Host: 1x GPU · Docker: ready · Lazy import verified: textual loaded only inside gbt.',
-                    note: 'The Dashboard summarizes recent canonical runs from summary.json, host/Docker readiness, and saved models without leaving your SSH session.',
-                },
-                {
-                    key: '2',
-                    name: 'New Run',
-                    title: '2 · New Run — JobSpec builder & Preflight',
-                    form: [
-                        ['Model', 'google/gemma-4-12B-it'],
-                        ['Endpoint', 'http://127.0.0.1:8000/v1 (saved)'],
-                        ['Mode', 'evals: gpqa_diamond, lcb  ·  --thinking'],
-                        ['Canonical CLI', 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --evals gpqa_diamond lcb --thinking'],
-                    ],
-                    preflightSteps: [
-                        '[OK] JobSpec.to_cli_argv() valid (canonical)',
-                        '[OK] GET /v1/models → google/gemma-4-12B-it',
-                        '[OK] Docker daemon ready (ARM64 amd64-platform hint checked)',
-                    ],
-                    note: 'Backed by the exact same JobSpec validator as gbench-web, with saved configs (~/.config/gbench-tui/configs.json), live CLI preview, Preflight, and local docker build guidance.',
-                },
-                {
-                    key: '3',
-                    name: 'Queue',
-                    title: '3 · Queue — Live QueueManager (.gbench_web.sqlite3)',
-                    jobs: [
-                        { id: '#14', label: 'gemma-4-12B-it · gpqa_diamond', pct: 74, state: 'RUNNING' },
-                        { id: '#15', label: 'gemma-4-12B-it · golden_set', pct: 100, state: 'DONE' },
-                        { id: '#16', label: 'local-slm · agent_qa', pct: 0, state: 'QUEUED' },
-                    ],
-                    log: '[19:52:14] [redacted] GET /v1/models 200 OK\n[19:52:18] gpqa_diamond: 147/198 samples scored (scaffold_id=a91f…)',
-                    note: 'Shares .gbench_web.sqlite3 with gbench-web, streams searchable redacted logs, surfaces failure causes from summary.json, and falls back safely to read-only mode if another process owns the lock.',
-                },
-                {
-                    key: '4',
-                    name: 'Results',
-                    title: '4 · Results & Compare — Side-by-side canonical diff',
-                    lines: [
-                        { cols: ['SUITE / METRIC', 'RUN A (base)', 'RUN B (tuned)', 'DELTA', 'COMPARABLE'], head: true },
-                        { cols: ['gpqa_diamond (↑)', '61.1%', '64.2%', '+3.1 pp', 'YES'] },
-                        { cols: ['golden_set (↑)', '95.9%', '98.0%', '+2.1 pp', 'YES'] },
-                        { cols: ['serving:batch 8 (↑)', '128 tok/s', '142 tok/s', '+10.9%', 'YES'] },
-                        { cols: ['librispeech_asr (↓)', '4.8% WER', '3.9% WER', '-0.9 pp', 'YES'] },
-                    ],
-                    callout: 'Keys: Enter inspect trace · c toggle compare · m export Markdown · e Edit in New Run',
-                    note: 'Inspects per-suite traces and runs side-by-side diffs through gbench.compare, respecting each metric\'s higher_is_better flag and scaffold comparability.',
-                },
-                {
-                    key: '5',
-                    name: 'Suites',
-                    title: '5 · Suites — Searchable 9-pillar catalog & endpoints',
-                    lines: [
-                        { cols: ['SUITE', 'PILLAR', 'METRIC', 'REQUIRES'], head: true },
-                        { cols: ['gpqa_diamond', 'Scientific Reasoning', 'accuracy (↑)', '—'] },
-                        { cols: ['lcb', 'Coding & Algorithms', 'pass@1 (↑)', 'docker / seatbelt'] },
-                        { cols: ['bfcl', 'Tool Use & Agentic', 'accuracy (↑)', 'tool_calling'] },
-                        { cols: ['mmmu_pro', 'Multimodal Vision', 'accuracy (↑)', 'vision endpoint'] },
-                    ],
-                    callout: 'Filter by pillar, capability, or prerequisites · Probe saved /v1 endpoints live.',
-                    note: 'Browse every canonical suite, its scoring metric, and prerequisites (Docker, gated datasets, tool calling) before queueing a multi-hour sweep.',
+                    text: 'Measures latency, throughput under rising traffic, repeatability, and speculative decoding on the exact same server setup tested for accuracy.',
                 },
             ],
         },
         hub: {
-            label: 'Select interface',
-            coreTitle: 'Canonical gBench core',
-            coreItems: ['JobSpec + CLI argv', '.gbench_web.sqlite3 + lock', 'summary.json + scaffold_id'],
+            label: 'Choose how to work with the standard',
+            coreTitle: 'One shared benchmark standard',
+            coreItems: ['Same /v1 contract', 'Same scoring & provenance', 'Plugins + private suites'],
             nodes: [
                 {
-                    name: 'gbench CLI',
-                    role: 'Automation & CI/CD',
-                    access: 'Read / Write',
-                    packet: 'gbench --evals-only --shard 1/4',
-                    text: 'Scriptable, headless, and ideal for CI pipelines, GKE clusters, distributed --shard sweeps, and reproducible shell scripts.',
+                    name: 'CLI & CI/CD',
+                    role: 'Automated pipelines',
+                    access: 'Reproducible scripts',
+                    packet: 'One command per model release',
+                    text: 'Run nightly regressions, compare checkpoints in CI, or distribute large sweeps across multiple GPUs using the exact same rules.',
                 },
                 {
-                    name: 'gbench-web',
-                    role: 'Team browser UI',
-                    access: 'Read / Write (lock)',
-                    packet: 'HTTP queue + charts',
-                    text: 'Visual dashboard for sharing results across a team locally or on Cloud Run, backed by the exact same SQLite queue and scheduler lock.',
+                    name: 'Web dashboard',
+                    role: 'Team reviews',
+                    access: 'Visual comparison',
+                    packet: 'Side-by-side charts & logs',
+                    text: 'Inspect runs, compare models visually, and share results with teammates without exporting spreadsheets between incompatible tools.',
                 },
                 {
-                    name: 'gbench-tui (gbt)',
-                    role: 'SSH & GPU terminal',
-                    access: 'Read / Write or Read-only',
-                    packet: 'Textual UI → JobSpec',
-                    text: 'Keyboard-first terminal cockpit for remote GPU boxes over SSH: configure runs, watch live logs, compare scores, and export Markdown without opening a port.',
+                    name: 'Custom plugins',
+                    role: 'Private & domain evals',
+                    access: 'Anti-benchmaxxing',
+                    packet: 'Security, CWE or internal tasks',
+                    text: 'Plug your own private datasets or research suites (such as security or code-quality benchmarks) into the same runner instead of building a new harness from scratch.',
                 },
                 {
-                    name: 'gbench-mcp',
-                    role: 'AI coding agents',
-                    access: 'Strict Read-only',
-                    packet: 'compare_runs(runA, runB)',
-                    text: 'Exposes the benchmark catalog and saved runs over MCP so Claude Code, Cursor, or Codex can analyze regressions safely with zero mutation risk.',
+                    name: 'MCP for AI agents',
+                    role: 'Assistant analysis',
+                    access: 'Read-only access',
+                    packet: 'Ask an agent to compare runs',
+                    text: 'Let coding assistants query the benchmark catalog and compare saved runs safely without touching or modifying any results.',
                 },
             ],
         },
@@ -217,202 +134,119 @@ const TEXT = {
         frag: {
             modeLabel: 'Enfoque de benchmarking',
             modes: ['Scripts fragmentados (5 herramientas)', 'Estándar unificado (gBench)'],
-            leftTitle: 'Arneses de evaluación',
-            rightTitle: 'Resultado reportado',
+            leftTitle: 'Herramientas de evaluación',
+            rightTitle: 'Veredicto final',
             fragmented: {
                 tools: [
-                    { name: 'throughput.py', tag: 'solo vLLM', issue: 'Sin medir calidad' },
-                    { name: 'fork de lm-eval', tag: 'prompt propio', issue: 'Plantilla distinta' },
-                    { name: 'code_runner.sh', tag: 'python local', issue: 'Timeout → 0.0%' },
-                    { name: 'agent_eval.py', tag: 'JSON ad-hoc', issue: 'Presupuesto libre' },
+                    { name: 'Script de velocidad', tag: 'Un solo servidor', issue: 'No comprueba la calidad' },
+                    { name: 'Arnés académico', tag: 'Prompts propios', issue: 'Plantilla de chat distinta' },
+                    { name: 'Runner de código', tag: 'Python local', issue: 'Un timeout cuenta como 0 %' },
+                    { name: 'Script de agentes', tag: 'JSON ad-hoc', issue: 'Límites de tokens distintos' },
                 ],
-                outputTitle: 'Cifras incomparables',
-                badges: ['4 formatos', 'Sin trazabilidad', '0 silencioso al fallar'],
+                outputTitle: 'Cifras que no se pueden comparar',
+                badges: ['Formatos distintos', 'Ajustes ocultos', 'Los errores son 0 %'],
                 verdict: 'Peras con manzanas.',
-                text: 'Cada herramienta usa su propia plantilla de chat, límite de tokens, flags de servidor y gestión de errores. Dos ejecuciones del «mismo» benchmark no se pueden comparar con rigor.',
+                text: 'Cada herramienta usa sus propios prompts, límites de tokens, configuración del servidor y gestión de fallos. Ejecutar «el mismo benchmark» dos veces da números difíciles de comparar.',
             },
             unified: {
                 tools: [
-                    { name: 'Nivel 1: Académicos (9 pilares)', tag: 'canónico', issue: 'Prompts fijados' },
-                    { name: 'Nivel 2: Golden Set (49)', tag: 'determinista', issue: 'Test de chat template' },
-                    { name: 'Nivel 3: QA agéntica', tag: 'aislado', issue: 'Contenedor sin red' },
-                    { name: 'Serving + SpecDec', tag: 'SLO Poisson', issue: 'Mismo servidor /v1' },
+                    { name: 'Nivel 1: Académicos (9 pilares)', tag: 'Estandarizado', issue: 'Prompts y métricas fijadas' },
+                    { name: 'Nivel 2: Golden Set (49)', tag: 'Determinista', issue: 'Detecta plantillas rotas' },
+                    { name: 'Nivel 3: QA agéntica', tag: 'Aislado', issue: 'Contenedor seguro sin red' },
+                    { name: 'Rendimiento en servicio', tag: 'Bajo carga', issue: 'Sobre la misma API /v1' },
                 ],
-                outputTitle: 'Paquete de artefactos canónico',
-                badges: ['scaffold_id: 9f3c…', 'leaderboard_comparable: true', 'withheld ≠ 0'],
+                outputTitle: 'Resultados realmente comparables',
+                badges: ['Mismo servidor /v1', 'Comparable: sí', 'Errores aparte (no 0)'],
                 verdict: 'Reproducible y comparable.',
-                text: 'Un único contrato OpenAI /v1 mide a la vez rendimiento de servicio y capacidades, sellando cada ejecución con versionado de scaffold y errores honestos (withheld).',
+                text: 'Una única interfaz OpenAI /v1 mide tanto la velocidad en producción como la calidad del modelo bajo exactamente la misma configuración, guardando cómo se obtuvo cada cifra.',
             },
         },
         tiers: {
-            label: 'Capa de evaluación de gBench',
-            endpoint: 'Servidor OpenAI-compatible /v1 (vLLM · Ollama · remoto)',
+            label: 'Qué mide gBench',
+            endpoint: 'Cualquier servidor OpenAI-compatible /v1 (vLLM · Ollama · API remota)',
             items: [
                 {
                     tab: 'Nivel 1: Académicos',
                     badge: '9 pilares de capacidad',
-                    flag: '--evals',
+                    flag: 'Razonamiento, código, visión y más',
                     metrics: [
                         { label: 'Razonamiento y mates', val: 'GPQA · AIME · MATH', pct: 86 },
-                        { label: 'Código y contexto largo', val: 'LCB · Codeforces · RULER', pct: 78 },
+                        { label: 'Código y contexto largo', val: 'LiveCodeBench · Codeforces · RULER', pct: 78 },
                         { label: 'Tools, visión, audio y seguridad', val: 'BFCL · MMMU-Pro · CoVoST', pct: 92 },
                     ],
-                    command: 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --tokenizer MODEL --evals gpqa mmlu --thinking',
-                    text: 'Suites canónicas en Python repartidas en 9 pilares con modos --thinking / --no-thinking, plugins propios (--eval-plugins-dir), --shard / --merge distribuido y --rescore-only.',
+                    command: 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --evals gpqa mmlu --thinking',
+                    text: 'Cubre nueve pilares de capacidad con o sin modo de razonamiento, además de admitir plugins y datasets propios para integrar benchmarks privados bajo el mismo estándar.',
                 },
                 {
                     tab: 'Nivel 2: Golden Set',
-                    badge: '49 pruebas deterministas',
-                    flag: '--golden-only',
+                    badge: '49 pruebas rápidas',
+                    flag: 'Chequeo previo al lanzamiento',
                     metrics: [
-                        { label: 'Pista capability', val: '33 casos (código, tools, visión, audio)', pct: 96 },
-                        { label: 'Pista api_contract', val: '16 casos (SSE, canario 34K, Jinja)', pct: 100 },
-                        { label: 'Pares de chat template', val: '4 pares de sensibilidad', pct: 88 },
+                        { label: 'Capacidades básicas', val: '33 pruebas (código, tools, visión, audio)', pct: 96 },
+                        { label: 'Contrato de la API', val: '16 pruebas (streaming, contexto largo, flags)', pct: 100 },
+                        { label: 'Pares de chat template', val: 'Separa plantillas rotas de modelos flojos', pct: 88 },
                     ],
-                    command: 'gbench --golden-only --models google/gemma-4-12B-it --num-gpus 1 --tool-call-parser gemma4',
-                    text: 'Pruebas de humo rápidas divididas en capability y api_contract, con pares diseñados para distinguir una plantilla de chat rota de un modelo débil.',
+                    command: 'gbench --golden-only --models google/gemma-4-12B-it --num-gpus 1',
+                    text: 'Una batería rápida y determinista antes de lanzar barridos de horas, con pares diseñados para detectar al instante una plantilla de chat mal configurada.',
                 },
                 {
                     tab: 'Nivel 3: QA agéntica',
-                    badge: 'GemmaClaw / OpenClaw',
-                    flag: '--quality-only',
+                    badge: 'Escenarios multiturno',
+                    flag: 'Contenedor aislado',
                     metrics: [
-                        { label: 'Escenarios multiturno', val: '60 escenarios QA fijados', pct: 84 },
-                        { label: 'Aislamiento en contenedor', val: 'Sin red · relay por socket Unix', pct: 100 },
-                        { label: 'Puntuación honesta', val: 'Fallo de arnés → withheld (nunca 0)', pct: 95 },
+                        { label: 'Flujos de agente reales', val: 'Uso de herramientas, memoria y plugins', pct: 84 },
+                        { label: 'Ejecución segura', val: 'Contenedor Docker aislado sin internet', pct: 100 },
+                        { label: 'Resultados honestos', val: 'Los fallos de infraestructura no puntúan 0', pct: 95 },
                     ],
-                    command: 'gbench --quality-only --models MODEL --remote-endpoint http://127.0.0.1:8000/v1 --tokenizer MODEL',
-                    text: 'Evalúa llamadas a herramientas multiturno, memoria de sesión y enrutado de plugins dentro del contenedor aislado de gBench sin exponer claves API al modelo.',
+                    command: 'gbench --quality-only --models MODEL --remote-endpoint http://127.0.0.1:8000/v1',
+                    text: 'Comprueba cómo responde un modelo en sesiones multiturno con herramientas y memoria, ejecutándose de forma segura dentro de un contenedor aislado.',
                 },
                 {
-                    tab: 'Serving y SpecDec',
-                    badge: 'Estrés Poisson + tau',
-                    flag: '--stress-test / --specdec',
+                    tab: 'Velocidad en servicio',
+                    badge: 'Latencia y carga real',
+                    flag: 'Mismo servidor, tráfico real',
                     metrics: [
-                        { label: 'Barrido de estrés abierto', val: 'SLOs P99 TTFT e ITL certificados', pct: 90 },
-                        { label: 'Puerta de repetibilidad', val: 'CV% <= --max-cv-percent (5%)', pct: 94 },
-                        { label: 'Decodificación especulativa', val: 'MTP · Eagle3 · aceleración (tau)', pct: 82 },
+                        { label: 'Límites de carga y latencia', val: 'Tiempo al primer token y latencia por token', pct: 90 },
+                        { label: 'Repetibilidad', val: 'Comprueba estabilidad entre repeticiones', pct: 94 },
+                        { label: 'Decodificación especulativa', val: 'Mide la ganancia real frente a la base', pct: 82 },
                     ],
                     command: 'gbench --models google/gemma-4-12B-it --num-gpus 1 --campaign agentic --stress-test',
-                    text: 'Mide TTFT, TPOT, latencia entre tokens, ajuste a GPU, repetibilidad y longitud media de aceptación especulativa sobre el mismo servidor que evalúa calidad.',
-                },
-            ],
-        },
-        tui: {
-            viewLabel: 'Vista de gbench-tui (gbt)',
-            lockLabel: 'Simulación de bloqueo entre procesos',
-            locks: ['Modo propietario (lectura/escritura)', 'Lock ocupado (solo lectura)'],
-            lockStatusOwner: 'LOCK: propietario (.gbench_web.scheduler.lock)',
-            lockStatusReadonly: 'SOLO LECTURA: gbench-web tiene el lock — cola bloqueada',
-            preflightBtn: 'Ejecutar Preflight',
-            preflightRunning: 'Comprobando endpoint y Docker…',
-            preflightDone: 'Preflight superado',
-            footerHint: '1-5 Vistas · / Buscar · f Zoom · Ctrl+K Paleta · t Tema · q Salir',
-            views: [
-                {
-                    key: '1',
-                    name: 'Dashboard',
-                    title: '1 · Dashboard — Ejecuciones recientes y estado del host',
-                    lines: [
-                        { cols: ['RUN ID', 'MODELO', 'PILAR / SUITE', 'SCORE', 'ESTADO'], head: true },
-                        { cols: ['01-01-1952', 'gemma-4-12B-it', 'golden_set (49)', '98.0%', 'PASS'] },
-                        { cols: ['01-01-1740', 'gemma-4-12B-it', 'gpqa_diamond', '64.2%', 'PASS'] },
-                        { cols: ['12-31-2215', 'qwen3-8b-q8', 'serving (batch 8)', '142 tok/s', 'PASS'] },
-                    ],
-                    callout: 'Host: 1x GPU · Docker: listo · Importación perezosa: textual solo se carga dentro de gbt.',
-                    note: 'El Dashboard resume las ejecuciones canónicas desde summary.json, el estado del host/Docker y los modelos guardados sin salir de tu sesión SSH.',
-                },
-                {
-                    key: '2',
-                    name: 'New Run',
-                    title: '2 · New Run — Constructor JobSpec y Preflight',
-                    form: [
-                        ['Modelo', 'google/gemma-4-12B-it'],
-                        ['Endpoint', 'http://127.0.0.1:8000/v1 (guardado)'],
-                        ['Modo', 'evals: gpqa_diamond, lcb  ·  --thinking'],
-                        ['CLI canónica', 'gbench --evals-only --remote-endpoint http://127.0.0.1:8000/v1 --evals gpqa_diamond lcb --thinking'],
-                    ],
-                    preflightSteps: [
-                        '[OK] JobSpec.to_cli_argv() válido (canónico)',
-                        '[OK] GET /v1/models → google/gemma-4-12B-it',
-                        '[OK] Docker listo (detección ARM64 --platform linux/amd64 comprobada)',
-                    ],
-                    note: 'Respaldado por el mismo validador JobSpec que gbench-web, con configuraciones guardadas (~/.config/gbench-tui/configs.json), vista previa CLI en vivo, Preflight y guía de docker build.',
-                },
-                {
-                    key: '3',
-                    name: 'Queue',
-                    title: '3 · Queue — Monitor QueueManager (.gbench_web.sqlite3)',
-                    jobs: [
-                        { id: '#14', label: 'gemma-4-12B-it · gpqa_diamond', pct: 74, state: 'EJECUTANDO' },
-                        { id: '#15', label: 'gemma-4-12B-it · golden_set', pct: 100, state: 'LISTO' },
-                        { id: '#16', label: 'local-slm · agent_qa', pct: 0, state: 'EN COLA' },
-                    ],
-                    log: '[19:52:14] [censurado] GET /v1/models 200 OK\n[19:52:18] gpqa_diamond: 147/198 muestras puntuadas (scaffold_id=a91f…)',
-                    note: 'Comparte .gbench_web.sqlite3 con gbench-web, muestra logs buscables con secretos redactados, explica fallos desde summary.json y pasa a solo lectura si otro proceso posee el lock.',
-                },
-                {
-                    key: '4',
-                    name: 'Results',
-                    title: '4 · Results y Compare — Comparación canónica lado a lado',
-                    lines: [
-                        { cols: ['SUITE / MÉTRICA', 'RUN A (base)', 'RUN B (ajuste)', 'DELTA', 'COMPARABLE'], head: true },
-                        { cols: ['gpqa_diamond (↑)', '61.1%', '64.2%', '+3.1 pp', 'SÍ'] },
-                        { cols: ['golden_set (↑)', '95.9%', '98.0%', '+2.1 pp', 'SÍ'] },
-                        { cols: ['serving:batch 8 (↑)', '128 tok/s', '142 tok/s', '+10.9%', 'SÍ'] },
-                        { cols: ['librispeech_asr (↓)', '4.8% WER', '3.9% WER', '-0.9 pp', 'SÍ'] },
-                    ],
-                    callout: 'Atajos: Enter ver trazas · c comparar · m exportar Markdown · e Editar en New Run',
-                    note: 'Inspecciona trazas por suite y compara ejecuciones con gbench.compare respetando el sentido higher_is_better de cada métrica y la comparabilidad del scaffold.',
-                },
-                {
-                    key: '5',
-                    name: 'Suites',
-                    title: '5 · Suites — Catálogo buscable de 9 pilares y endpoints',
-                    lines: [
-                        { cols: ['SUITE', 'PILAR', 'MÉTRICA', 'REQUISITOS'], head: true },
-                        { cols: ['gpqa_diamond', 'Razonamiento científico', 'accuracy (↑)', '—'] },
-                        { cols: ['lcb', 'Código y algoritmos', 'pass@1 (↑)', 'docker / seatbelt'] },
-                        { cols: ['bfcl', 'Tool Use y agentes', 'accuracy (↑)', 'tool_calling'] },
-                        { cols: ['mmmu_pro', 'Visión multimodal', 'accuracy (↑)', 'endpoint visión'] },
-                    ],
-                    callout: 'Filtra por pilar, capacidad o requisitos · Comprueba endpoints /v1 guardados en vivo.',
-                    note: 'Explora el catálogo completo de suites canónicas, sus métricas y requisitos previos (Docker, datasets con acceso restringido, tool calling) antes de lanzar un barrido largo.',
+                    text: 'Mide latencia, throughput bajo carga creciente, estabilidad y decodificación especulativa sobre exactamente la misma configuración que evalúa precisión.',
                 },
             ],
         },
         hub: {
-            label: 'Selecciona una interfaz',
-            coreTitle: 'Núcleo canónico de gBench',
-            coreItems: ['JobSpec + argv CLI', '.gbench_web.sqlite3 + lock', 'summary.json + scaffold_id'],
+            label: 'Elige cómo trabajar sobre el estándar',
+            coreTitle: 'Un único estándar compartido de benchmarks',
+            coreItems: ['Mismo contrato /v1', 'Mismas reglas y trazabilidad', 'Plugins + suites privadas'],
             nodes: [
                 {
-                    name: 'gbench CLI',
-                    role: 'Automatización y CI/CD',
-                    access: 'Lectura / Escritura',
-                    packet: 'gbench --evals-only --shard 1/4',
-                    text: 'Pensada para pipelines de CI, clústeres GKE, barridos distribuidos con --shard y scripts reproducibles sin interfaz gráfica.',
+                    name: 'CLI y CI/CD',
+                    role: 'Pipelines automáticos',
+                    access: 'Scripts reproducibles',
+                    packet: 'Un comando por cada nueva versión',
+                    text: 'Lanza regresiones nocturnas, compara checkpoints en CI o reparte evaluaciones largas entre varias GPU siguiendo exactamente las mismas reglas.',
                 },
                 {
-                    name: 'gbench-web',
-                    role: 'Web local y equipo',
-                    access: 'Lectura / Escritura (lock)',
-                    packet: 'Cola HTTP + gráficas',
-                    text: 'Panel visual para revisar resultados en equipo en local o en Cloud Run, apoyado exactamente en la misma cola SQLite y el mismo bloqueo.',
+                    name: 'Panel web',
+                    role: 'Revisión en equipo',
+                    access: 'Comparativa visual',
+                    packet: 'Gráficas y logs lado a lado',
+                    text: 'Explora ejecuciones, compara modelos visualmente y comparte resultados con tu equipo sin convertir hojas de cálculo entre herramientas incompatibles.',
                 },
                 {
-                    name: 'gbench-tui (gbt)',
-                    role: 'Terminal y servidores GPU',
-                    access: 'Lectura/Escritura o Solo lectura',
-                    packet: 'Textual UI → JobSpec',
-                    text: 'Cabina de control pensada para teclado y sesiones SSH en servidores con GPU: configura ejecuciones, vigila logs, compara métricas y exporta Markdown sin abrir puertos.',
+                    name: 'Plugins propios',
+                    role: 'Evals privadas y de dominio',
+                    access: 'Contra el benchmaxxing',
+                    packet: 'Seguridad, CWE o tareas internas',
+                    text: 'Enchufa tus propios datasets privados o suites de investigación (como benchmarks de seguridad o calidad de código) al mismo motor sin rehacer toda la infraestructura.',
                 },
                 {
-                    name: 'gbench-mcp',
-                    role: 'Agentes de código IA',
-                    access: 'Solo lectura estricto',
-                    packet: 'compare_runs(runA, runB)',
-                    text: 'Expone el catálogo y los resultados guardados por MCP para que Claude Code, Cursor o Codex analicen regresiones sin riesgo de modificar nada.',
+                    name: 'MCP para agentes IA',
+                    role: 'Análisis asistido',
+                    access: 'Solo lectura',
+                    packet: 'Pide a un agente comparar ejecuciones',
+                    text: 'Permite que asistentes de código consulten el catálogo de benchmarks y comparen resultados guardados de forma segura, sin modificar nada.',
                 },
             ],
         },
@@ -448,19 +282,6 @@ function choice(label, options, onChange) {
 }
 
 const wait = (ms) => new Promise((done) => setTimeout(done, reducedMotion.matches ? 0 : ms));
-
-async function decode(node, text, alive = () => true) {
-    const from = node.textContent;
-    const signs = '0123456789abcdef#%';
-    const steps = reducedMotion.matches ? 0 : 14;
-    for (let i = 0; i < steps; i += 1) {
-        const done = Math.floor((i / steps) * text.length);
-        node.textContent = [...text].map((letter, k) => (k < done ? letter : k < Math.max(from.length, i) ? signs[(k * 5 + i * 3) % signs.length] : '')).join('');
-        await wait(26);
-        if (!alive()) return;
-    }
-    node.textContent = text;
-}
 
 function sparks(parent, x, y, tone, count = 14) {
     if (reducedMotion.matches) return;
@@ -530,7 +351,7 @@ function buildFragmentation(figure, t) {
         const data = unified ? f.unified : f.fragmented;
 
         stage.className = `gb-frag__stage ${unified ? 'is-unified' : 'is-fragmented'}`;
-        bridge.querySelector('code').textContent = unified ? '/v1 + JobSpec' : '4× custom APIs';
+        bridge.querySelector('code').textContent = unified ? '1× /v1 API' : '4× scripts';
         outTitle.textContent = data.outputTitle;
         leftList.replaceChildren();
         outBadges.replaceChildren();
@@ -544,10 +365,8 @@ function buildFragmentation(figure, t) {
             return card;
         });
 
-        const badgeEls = data.badges.map((b) => {
-            const badge = el('span', 'gb-frag__badge', b);
-            outBadges.append(badge);
-            return badge;
+        data.badges.forEach((b) => {
+            outBadges.append(el('span', 'gb-frag__badge', b));
         });
 
         result.className = `flow-result ${unified ? 'is-fine' : 'is-risk'}`;
@@ -561,11 +380,8 @@ function buildFragmentation(figure, t) {
                     { opacity: 1, transform: 'translateX(0)' },
                 ], { duration: 300, delay: idx * 80, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' });
             });
-            await wait(320);
+            await wait(300);
             if (!alive()) return;
-            if (unified && badgeEls[0]) {
-                decode(badgeEls[0], data.badges[0], alive);
-            }
             const box = stage.getBoundingClientRect();
             if (box.width) {
                 sparks(stage, box.width * 0.68, box.height * 0.5, unified ? 'ok' : 'risk', 12);
@@ -632,131 +448,10 @@ function buildTiers(figure, t) {
     render(false);
 }
 
-// 3. Interactive gbench-tui (gbt) live terminal cockpit simulator (PR #230)
-function buildTui(figure, t) {
-    const tu = t.tui;
-    let viewIdx = 0;
-    let readonly = false;
-    let run = 0;
-
-    const lockPicker = choice(tu.lockLabel, tu.locks, (idx) => {
-        readonly = idx === 1;
-        renderView(false);
-    });
-    lockPicker.classList.add('fig-choice--mode');
-
-    const tabButtons = tu.views.map((v, idx) => {
-        const btn = el('button', 'tui-tab', el('kbd', '', v.key), ` ${v.name}`);
-        btn.type = 'button';
-        btn.addEventListener('click', () => {
-            viewIdx = idx;
-            renderView(true);
-        });
-        return btn;
-    });
-    const tabBar = el('div', 'tui-tabs', ...tabButtons);
-    tabBar.setAttribute('role', 'tablist');
-    tabBar.setAttribute('aria-label', tu.viewLabel);
-
-    const lockBanner = el('div', 'tui-lock');
-    const screenTitle = el('div', 'tui-screen__title');
-    const screenBody = el('div', 'tui-screen__body');
-    const screenFooter = el('div', 'tui-footer', tu.footerHint);
-    const frame = el('div', 'tui-frame',
-        el('div', 'attack-bar tui-chrome', el('i', ''), el('i', ''), el('i', ''), el('span', '', 'gbt --results-dir ./results')),
-        tabBar,
-        lockBanner,
-        screenTitle,
-        screenBody,
-        screenFooter,
-    );
-
-    const note = el('p', 'flow-result is-fine');
-    note.setAttribute('role', 'status');
-
-    figure.prepend(lockPicker, frame, note);
-
-    function renderTable(rows) {
-        const table = el('div', 'tui-table');
-        rows.forEach((row) => {
-            const tr = el('div', `tui-row${row.head ? ' is-head' : ''}`, ...row.cols.map((c) => el('span', '', c)));
-            table.append(tr);
-        });
-        return table;
-    }
-
-    function renderView(animate) {
-        const id = ++run;
-        const alive = () => id === run;
-        const v = tu.views[viewIdx];
-
-        tabButtons.forEach((b, i) => {
-            b.classList.toggle('is-active', i === viewIdx);
-            b.setAttribute('aria-selected', String(i === viewIdx));
-        });
-
-        frame.classList.toggle('is-readonly', readonly);
-        lockBanner.textContent = readonly ? tu.lockStatusReadonly : tu.lockStatusOwner;
-        screenTitle.textContent = v.title;
-        note.textContent = v.note;
-        screenBody.replaceChildren();
-
-        if (v.lines) {
-            screenBody.append(renderTable(v.lines));
-            if (v.callout) screenBody.append(el('p', 'tui-callout', v.callout));
-        } else if (v.form) {
-            const formGrid = el('div', 'tui-form', ...v.form.map(([k, val]) =>
-                el('div', 'tui-field', el('span', 'tui-field__k', k), el('code', 'tui-field__v', val)),
-            ));
-            const probeOut = el('pre', 'pipe-term__out tui-probe');
-            probeOut.textContent = v.preflightSteps.join('\n');
-            const probeBtn = el('button', 'fig-button fig-button--main', tu.preflightBtn);
-            probeBtn.type = 'button';
-            probeBtn.disabled = readonly;
-            probeBtn.addEventListener('click', async () => {
-                const pid = ++run;
-                probeBtn.textContent = tu.preflightRunning;
-                probeOut.textContent = '';
-                for (const line of v.preflightSteps) {
-                    if (pid !== run) return;
-                    probeOut.textContent += (probeOut.textContent ? '\n' : '') + line;
-                    await wait(320);
-                }
-                if (pid === run) probeBtn.textContent = tu.preflightDone;
-            });
-            screenBody.append(formGrid, el('div', 'tui-actions', probeBtn), probeOut);
-        } else if (v.jobs) {
-            const jobsWrap = el('div', 'tui-jobs');
-            v.jobs.forEach((job) => {
-                const fill = el('i', 'gb-bar__fill');
-                fill.style.width = `${job.pct}%`;
-                jobsWrap.append(el('div', 'tui-job',
-                    el('div', 'tui-job__head', el('strong', '', `${job.id} ${job.label}`), el('span', 'tui-job__state', job.state)),
-                    el('div', 'gb-bar__track', fill),
-                ));
-                if (animate && !reducedMotion.matches && job.pct > 0) {
-                    fill.animate([{ width: '0%' }, { width: `${job.pct}%` }], { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-                }
-            });
-            const logEl = el('pre', 'pipe-term__out', v.log);
-            screenBody.append(jobsWrap, logEl);
-        }
-
-        if (animate && !reducedMotion.matches && alive()) {
-            screenBody.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-                duration: 240,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            });
-        }
-    }
-
-    renderView(false);
-}
-
-// 4. One Canonical Engine -> Four Interfaces Hub (CLI, Web, TUI, MCP)
+// 3. One Shared Standard -> Multiple Ways to Use It (CLI, Web, Plugins, MCP)
 function buildHub(figure, t) {
     const h = t.hub;
-    let selected = 2; // Highlight gbench-tui (gbt) by default
+    let selected = 0;
     let run = 0;
 
     const core = el('div', 'gb-hub__core',
@@ -818,6 +513,5 @@ document.querySelectorAll('figure[data-figure]').forEach((figure) => {
     const kind = figure.dataset.figure;
     if (kind === 'gbench-fragmentation') buildFragmentation(figure, t);
     else if (kind === 'gbench-tiers') buildTiers(figure, t);
-    else if (kind === 'gbench-tui') buildTui(figure, t);
     else if (kind === 'gbench-hub') buildHub(figure, t);
 });
