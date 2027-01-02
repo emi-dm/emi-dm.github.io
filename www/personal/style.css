@@ -1,13 +1,13 @@
 /*
  * Emilio Delgado — personal site and blog
  *
- * Modular CSS architecture (Swiss Editorial Monograph — Ivory Light & Charcoal Dark).
+ * Modular CSS. Leaf green, night navy and screen blue, in light and dark.
  * Source modules live in /personal/css/.
  */
 
-@import url('./css/tokens.css?v=11');
-@import url('./css/base.css?v=11');
-@import url('./css/layout.css?v=11');
-@import url('./css/home.css?v=11');
-@import url('./css/blog.css?v=11');
-@import url('./css/figures.css?v=11');
+@import url('./css/tokens.css?v=12');
+@import url('./css/base.css?v=12');
+@import url('./css/layout.css?v=12');
+@import url('./css/home.css?v=12');
+@import url('./css/blog.css?v=12');
+@import url('./css/figures.css?v=12');

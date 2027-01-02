@@ -665,33 +665,9 @@ function initializeApp() {
         btn.addEventListener('click', () => copyText(btn, btn.getAttribute('data-copy')));
     });
 
-    // Staggered scroll-reveal animations across cards, timeline, publications, blog & cabinets
-    const revealTargets = document.querySelectorAll(
-        '.expertise-panel, .info-card, .timeline-item-compact, .repo-card, .publications-list li, .blog-list li, .cabinet',
-    );
-    if (!prefersReducedMotion && revealTargets.length && 'IntersectionObserver' in window) {
-        revealTargets.forEach((el) => {
-            const siblings = el.parentElement ? Array.from(el.parentElement.children) : [];
-            const idx = Math.max(0, siblings.indexOf(el));
-            el.style.setProperty('--reveal-delay', `${Math.min(idx * 65, 320)}ms`);
-            el.classList.add('reveal');
-        });
-        const revealObserver = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target);
-                });
-            },
-            { rootMargin: '80px 0px 80px 0px', threshold: 0 },
-        );
-        revealTargets.forEach((el) => revealObserver.observe(el));
-    }
-
     // Cursor-style interactive radial spotlight following pointer on cards
     if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-        document.querySelectorAll('.repo-card, .timeline-item-compact .item-info, .cabinet, .expertise-panel, .blog-list li').forEach((card) => {
+        document.querySelectorAll('.repo-card').forEach((card) => {
             card.addEventListener('pointermove', (event) => {
                 const rect = card.getBoundingClientRect();
                 card.style.setProperty('--mx', `${event.clientX - rect.left}px`);

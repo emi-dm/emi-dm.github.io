@@ -19,9 +19,9 @@
     --ok: #146656;
     --ok-bg: rgba(20, 102, 86, 0.09);
     --ok-border: rgba(20, 102, 86, 0.32);
-    --stage-bg: #151310;
-    --stage-card: #1d1a16;
-    --stage-border: rgba(243, 238, 229, 0.11);
+    --stage-bg: #0c182f;
+    --stage-card: #16264a;
+    --stage-border: rgba(214, 226, 248, 0.16);
 }
 
 [data-theme='dark'] .fig {
@@ -1054,8 +1054,8 @@
     background:
         radial-gradient(24rem 16rem at 85% 45%, rgba(120, 173, 216, 0.2), transparent 72%),
         radial-gradient(20rem 14rem at 15% 100%, rgba(95, 209, 174, 0.16), transparent 70%),
-        #151310;
-    border: 1px solid rgba(243, 238, 229, 0.14);
+        #10203d;
+    border: 1px solid rgba(214, 226, 248, 0.16);
     border-radius: 18px;
 }
 
@@ -1740,7 +1740,7 @@
 
 .pipe-node.is-active .pipe-node__num {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--on-action);
 }
 
 .pipe-stage {
